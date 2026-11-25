@@ -37,8 +37,8 @@ test('vite dev and preview negotiate compressed unity.html', async () => {
 	execFileSync(process.execPath, ['build.js', '--unity', '--no-assets'], { cwd: root });
 	const html = readFileSync(resolve(root, 'Dist/unity.html')).toString();
 	const servers = [
-		{ args: ['node_modules/vite/bin/vite.js', '--port', '3721'], url: 'http://127.0.0.1:3721/unity.html' },
-		{ args: ['node_modules/vite/bin/vite.js', 'preview', '--port', '3722'], url: 'http://127.0.0.1:3722/unity.html' }
+		{ args: ['node_modules/vite/bin/vite.js', '--port', '3721'], url: 'http://localhost:3721/unity.html' },
+		{ args: ['node_modules/vite/bin/vite.js', 'preview', '--port', '3722'], url: 'http://localhost:3722/unity.html' }
 	];
 
 	for (const { args, url } of servers) {

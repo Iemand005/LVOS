@@ -1,3 +1,6 @@
 {
-	"extends": "./jsconfig.json"
+	"extends": "./jsconfig.json",
+	"include": [
+		"Types/types.d.ts", "Types/overrides.d.ts"
+	]
 }
