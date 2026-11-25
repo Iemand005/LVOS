@@ -17,8 +17,8 @@
 	},
 	"include": [
 		"./*.ts",
-		"../types.d.ts",
-		"../overrides.d.ts"
+		"../Types/types.d.ts",
+		"../Types/overrides.d.ts"
 	],
 	"exclude": [
 		"../node_modules",
