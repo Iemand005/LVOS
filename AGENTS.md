@@ -31,6 +31,11 @@ Guidance for agents working in this repository (LVOS / VulpOS).
   with `DecompressionStream` while keeping the original URL for relative assets.
   `--out=DIR` redirects all build output to another folder and `--no-assets`
   skips the static asset copy (both used by tests).
+- `npm run dev` and `npm run preview` both negotiate those sidecars: visiting
+  `http://localhost:3621/unity.html` (dev also accepts `/Dist/unity.html`)
+  returns `unity.html.br` when `Accept-Encoding` includes `br`, otherwise
+  `unity.html.gz` for `gzip`, otherwise plain `unity.html`. Missing sidecars
+  fall back to plain HTML.
 - `npm run analyze` — profiles the unity page's minified bytes by source file,
   top-level symbol and inline script/stylesheet (with gzip sizes). Use
   `node analyze.js --top=N` for more symbols (`--top=0` for all) and
