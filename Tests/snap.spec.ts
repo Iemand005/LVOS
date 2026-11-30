@@ -274,7 +274,7 @@ test('eases the indicator in from behind the window, not from where it was last 
 
 		const transitions = el.getAnimations().filter(a => a instanceof CSSTransition) as CSSTransition[];
 		const inset: Record<string, number> = {};
-		for (const t of transitions) inset[t.transitionProperty] = parseFloat((t.effect.getKeyframes()[0] as any)[t.transitionProperty]);
+		for (const t of transitions) inset[t.transitionProperty] = parseFloat(((t.effect as KeyframeEffect).getKeyframes()[0] as any)[t.transitionProperty]);
 		return inset;
 	});
 

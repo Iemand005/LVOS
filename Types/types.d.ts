@@ -94,6 +94,56 @@ interface Graphics2D extends GraphicsBase {
 
 type MessageType = "dialog-state" | "open" | "window-size" | "window-move" | "window-open" | "window-close" | "window-maximize" | "windowMove" | "mouseUp" | "launchOverlay" | "prepareToLaunchOverlay" | "readyToLaunchOverlay" | "identify" | "identity" | "pip" | "visualizers" | "theme" | "os" | "register-file-handler" | "mount-directory" | "get-mounted-directory";
 
+type Flags = Record<string, any> & {
+	aeroSnap: boolean;
+	updateRateLimit: boolean;
+	useDragOverlay: boolean;
+	broadcastWindowMoves: boolean;
+	useAnimations: boolean;
+	ieDropCompatibleMode: boolean;
+	bootAnimation: boolean;
+	verboseLogs: boolean;
+	noBlurFullscreen: boolean;
+	useTransform: boolean;
+	useScale: boolean;
+	compositorResize: boolean;
+	useViewTransitionMaximize: boolean;
+	preserveMaximizeAspect: boolean;
+	exposeAndDesktops: boolean;
+	enableExtensions: boolean;
+};
+
+interface AppManager {
+	apps: Record<string, Application>;
+	fileTypes: Record<string, string>;
+	addApp(app: Application): void;
+	getApp(id: string): Application | undefined;
+	getAppForFileType(extension: string): Application | undefined;
+}
+
+interface HelpersStatic {
+	getDesktopFile(element: Element | null): File | null;
+	addDesktopFile(file: File, clientX: number, clientY: number, onFileClick?: (file: File) => void, onFileDoubleClick?: (file: File) => void, folder?: Element): HTMLElement;
+	getFileExtension(value: string | URL | File): string;
+	hasLvosFilePayload(event: DragEvent): boolean;
+	getRect(element: Element | null, index?: number): DOMRect | null;
+	toPixels(value: number): string;
+}
+
+interface WindowSnap {
+	_snapped: string;
+	snap(side: Side, dialog: Dialog): void;
+}
+
+interface Vector {
+	x: number;
+	y: number;
+}
+
+interface WindowElement extends HTMLDivElement {
+	dialog?: Dialog;
+}
+
 interface Window {
 	showDirectoryPicker?: (options?: { id?: string; mode?: "read" | "readwrite"; startIn?: string }) => Promise<FileSystemDirectoryHandle>;
 }
@@ -126,6 +176,13 @@ interface WindowManager {
 	windows: DialogMap;
 	installedApps: Application[];
 	extensions: Extension[];
+	loaded: boolean;
+	isDragging: boolean;
+	windowSnap: WindowSnap;
+	installApp(url: string, title?: string, id?: string, iconUrl?: string): Dialog;
+	loadApp(application: Application): Dialog;
+	getExtension(id: string): Extension | null;
+	toggleExtensionEnabled(ext: Extension | null, enabled?: boolean): boolean;
 }
 
 interface Dialog {
@@ -168,8 +225,23 @@ interface Dialog {
 	titleBar: HTMLElement | null;
 
 	position: Vector;
+	target: HTMLElement;
+	application: Application;
+	activationHandler?: (event: Event) => void;
+	_killing?: boolean;
+	snapped: boolean;
+	heightSnapped: boolean;
 
-	windowTarget: WindowElement?;
+	windowTarget?: WindowElement | null;
+
+	open(): void;
+	close(): void;
+	launch(): void;
+	maximize(): void;
+	toggleMaximized(enable?: boolean): void;
+	getButton(index: number): HTMLButtonElement;
+	move(x?: number, y?: number, update?: boolean, animate?: boolean): void;
+	resize(width?: number, height?: number, direction?: ResizeDirection): void;
 }
 
 
@@ -250,4 +322,7 @@ interface VulpOS {
 	windowManager: WindowManager;
 	desktopManager: DesktopManager;
 	flags: Flags;
+	Helpers: HelpersStatic;
+	to(element: string | Element): { addFileView(files: unknown[], onFileClick?: () => void, onFileDoubleClick?: () => void): void };
+	open(path: string | File): void;
 }

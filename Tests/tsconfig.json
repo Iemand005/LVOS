@@ -13,6 +13,7 @@
 		// into the program, which this project must not try to type-check.
 		"checkJs": false,
 		"skipLibCheck": true,
+		"noUncheckedIndexedAccess": false,
 		"traceResolution": false
 	},
 	"include": [

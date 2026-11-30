@@ -52,7 +52,7 @@ declare global {
 	
 	interface Window {
 		MSInputMethodContext: unknown | undefined;
-		documentMode:  | undefined;
+		documentMode?: number;
 
 		documentPictureInPicture: DocumentPictureInPicture | undefined;
 
@@ -61,9 +61,12 @@ declare global {
 		GearsFactory?: unknown;
 
 
-		appManager?: AppManager;
-		windowManager?: WindowManager;
+		appManager: AppManager;
+		windowManager: WindowManager;
 		windows?: Dialog[];
+		flags: Flags;
+		os: VulpOS;
+		Helpers: HelpersStatic;
 		mobileFrameManager?: {
 			_frames?: Record<string, HTMLIFrameElement>;
 			getActiveFrame?: () => HTMLIFrameElement | null;
@@ -74,7 +77,7 @@ declare global {
 			accent?: HTMLMetaElement;
 		};
 
-		desktopManager?: DesktopManager;
+		desktopManager: DesktopManager;
 
 		metaThemeColor?: HTMLMetaElement;
 
@@ -155,6 +158,7 @@ declare global {
 	}
 
 	var ActiveXObject: ActiveXObjectConstructor | undefined;
+	var Helpers: HelpersStatic;
 
 	interface CSSStyleDeclaration {
 		inset?: string;

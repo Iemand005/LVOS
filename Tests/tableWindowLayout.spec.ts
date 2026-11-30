@@ -43,6 +43,7 @@ test('indexIE8 table windows keep the body inside the window', async ({ page }) 
 	});
 
 	expect(result.error).toBeUndefined();
+	if ('error' in result) throw new Error(result.error);
 	expect(result.display, 'table.content must stay a table, not a flex box').toBe('table');
 	expect(result.bodyHeight, 'the body row has no height').toBeGreaterThan(0);
 	expect(result.bodyTop, 'the body overlaps the header').toBeGreaterThanOrEqual(result.headBottom - 1);

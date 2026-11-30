@@ -2,7 +2,7 @@ import { test, expect } from './VulpOSTester';
 
 test('window reaper removes closed windows from the DOM', async ({ vulpOS }) => {
 	const window = await vulpOS.openCube();
-	const reaper = await vulpOS.page.evaluate(() => window.windowManager.getExtension('window-reaper'));
+	const reaper = await vulpOS.page.evaluate(() => globalThis.window.windowManager.getExtension('window-reaper'));
 
 	expect(reaper).not.toBeNull();
 	expect(reaper?.enabled).toBe(true);
@@ -14,7 +14,7 @@ test('window reaper removes closed windows from the DOM', async ({ vulpOS }) => 
 	})), { timeout: 4000 }).toEqual({ killing: true, inDom: false });
 
 	expect(await vulpOS.page.evaluate(() =>
-		window.windowManager.windows['cube'] !== undefined
+		globalThis.window.windowManager.windows['cube'] !== undefined
 	)).toBe(true);
 });
 

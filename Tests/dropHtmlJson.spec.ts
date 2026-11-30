@@ -32,13 +32,13 @@ test('restores window size when JSON is hidden in text/html', async ({ vulpOS })
 
 	const rect = await vulpOS.page.evaluate(() => {
 		const w = window.windowManager.windows['drop.size.app'];
-		if (!w || !w.target) return { width: 0, height: 0 };
+		if (!w || !w.target) return { width: 0, height: 0, cx: 0, cy: 0 };
 		const r = w.target.getBoundingClientRect();
 		return { width: r.width, height: r.height, cx: r.x + r.width / 2, cy: r.y + r.height / 2 };
 	});
 
 	expect(Math.abs(rect.width - 900)).toBeLessThanOrEqual(2);
 	expect(Math.abs(rect.height - 600)).toBeLessThanOrEqual(2);
-	expect(Math.abs(rect.cx - (at.x - payload.offset.x))).toBeLessThanOrEqual(6);
-	expect(Math.abs(rect.cy - (at.y - payload.offset.y))).toBeLessThanOrEqual(6);
+	expect(Math.abs(rect.cx - (at.x - payload.offset!.x))).toBeLessThanOrEqual(6);
+	expect(Math.abs(rect.cy - (at.y - payload.offset!.y))).toBeLessThanOrEqual(6);
 });
