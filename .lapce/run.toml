@@ -1,6 +1,6 @@
 
 [[configs]]
 name = "Vite Dev"
-program = "npm"
-args = ["run", "dev", "--", "--clearScreen", "false"]
+program = "node"
+args = ["node_modules/vite/bin/vite.js", "--clearScreen", "false"]
 cwd = "${workspace}"
