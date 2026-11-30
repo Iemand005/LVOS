@@ -8,8 +8,8 @@ name = "task"
 # the type of the debugger. If not set, it can't be debugged but can still be run
 # type = "lldb"
 
+[[configs]]
+name = "Vite Dev"
 program = "npm"
-
-args = ["run","dev"]
-
+args = ["run", "dev", "--", "--clearScreen", "false"]
 cwd = "${workspace}"
