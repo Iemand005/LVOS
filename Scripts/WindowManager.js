@@ -125,7 +125,7 @@ function WindowManager() {
 	/** @type {number} */
 	this.snapGapWidth = 0.5;
 	/** @type {boolean} */ this.snapInsertGaps = true;
-	/** @type {"" | "maximize" | "left" | "right" | "height"} */
+	/** @type {"" | SnapType} */
 	this._snapZone = "";
 	/** @type {Coord} */
 	this.pointerPosition = { x: 0, y: 0 };
@@ -695,7 +695,7 @@ WindowManager.prototype.leaveHeightSnappedByResize = function (dialog) {
  * @param {number} direction The gesture's drag direction, read before it is reset. Only ever unset before a gesture has set one, and an unset direction claims nothing.
  * @param {number} x Pointer position.
  * @param {number} y Pointer position.
- * @returns {"" | "maximize" | "left" | "right" | "height"}
+ * @returns {"" | SnapType}
  */
 WindowManager.prototype.getGestureSnapZone = function (dialog, direction, x, y) {
 	if (!flags.aeroSnap || dialog.heightSnapped || this._heightSnapReleased) return "";
@@ -756,7 +756,7 @@ WindowManager.prototype.setPointerPosition = function (x, y) {
 
 /**
  * @param {Dialog} dialog
- * @param {"" | "maximize" | "left" | "right" | "height"} zone
+ * @param {"" | SnapType} zone
  */
 WindowManager.prototype.snapDialog = function (dialog, zone) {
 	if (zone === "height" || zone === "maximize") this.unsnapDialog(dialog);
@@ -1203,7 +1203,7 @@ WindowSnap.prototype.setHeightInset = function(dialog) {
 };
 
 /**
- * @param {"maximize" | "left" | "right" | "height"} type
+ * @param {SnapType} type
  * @param {Dialog} dialog The window the offer is about, which the full-height indicator frames and the others only need for their z-order.
  */
 WindowSnap.prototype.snap = function(type, dialog) {
