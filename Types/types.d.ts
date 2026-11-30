@@ -318,6 +318,8 @@ interface WindowOpenProperties {
 
 type AnimationState = { timer: number, frame: number, handler: ((this: HTMLElement, ev: TransitionEvent) => any) | null, active: boolean, flip: boolean, cancel: ()=>void };
 
+type SnapType = "maximize" | "left" | "right" | "height";
+
 interface VulpOS {
 	windowManager: WindowManager;
 	desktopManager: DesktopManager;
