@@ -7,12 +7,12 @@ name = "task"
 
 # the type of the debugger. If not set, it can't be debugged but can still be run
 # type = "lldb"
-
+ss
 # the program to run, e.g. "${workspace}\\target\\debug\\check.exe"
 program = "npm"
 
 # the program arguments, e.g. args = ["arg1", "arg2"], optional
-# args = ["run","dev"]
+args = ["run","dev"]
 
 # current working directory, optional
 # cwd = "${workspace}"
