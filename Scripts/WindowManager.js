@@ -1539,12 +1539,23 @@ function Dialog(application) {
 			var rect = Helpers.getRect(header);
 			if (!rect || event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) return;
 
-			var node = event.target instanceof HTMLElement ? event.target : null;
-			while (node && node !== header) {
-				if (node.nodeName && node.nodeName.toLowerCase() === "button") return;
-				node = node.parentElement;
+		var node = event.target instanceof HTMLElement ? event.target : null;
+		var sizer = node && node.closest ? /** @type {HTMLElement | null} */ (node.closest(".sizer-1, .sizer-2, .sizer-3, .sizer-4, .sizer-5, .sizer-6, .sizer-7, .sizer-8")) : null;
+		if (sizer && sizer.parentElement === target) {
+			if (sizer.classList.contains("sizer-1") || sizer.classList.contains("sizer-5") || sizer.classList.contains("sizer-6")) {
+				if (self.maximized) self.toggleMaximizeButton();
+				else {
+					if (self.snapped) windowManager.unsnapDialog(self);
+					self.toggleHeightSnapped();
+				}
 			}
-			self.toggleMaximizeButton();
+			return;
+		}
+		while (node && node !== header) {
+			if (node.nodeName && node.nodeName.toLowerCase() === "button") return;
+			node = node.parentElement;
+		}
+		self.toggleMaximizeButton();
 		};
 	}
 
