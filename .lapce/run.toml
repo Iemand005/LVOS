@@ -1,13 +1,4 @@
 
-# The run config is used for both run mode and debug mode
-
-[[configs]]
-# the name of this task
-name = "task"
-
-# the type of the debugger. If not set, it can't be debugged but can still be run
-# type = "lldb"
-
 [[configs]]
 name = "Vite Dev"
 program = "npm"
