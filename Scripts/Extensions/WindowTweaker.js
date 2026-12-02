@@ -37,6 +37,7 @@ window.windowManager.registerExtension({
 		if (body) {
 			var sect = document.createElement("section");
 			sect.textContent = "I'm alive insject da uh settings tweaks here";
+			sect.style.position= "absolute";
 			body.appendChild(sect);
 		}
 	},
