@@ -33,6 +33,11 @@ window.windowManager.registerExtension({
 			};
 			tb.appendChild(btn);
 		}
-		dialog.body?.appendChild();
+		var body = dialog.body;
+		if (body) {
+			var sect = document.createElement("section");
+			sect.textContent = "I'm alive insject da uh settings tweaks here";
+			body.appendChild(sect);
+		}
 	},
 });
