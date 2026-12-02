@@ -14,6 +14,10 @@ window.windowManager.registerExtension({
 	enabled: true,
 	onWindowLaunch: function(dialog) {
 		var tb = dialog.titleBar;
-		if (tb) tb.addEventListener()
+		if (tb) {
+			var btn = document.createElement("button");
+			btn.textContent = "Hi";
+			tb.appendChild(btn);
+		}
 	},
 });
