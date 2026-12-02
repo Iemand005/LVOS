@@ -45,6 +45,7 @@ window.windowManager.registerExtension({
 			sect.textContent = "I'm alive insject da uh settings tweaks here";
 			sect.style.position= "absolute";
 			body.appendChild(sect);
+			body.style.transformStyle = "preserve-3d";
 		}
 	},
 });
