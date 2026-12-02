@@ -1,7 +1,7 @@
 
 /** @param {Dialog} dialog */
 function WindowTweaker(dialog) {
-	if (!!!!) dialog.body);
+	if (!dialog.body) throw new Error("Dialog has no body, can't twaek it...");
 	this.dialog = dialog;
 	this.flipped = false;
 	this.transform = new Transformable(dialog.body);
