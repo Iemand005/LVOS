@@ -1,8 +1,8 @@
 
-var windowTweaker = {
+/** @param {Dialog} dialog */
+function WindowTweaker(dialog) {
 	/** @type {string[]} */
 	flippedDialogs: [],
-	/** @param {Dialog} dialog */
 	flipDialog: function(dialog) {
 		if (dialog.transform) {
 			if (this.flippedDialogs.indexOf(dialog.id) !== -1) {
