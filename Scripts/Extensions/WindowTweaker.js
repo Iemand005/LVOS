@@ -8,7 +8,7 @@ function WindowTweaker(dialog) {
 WindowTweaker.prototype.flip = function() {
 	if (!this.dialog.transform) return;
 	if (this.flipped) {
-			this.dialog.transform.rotate(0, 0, 0, true);
+		this.dialog.transform.rotate(0, 0, 0, true);
 		this.flipped = false;
 	}
 	else {
