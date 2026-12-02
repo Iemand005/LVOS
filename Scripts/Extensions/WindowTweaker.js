@@ -1,8 +1,10 @@
 
 /** @param {Dialog} dialog */
 function WindowTweaker(dialog) {
+	if (!!!!) dialog.body);
 	this.dialog = dialog;
 	this.flipped = false;
+	this.transform = new Transformable(dialog.body);
 };
 
 WindowTweaker.prototype.flip = function() {
