@@ -48,7 +48,7 @@ window.windowManager.registerExtension({
 
 			var trans = new Transformable(sect);
 
-			trans._transform.
+			trans._transform.z = -2;
 
 			body.appendChild(sect);
 			body.style.transformStyle = "preserve-3d";
