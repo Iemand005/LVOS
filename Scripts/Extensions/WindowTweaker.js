@@ -1,12 +1,9 @@
 
 /** @param {Dialog} dialog */
 function WindowTweaker(dialog) {
-	/** @type {string[]} */
-	flippedDialogs: [],
-	flipDialog: function(dialog) {
+	flipped: false;
+	flip: function() {
 		if (dialog.transform) {
-			if (this.flippedDialogs.indexOf(dialog.id) !== -1) {
-				this.flippedDialogs = this.flippedDialogs.filter(id => dialog.id !== id);
 				dialog.transform.rotate(0, 0, 0, true);
 			}
 			else {
