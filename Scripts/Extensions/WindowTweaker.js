@@ -49,6 +49,7 @@ window.windowManager.registerExtension({
 			body.style.transformStyle = "preserve-3d";
 			body.style.perspective  = "200px";
 			body.style.transition  = "transform 200ms linear";
+			
 		}
 	},
 });
