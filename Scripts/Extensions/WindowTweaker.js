@@ -1,5 +1,6 @@
 
 var windowTweaker = {
+	/** @type {string[]} */
 	flippedDialogs: [],
 	/** @param {Dialog} dialog */
 	flipDialog: function(dialog) {
