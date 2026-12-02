@@ -824,6 +824,10 @@ desktop #launchpad {
 	opacity: 1;
 }
 
+li {
+	padding: 5px;
+}
+
 #launchpad.blur,
 .blur #launchpad {
 	backdrop-filter: blur(1rem);
