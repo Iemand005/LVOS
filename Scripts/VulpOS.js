@@ -57,6 +57,7 @@ Helpers.transformElement = function(element, t) {
 	if (t.x && t.y) transform += "translate(" + Helpers.toPixels(t.x) + "," + Helpers.toPixels(t.y) + ")";
 	else if (t.x) transform += "translateX(" + Helpers.toPixels(t.x) + ")";
 	else if (t.y) transform += "translateY(" + Helpers.toPixels(t.y) + ")";
+	else if (t.z) transform += "translateZ(" + Helpers.toPixels(t.z) + ")";
 	if (t.skewX) transform += " skewX(" + Helpers.toDegrees(t.skewX) + ")";
 	if (t.scaleX === 1) t.scaleX = undefined;
 	if (t.scaleY === 1) t.scaleY = undefined;

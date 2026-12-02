@@ -285,6 +285,7 @@ type ResizeDirection = "bottom-right"|"bottom-left"|"top-right"|"top-left"|"bott
 interface Transform {
 	x?: number;
 	y?: number;
+	z?: number;
 	skewX?: number;
 	skewY?: number;
 	scaleX?: number;

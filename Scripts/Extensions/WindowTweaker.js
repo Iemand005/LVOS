@@ -48,6 +48,8 @@ window.windowManager.registerExtension({
 
 			var trans = new Transformable(sect);
 
+			trans._transform.
+
 			body.appendChild(sect);
 			body.style.transformStyle = "preserve-3d";
 			body.style.perspective  = "200px";
