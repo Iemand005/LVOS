@@ -17,6 +17,7 @@ window.windowManager.registerExtension({
 		if (tb) {
 			var btn = document.createElement("button");
 			btn.textContent = "Hi";
+			btn.onclick
 			tb.appendChild(btn);
 		}
 	},
