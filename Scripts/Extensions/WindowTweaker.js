@@ -1,5 +1,6 @@
 
 var windowTweaker = {
+	flippedDialogs: [],
 	/** @param {Dialog} dialog */
 	flipDialog: function(dialog) {
 		if (dialog.transform) dialog.transform.rotate(0, 180, 0, true);
