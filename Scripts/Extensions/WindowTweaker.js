@@ -29,6 +29,7 @@ window.windowManager.registerExtension({
 	onWindowLaunch: function(dialog) {
 		var tb = dialog.titleBar;
 		var windowTweaker = new WindowTweaker(dialog);
+		tweakers[dialog.id] = windowTweaker;
 		if (tb) {
 			var btn = document.createElement("button");
 			btn.textContent = "Hi";
