@@ -2,7 +2,7 @@
 var windowTweaker = {
 	/** @param {Dialog} dialog */
 	flipDialog: function(dialog) {
-		dialog.transform&&dialog.transform.rotate(0, 180, 0, true);
+		if (dialog.transform) dialog.transform.rotate(0, 180, 0, true);
 	}
 };
 
