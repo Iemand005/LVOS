@@ -12,5 +12,8 @@ window.windowManager.registerExtension({
 	name: "Window Tweaker",
 	description: "Lets you override the constraints of Windows with rulesets. Similar to KWin advanced window settings!",
 	enabled: true,
-	onWindowClose: function(dialog) { dialog.kill(); }
+	onWindowLaunch: function(dialog) {
+		var tb = dialog.titleBar;
+		if (tb) tb.addEventListener()
+	},
 });
