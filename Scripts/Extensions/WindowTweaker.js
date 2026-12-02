@@ -4,7 +4,16 @@ var windowTweaker = {
 	flippedDialogs: [],
 	/** @param {Dialog} dialog */
 	flipDialog: function(dialog) {
-		if (dialog.transform) dialog.transform.rotate(0, 180, 0, true);
+		if (dialog.transform) {
+			if (dialog.id in this.flippedDialogs) {
+				this.flippedDialogs = this.flippedDialogs.filter(id => dialog.id);
+				dialog.transform.rotate(0, 0, 0, true);
+			}
+			else {
+				this.flippedDialogs.push(dialog.id);
+				dialog.transform.rotate(0, 180, 0, true);
+			}
+		}
 	}
 };
 
