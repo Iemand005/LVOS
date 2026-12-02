@@ -45,11 +45,14 @@ window.windowManager.registerExtension({
 			var sect = document.createElement("section");
 			sect.textContent = "I'm alive insject da uh settings tweaks here";
 			sect.style.position= "absolute";
+
+			var trans = new Transformable(sect);
+
 			body.appendChild(sect);
 			body.style.transformStyle = "preserve-3d";
 			body.style.perspective  = "200px";
 			body.style.transition  = "transform 200ms linear";
-			
+
 		}
 	},
 });
