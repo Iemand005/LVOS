@@ -33,5 +33,6 @@ window.windowManager.registerExtension({
 			};
 			tb.appendChild(btn);
 		}
+		dialog.body?.appendChild();
 	},
 });
