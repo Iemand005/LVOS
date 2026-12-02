@@ -47,6 +47,8 @@ window.windowManager.registerExtension({
 			sect.style.position= "absolute";
 			body.appendChild(sect);
 			body.style.transformStyle = "preserve-3d";
+			perspective: 200px;
+		transition: transform 2s linear;
 		}
 	},
 });
