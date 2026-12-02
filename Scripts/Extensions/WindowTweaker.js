@@ -35,7 +35,7 @@ window.windowManager.registerExtension({
 			var btn = document.createElement("button");
 			btn.textContent = "Hi";
 			btn.onclick = function() {
-				windowTweaker.flipDialog(dialog);
+				windowTweaker.flip();
 			};
 			tb.appendChild(btn);
 		}
