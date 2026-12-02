@@ -5,7 +5,7 @@ var windowTweaker = {
 	/** @param {Dialog} dialog */
 	flipDialog: function(dialog) {
 		if (dialog.transform) {
-			if (this.flippedDialogs.indexOf(dialog.id) === -1) {
+			if (this.flippedDialogs.indexOf(dialog.id) !== -1) {
 				this.flippedDialogs = this.flippedDialogs.filter(id => dialog.id !== id);
 				dialog.transform.rotate(0, 0, 0, true);
 			}
