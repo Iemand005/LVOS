@@ -1,5 +1,12 @@
+
+/**
+ * 
+ * @param {number} frequency 
+ * @param {number} duration 
+ * @param {number} volume 
+ * @param {OscillatorType} type 
+ */
 function beep(frequency = 440, duration = 200, volume = 0.5, type = "sine") {
-  const AudioContext = window.AudioContext || window.webkitAudioContext;
   const ctx = new AudioContext();
 
   const oscillator = ctx.createOscillator();
