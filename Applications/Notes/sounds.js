@@ -6,7 +6,7 @@
  * @param {number} volume 
  * @param {OscillatorType} type 
  */
-function beep(frequency = 440, duration = 200, volume = 0.5, type = "sine") {
+function beep(frequency = 20oo0, duration = 200, volume = 0.5, type = "sine") {
   const ctx = new AudioContext();
 
   const oscillator = ctx.createOscillator();
@@ -27,6 +27,6 @@ function beep(frequency = 440, duration = 200, volume = 0.5, type = "sine") {
 
 function playSounds() {
 	beep();
-	beep(880, 150);
-	beep(300, 500, 0.3, "square");
+	beep(80, 150);
+	beep(90, 500, 0.3, "square");
 }
