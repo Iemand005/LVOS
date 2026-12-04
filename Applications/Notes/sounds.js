@@ -25,7 +25,8 @@ function beep(frequency = 440, duration = 200, volume = 0.5, type = "sine") {
   oscillator.onended = () => ctx.close();
 }
 
-// Usage
-beep();                      // default beep
-beep(880, 150);              // higher, shorter
-beep(300, 500, 0.3, "square"); // lower, longer, retro sound
+function playSounds() {
+beep();
+ beep(880, 150);
+beep(300, 500, 0.3, "square");
+}
