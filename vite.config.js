@@ -29,7 +29,11 @@ function unityCompression(outDir) {
 
 	const handler = (req, res, next) => {
 		const pathname = new URL(req.url || "/", "http://localhost").pathname;
-		if (pathname !== "/index.html" && !/(?:^|\/)Dist\/index\.html$/.test(pathname)) return next();
+		const isIndex =
+			pathname === "/" ||
+			pathname === "/index.html" ||
+			/(?:^|\/)Dist\/index\.html$/.test(pathname);
+		if (!isIndex) return next();
 
 		const plain = join(dist, "index.html");
 		if (!existsSync(plain)) return next();
