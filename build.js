@@ -538,30 +538,31 @@ async function writeUnityPage(dist) {
 		});
 	}
 
-	const stripped = src
+	let stripped = src
 		.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
 		.replace(/<link\b[^>]*>/gi, (tag) => (/rel\s*=\s*["']stylesheet["']/i.test(tag) ? "" : tag));
-	let html = minifyHtml(stripped);
+// Embed FrostedColours wallpaper HTML and CSS before minification so they get minified too
+const fcHtmlPath = join(ROOT, "Applications/FrostedColours/index.html");
+const fcCssPath = join(ROOT, "Applications/FrostedColours/style.css");
+let fcCss = "";
+if (existsSync(fcHtmlPath) && existsSync(fcCssPath)) {
+	const fcHtml = readFileSync(fcHtmlPath, "utf8");
+	fcCss = readFileSync(fcCssPath, "utf8");
+	// Extract the <table> element from FrostedColours index.html
+	const tableRegex = /<table>[\s\S]*?<\/table>/;
+	const tableMatch = fcHtml.match(tableRegex);
+	const tableContent = tableMatch ? tableMatch[0] : "";
+	// Replace the wallpaper iframe with the embedded table in the stripped source
+	stripped = stripped.replace(/<iframe id="wallpaper-frame"[\s\S]*?<\/iframe>/, tableContent);
+}
+let html = minifyHtml(stripped);
 	const inlineScripts = scripts
 		.map((script) => "<script" + (script.nomodule ? " nomodule" : "") + ">" + script.code + "</script>")
 		.join("");
 	html = html.replace(/<\/head>/i, "<style>" + css + "</style></head>");
-	// Embed FrostedColours wallpaper HTML and CSS directly to avoid round-trip fetch
-	const fcHtmlPath = join(ROOT, "Applications/FrostedColours/index.html");
-	const fcCssPath = join(ROOT, "Applications/FrostedColours/style.css");
-	if (existsSync(fcHtmlPath) && existsSync(fcCssPath)) {
-		const fcHtml = readFileSync(fcHtmlPath, "utf8");
-		const fcCss = readFileSync(fcCssPath, "utf8");
-		// Extract the <table> element from FrostedColours index.html
-		const tableRegex = /<table>[\s\S]*?<\/table>/;
-		const tableMatch = fcHtml.match(tableRegex);
-		const tableContent = tableMatch ? tableMatch[0] : "";
-		// Replace the wallpaper iframe with the embedded table
-		html = html.replace(/<iframe id="wallpaper-frame"[\s\S]*?<\/iframe>/, tableContent);
-		// Append FrostedColours CSS after the existing inline style tag
-		const fcStyleBlock = "\n/* FrostedColours wallpaper */\n" + fcCss;
-		html = html.replace("</style></head>", fcStyleBlock + "</style></head>");
-	}
+	// Append FrostedColours CSS after the existing inline style tag
+	const fcStyleBlock = "\n/* FrostedColours wallpaper */\n" + fcCss;
+	html = html.replace("</style></head>", fcStyleBlock + "</style></head>");
 	html = html.replace(/<\/body>/i, inlineScripts + "</body>");
 
 	const htmlBytes = Buffer.from(html, "utf8");
