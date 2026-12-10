@@ -86,7 +86,7 @@ main {
 
 body .tab-scroller {
 	width: 200vw;
-	/* left: -50%; */
+	height: 100%;
 
 	animation: shrinkage auto linear;
 	animation-timeline: --page-scroll;
