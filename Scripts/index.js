@@ -2,6 +2,26 @@
 var launchpad = typeof Launchpad !== "undefined" ? new Launchpad : null;
 
 function init() {
+
+	if (location.protocol === "file:") try {
+		/**@type {NodeListOf<HTMLScriptElement>}*/
+		var scripts = document.querySelectorAll('script[type="module"]');
+		scripts.forEach(function (/**@type {HTMLScriptElement}*/s) {
+			var replacement = document.createElement('script');
+			replacement.src = s.src;
+			try {
+
+				s.replaceWith(replacement);
+			} catch(ex) {}
+		});
+	} catch(ex) {}
+
+	window.metaThemeColor = document.querySelector("meta[name=\"theme-color\"]") || undefined;
+	if (window.__LVMessenger)
+		window.__LVMessenger.accent = window.metaThemeColor;
+
+
+	
 	// The window manager must be initialized even on pages without a launchpad:
 	// initializeDialogs() registers the document/window pointerup listener that ends
 	// a drag, so skipping it leaves every window stuck to the cursor.
@@ -26,23 +46,6 @@ function init() {
 	}
 
 
-
-	if (location.protocol === "file:") try {
-		/**@type {NodeListOf<HTMLScriptElement>}*/
-		var scripts = document.querySelectorAll('script[type="module"]');
-		scripts.forEach(function (/**@type {HTMLScriptElement}*/s) {
-			var replacement = document.createElement('script');
-			replacement.src = s.src;
-			try {
-
-				s.replaceWith(replacement);
-			} catch(ex) {}
-		});
-	} catch(ex) {}
-
-	window.metaThemeColor = document.querySelector("meta[name=\"theme-color\"]") || undefined;
-	if (window.__LVMessenger)
-		window.__LVMessenger.accent = window.metaThemeColor;
 }
 
 function ready(fn) {
