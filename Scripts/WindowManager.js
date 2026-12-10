@@ -1376,6 +1376,11 @@ function createLaunchButton(application) {
 	}
 	return openButton;
 }
+var var appList = document.getElementById("applist");
+		if (appList) appList.appendChild(this.createOpenButton());v
+function addLaunchButton() {
+	
+}
 
 var windowButtons = { eject: 0, full: 1, close: 2 };
 
@@ -1475,9 +1480,6 @@ function Dialog(application) {
 	if (!application._skipOpenButton) {
 		var appList = document.getElementById("applist");
 		if (appList) appList.appendChild(this.createOpenButton());
-
-		var metroAppList = document.getElementById("metroapplist");
-		if (metroAppList) metroAppList.appendChild(this.createOpenButton());
 	}
 
 	this._popupPositionInterval = 0;
