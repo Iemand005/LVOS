@@ -49,6 +49,7 @@ var flags = (function() {
 		/** @type {boolean} */ 	ieDropCompatibleMode: true,
 		/** @type {boolean} */ 	bootAnimation: true,
 		/** @type {boolean} */ 	verboseLogs: false,
+		/** @type {boolean} */ 	loadDialogs: false,
 
 		get noBlurFullscreen() { return _noBlurFullscreen || false; },
 		set noBlurFullscreen(value) {
@@ -314,8 +315,16 @@ WindowManager.prototype.createAppFromElement = function(element) { return { id: 
 WindowManager.prototype.loadApp = function(application) {
 	try {
 		appManager.addApp(application);
-		return this._windows[application.id] = new Dialog(application);
+		if (flags.loadDialogs)
+			return this.launchApp(application);
 	} catch(ex) { console.warn("App load failed", ex); return null; }
+};
+
+/** @param {Application} application */
+WindowManager.prototype.launchApp = function(application) {
+	try {
+		return this._windows[application.id] = new Dialog(application);
+	} catch(ex) { console.warn("App launch failed", ex); return null; }
 };
 
 /**
@@ -1356,6 +1365,13 @@ function createDialogElement() {
 	if (!template) throw new Error("Can't find dialog template!");
 	return /** @type {HTMLElement} */(template.cloneNode(true));
 };
+
+function createLaunchButton() {
+	var openButton = document.createElement("button");
+	openButton.appendChild(document.createTextNode(this.title || "?"));
+	openButton.onclick = this.launch.bind(this);
+	return openButton;
+}
 
 var windowButtons = { eject: 0, full: 1, close: 2 };
 
