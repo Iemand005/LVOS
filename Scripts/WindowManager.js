@@ -1376,10 +1376,10 @@ function createLaunchButton(application) {
 	}
 	return openButton;
 }
-var var appList = document.getElementById("applist");
-		if (appList) appList.appendChild(this.createOpenButton());v
+var appList;
 function addLaunchButton() {
-	
+	if (!appList) appList = document.getElementById("applist");
+	if (appList) appList.appendChild(this.createOpenButton());v
 }
 
 var windowButtons = { eject: 0, full: 1, close: 2 };
