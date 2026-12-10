@@ -315,6 +315,7 @@ WindowManager.prototype.createAppFromElement = function(element) { return { id: 
 WindowManager.prototype.loadApp = function(application) {
 	try {
 		appManager.addApp(application);
+		createLaunchButton(application);
 		if (flags.loadDialogs)
 			return this.launchApp(application);
 	} catch(ex) { console.warn("App load failed", ex); return null; }
@@ -1366,10 +1367,13 @@ function createDialogElement() {
 	return /** @type {HTMLElement} */(template.cloneNode(true));
 };
 
-function createLaunchButton() {
+/** @param {Application} application */
+function createLaunchButton(application) {
 	var openButton = document.createElement("button");
-	openButton.appendChild(document.createTextNode(this.title || "?"));
-	openButton.onclick = this.launch.bind(this);
+	openButton.appendChild(document.createTextNode(application.title || "?"));
+	openButton.onclick = function() {
+		windowManager.launchApp(application);
+	}
 	return openButton;
 }
 
