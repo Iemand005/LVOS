@@ -171,7 +171,7 @@ const shell = minifyHtml(src
 	.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
 	.replace(/<link\b[^>]*>/gi, (tag) => (/rel\s*=\s*["']stylesheet["']/i.test(tag) ? "" : tag)));
 const dist = resolveDist();
-const unityPath = join(dist, "unity.html");
+const unityPath = join(dist, "index.html");
 const unityBuffer = existsSync(unityPath) ? readFileSync(unityPath) : null;
 const actualBytes = unityBuffer === null ? null : unityBuffer.length;
 const packedPath = join(dist, "unity.packed.html");
@@ -208,9 +208,9 @@ if (asJson) {
 	};
 
 	console.log("Unity page size profile");
-	console.log("  actual unity.html:     " + (actualBytes === null ? "not built" : kb(actualBytes)));
-	console.log("  unity.html.gz:         " + (report.unityGzipBytes === null ? "not built" : kb(report.unityGzipBytes)));
-	console.log("  unity.html.br:         " + (report.unityBrotliBytes === null ? "not built" : kb(report.unityBrotliBytes)));
+	console.log("  actual index.html:     " + (actualBytes === null ? "not built" : kb(actualBytes)));
+	console.log("  index.html.gz:         " + (report.unityGzipBytes === null ? "not built" : kb(report.unityGzipBytes)));
+	console.log("  index.html.br:         " + (report.unityBrotliBytes === null ? "not built" : kb(report.unityBrotliBytes)));
 	console.log("  unity.packed.html:     " + (packedBytes === null ? "not built" : kb(packedBytes)));
 	console.log("  estimated total:       " + kb(totalBytes));
 	console.log("  HTML shell:        " + kb(shell.length));

@@ -15,7 +15,7 @@
  *   node build.js --no-merge-props -> keep individual Object.defineProperty calls
  *   node build.js --ie8      -> also emit accessor-free *.ie8.dist.js bundles
  *   node build.js --unity    -> additionally inline every script and stylesheet
- *                               into unity.html, plus .gz/.br copies and a
+ *                               into index.html, plus .gz/.br copies and a
  *                               self-decompressing unity.packed.html
  *   node build.js --out=DIR  -> write the output into DIR instead of Dist
  *   node build.js --no-assets-> skip copying static assets (used by tests)
@@ -554,17 +554,17 @@ async function writeUnityPage(dist) {
 		params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 11 }
 	});
 	const packed = buildPackedHtml(gzip);
-	writeFileSync(join(dist, "unity.html"), htmlBytes);
-	writeFileSync(join(dist, "unity.html.gz"), gzip);
-	writeFileSync(join(dist, "unity.html.br"), brotli);
-	writeFileSync(join(dist, "unity.packed.html"), packed);
+	writeFileSync(join(dist, "index.html"), htmlBytes);
+	writeFileSync(join(dist, "index.html.gz"), gzip);
+	writeFileSync(join(dist, "index.html.br"), brotli);
+	writeFileSync(join(dist, "index.packed.html"), packed);
 	const kb = (bytes) => (bytes / 1024).toFixed(1) + " KB";
 	console.log(
-		"[unity] unity.html       -> " + kb(htmlBytes.length) + " (" +
+		"[unity] index.html       -> " + kb(htmlBytes.length) + " (" +
 		cssParts.length + " stylesheets, " + scripts.length + " scripts)\n" +
-		"        unity.html.gz    -> " + kb(gzip.length) + "\n" +
-		"        unity.html.br    -> " + kb(brotli.length) + "\n" +
-		"        unity.packed.html-> " + kb(Buffer.byteLength(packed))
+		"        index.html.gz    -> " + kb(gzip.length) + "\n" +
+		"        index.html.br    -> " + kb(brotli.length) + "\n" +
+		"        index.packed.html-> " + kb(Buffer.byteLength(packed))
 	);
 }
 
@@ -793,7 +793,7 @@ export default async function build(options) {
 	const noMinify = process.argv.includes("--no-minify");
 	const mergeProps = !process.argv.includes("--no-merge-props");
 	const ie8 = options?.ie8 || process.argv.includes("--ie8");
-	const unity = options?.unity || process.argv.includes("--unity");
+	const unity = !process.argv.includes("--no-unity");
 	const withAssets = !process.argv.includes("--no-assets");
 	const dist = resolveDist();
 	console.log("Dist folder: " + dist);
@@ -867,10 +867,11 @@ export {
 const isMain = Boolean(process.argv[1]) && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isMain && (process.argv.includes("--help") || process.argv.includes("-h"))) {
-	console.log("VulpOS build script.\n\nOptions:\n  --no-minify       emit readable (unminified) bundles\n  --no-merge-props  keep individual Object.defineProperty calls\n  --ie8             also emit accessor-free *.ie8.dist.js bundles\n  --unity           inline all JS/CSS into unity.html (+ .gz/.br and packed)\n  --out=DIR         write output into DIR instead of Dist\n  --no-assets       skip copying static assets (used by tests)\n  --help            show this help");
+	console.log("VulpOS build script.\n\nOptions:\n  --no-minify       emit readable (unminified) bundles\n  --no-merge-props  keep individual Object.defineProperty calls\n  --ie8             also emit accessor-free *.ie8.dist.js bundles\n  --unity           inline all JS/CSS into index.html (+ .gz/.br and packed)\n  --out=DIR         write output into DIR instead of Dist\n  --no-assets       skip copying static assets (used by tests)\n  --help            show this help");
 } else if (isMain) {
 	build().catch(function (err) {
 		console.error(err);
 		process.exit(1);
 	});
 }
+

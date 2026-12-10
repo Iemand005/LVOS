@@ -35,10 +35,10 @@ async function waitFor(url: string): Promise<void> {
 
 test('vite dev and preview negotiate compressed unity.html', async () => {
 	execFileSync(process.execPath, ['build.js', '--unity', '--no-assets'], { cwd: root });
-	const html = readFileSync(resolve(root, 'Dist/unity.html')).toString();
+	const html = readFileSync(resolve(root, 'Dist/index.html')).toString();
 	const servers = [
-		{ args: ['node_modules/vite/bin/vite.js', '--port', '3721'], url: 'http://localhost:3721/unity.html' },
-		{ args: ['node_modules/vite/bin/vite.js', 'preview', '--port', '3722'], url: 'http://localhost:3722/unity.html' }
+		{ args: ['node_modules/vite/bin/vite.js', '--port', '3721'], url: 'http://localhost:3721/index.html' },
+		{ args: ['node_modules/vite/bin/vite.js', 'preview', '--port', '3722'], url: 'http://localhost:3722/index.html' }
 	];
 
 	for (const { args, url } of servers) {
@@ -62,7 +62,7 @@ test('vite dev and preview negotiate compressed unity.html', async () => {
 			expect(plain.body.toString()).toBe(html);
 
 			if (!args.includes('preview')) {
-				const distPath = await request(url.replace('/unity.html', '/Dist/unity.html'), 'br, gzip');
+				const distPath = await request(url.replace('/index.html', '/Dist/index.html'), 'br, gzip');
 				expect(distPath.headers['content-encoding']).toBe('br');
 			}
 		} finally {

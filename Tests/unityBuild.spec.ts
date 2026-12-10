@@ -16,24 +16,24 @@ test('unity build boots from one HTML file with no script or stylesheet requests
 			stdio: 'pipe'
 		});
 
-		const html = readFileSync(join(out, 'unity.html'), 'utf8');
+		const html = readFileSync(join(out, 'index.html'), 'utf8');
 		expect(html, 'the unity page must not load scripts from files').not.toMatch(/<script\b[^>]*\bsrc\s*=/i);
 		expect(html, 'the unity page must not load stylesheets from files').not.toMatch(/<link\b[^>]*\brel\s*=\s*["']stylesheet/i);
 		expect(html, 'the unity page must contain inline CSS').toContain('<style>');
 		expect(html, 'the unity page must contain inline JS').toContain('<script>');
-		expect(readFileSync(join(out, 'index.html'), 'utf8'), 'the normal page must stay unchanged')
+		expect(readFileSync(join(out, 'mobile.html'), 'utf8'), 'the normal page must stay unchanged')
 			.toMatch(/<script\b[^>]*\bsrc\s*=/i);
 
-		const gzip = readFileSync(join(out, 'unity.html.gz'));
+		const gzip = readFileSync(join(out, 'index.html.gz'));
 		expect(gunzipSync(gzip).toString('utf8')).toBe(html);
 		expect(gzip.length, 'gzip must be smaller than the plain page').toBeLessThan(Buffer.byteLength(html));
-		expect(existsSync(join(out, 'unity.html.br')), 'brotli copy is missing').toBe(true);
+		expect(existsSync(join(out, 'index.html.br')), 'brotli copy is missing').toBe(true);
 		const packed = readFileSync(join(out, 'unity.packed.html'), 'utf8');
 		expect(packed.length, 'packed page must be smaller than the plain page').toBeLessThan(html.length);
 
 		const errors: string[] = [];
 		page.on('pageerror', (exception) => errors.push(exception.message));
-		await page.goto(pathToFileURL(join(out, 'unity.html')).href);
+		await page.goto(pathToFileURL(join(out, 'index.html')).href);
 		await page.waitForFunction(() => Boolean((window as any).windowManager), null, { timeout: 15000 })
 			.catch(() => {});
 

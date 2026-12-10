@@ -29,9 +29,9 @@ function unityCompression(outDir) {
 
 	const handler = (req, res, next) => {
 		const pathname = new URL(req.url || "/", "http://localhost").pathname;
-		if (pathname !== "/unity.html" && !/(?:^|\/)Dist\/unity\.html$/.test(pathname)) return next();
+		if (pathname !== "/index.html" && !/(?:^|\/)Dist\/index\.html$/.test(pathname)) return next();
 
-		const plain = join(dist, "unity.html");
+		const plain = join(dist, "index.html");
 		if (!existsSync(plain)) return next();
 		const accept = String(req.headers["accept-encoding"] || "").toLowerCase();
 		const chosen = variants.find(
