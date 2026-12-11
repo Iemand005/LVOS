@@ -474,14 +474,15 @@ function minifyHtml(html) {
  * asset paths (Assets/, Applications/) still resolve normally.
  * @param {Buffer} gzip
  */
-function buildPackedHtml(gzip) {
-	const payload = gzip.toString("base64");
+function buildPackedHtml(compressed, type) {
+	type = type || "gzip";
+	const payload = compressed.toString("base64");
 	return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>VulpOS</title></head><body>' +
 		'<script>(async()=>{try{' +
 		'if(typeof DecompressionStream==="undefined")throw new Error("DecompressionStream is unavailable");' +
 		'var bin=atob("' + payload + '"),bytes=new Uint8Array(bin.length);' +
 		'for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);' +
-		'var stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));' +
+		'var stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("' + type + '"));' +
 		'var html=await new Response(stream).text();' +
 		'document.open();document.write(html);document.close();' +
 		'}catch(error){document.body.textContent="Unable to unpack VulpOS: "+error.message;}})();' +
@@ -570,18 +571,22 @@ let html = minifyHtml(stripped);
 	const brotli = brotliCompressSync(htmlBytes, {
 		params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 11 }
 	});
-	const packed = buildPackedHtml(gzip);
+	// Build packed versions with both compression formats
+	const packedGzip = buildPackedHtml(gzip, "gzip");
+	const packedBrotli = buildPackedHtml(brotli, "brotli");
 	writeFileSync(join(dist, "index.html"), htmlBytes);
 	writeFileSync(join(dist, "index.html.gz"), gzip);
 	writeFileSync(join(dist, "index.html.br"), brotli);
-	writeFileSync(join(dist, "index.packed.html"), packed);
+	writeFileSync(join(dist, "index.packed.html"), packedGzip);
+	writeFileSync(join(dist, "index.packed.br"), packedBrotli);
 	const kb = (bytes) => (bytes / 1024).toFixed(1) + " KB";
 	console.log(
 		"[unity] index.html       -> " + kb(htmlBytes.length) + " (" +
 		cssParts.length + " stylesheets, " + scripts.length + " scripts)\n" +
 		"        index.html.gz    -> " + kb(gzip.length) + "\n" +
 		"        index.html.br    -> " + kb(brotli.length) + "\n" +
-		"        index.packed.html-> " + kb(Buffer.byteLength(packed))
+		"        index.packed.html-> " + kb(Buffer.byteLength(packedGzip)) + "\n" +
+		"        index.packed.br -> " + kb(Buffer.byteLength(packedBrotli))
 	);
 }
 
