@@ -250,6 +250,17 @@ declare function DesktopManager(): {
 	windowBounds: Bounds;
 }
 declare function Dialog(): void;
+
+
+declare function Helpers(): {
+	getDesktopFile(element: Element | null): File | null;
+	addDesktopFile(file: File, clientX: number, clientY: number, onFileClick?: (file: File) => void, onFileDoubleClick?: (file: File) => void, folder?: Element): HTMLElement;
+	getFileExtension(value: string | URL | File): string;
+	hasLvosFilePayload(event: DragEvent): boolean;
+	getRect(element: Element | null, index?: number): DOMRect | null;
+	toPixels(value: number): string;
+}
+
 interface WindowTile {
 	// Absent on a gap tile, which only reserves space in the group.
 	id?: string;
