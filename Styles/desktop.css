@@ -479,30 +479,29 @@ section#desktop[flipped] article#metrobody {
 }
 
 aside#charms {
-	animation: none;
 	position: fixed;
-	/* right: 0; */
 	top: 0;
-	right: -300px;
-	/* transition: all 1s ease-in-out; */
-	/* transition: all 400ms cubic-bezier(0.36, 0.15, 0.22, 0.95); */
-	/* transition: all 456ms cubic-bezier(0.53, 0.01, 0.27, 1); */
-	/* display: none; */
-	animation: charmsclose 456ms cubic-bezier(0.53, 0.01, 0.27, 1) forwards;
-	pointer-events: all;
-	background-color: green;
-	/* /    opacity: 1; */
+	right: 0;
 	width: 300px;
 	height: 100%;
 	padding: 0 21px;
-	z-index: 10000;
 	box-sizing: border-box;
-	user-select: none;
+	z-index: 10000;
+	background-color: green;
 	overflow-y: auto;
+	user-select: none;
+	pointer-events: all;
+
+	/* closed state */
+	transform: translateX(100%);
+	visibility: hidden;
+	transition: transform 456ms cubic-bezier(0.53, 0.01, 0.27, 1), visibility 0s linear 456ms;
 }
 
 aside#charms.open {
-	animation: opensesame 456ms cubic-bezier(0.53, 0.01, 0.27, 1) forwards;
+	transform: translateX(0);
+	visibility: visible;
+	transition: transform 456ms cubic-bezier(0.53, 0.01, 0.27, 1), visibility 0s;
 }
 
 aside#metroapplist {
