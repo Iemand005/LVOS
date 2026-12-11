@@ -363,19 +363,27 @@ self.addEventListener('install', function (event) {
 			return cache.add(url);
 		}));
 	}));
+
+	// Chrome 123+ Static Routing: route navigation requests to cache for instant loads
+	// This serves index.html from cache without running the service worker fetch handler
 	if (typeof event.addRoutes === 'function') {
-		event.waitUntil(event.addRoutes(staticRoutePatterns.map(function (pattern) {
-			return {
-				condition: {
-					urlPattern: pattern,
-					requestMethod: 'get',
-					runningStatus: 'not-running'
-				},
-				source: { cacheName: STATIC_CACHE }
-			};
-		})).catch(function (error) {
-			console.warn('Static route registration failed:', error);
-		}));
+		installRoutes = [
+			// First: route navigation requests to the static cache
+			{ condition: { requestMode: 'navigate' }, source: { cacheName: STATIC_CACHE } },
+			...staticRoutePatterns.map(function (pattern) {
+				return {
+					condition: {
+						urlPattern: pattern,
+						requestMethod: 'get',
+						runningStatus: 'not-running'
+					},
+					source: { cacheName: STATIC_CACHE }
+				};
+			})
+		];
+		event.waitUntil(event.addRoutes(installRoutes)).catch(function (e) {
+			console.warn('Static route registration failed:', e);
+		});
 	}
 	self.skipWaiting();
 });
