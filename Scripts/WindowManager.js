@@ -3088,6 +3088,7 @@ window.addEventListener("drop", function(e) { e.preventDefault(); }, false);
 
 //#region Global Variables
 
+/** @type {VulpOS} TODO: WHy is it reffing itself */
 var os = new VulpOS(flags);
 window.os = os;
 /** @type {WindowManager} */
