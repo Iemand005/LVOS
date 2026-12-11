@@ -413,7 +413,7 @@ DesktopManager.prototype.init = function() {
 		var script = document.createElement("script");
 		script.src = "./Scripts/Animation.js";
 		var head = document.getElementsByTagName("head")[0];
-		if (head)  head.appendChild(script);
+		if (head) head.appendChild(script);
 	}
 
 	if (flags.bootAnimation)
