@@ -930,16 +930,6 @@ main > svg {
 	display: none;
 }
 
-@keyframes opensesame {
-	from { transform: translateX(300px); }
-	to   { transform: translateX(0); }
-}
-
-@keyframes charmsclose {
-	from { transform: translateX(0); }
-	to   { transform: translateX(300px); }
-}
-
 @keyframes overlayopen {
 	from {
 		opacity: 1;
