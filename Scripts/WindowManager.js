@@ -328,7 +328,7 @@ WindowManager.prototype.createAppFromElement = function(element) { return { id: 
 WindowManager.prototype.loadApp = function(application) {
 	try {
 		appManager.addApp(application);
-		addLaunchButton(createLaunchButton(application));
+		if (flags.desktopButtons) addLaunchButton(createLaunchButton(application));
 		if (flags.loadDialogs)
 			return this.launchApp(application);
 	} catch(ex) { console.warn("App load failed", ex); return null; }
