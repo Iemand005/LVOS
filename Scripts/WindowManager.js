@@ -214,16 +214,16 @@ Object.defineProperty(WindowManager.prototype, "windowStates", {
 
 WindowManager.prototype._loadStates = function () {
 	try {
-		var string = localStorage.getItem("windowState");
-		if (string !== null) this._windowStates = JSON.parse(string);
+		var wState = localStorage.getItem("windowState");
+		if (wState !== null) this._windowStates = JSON.parse(wState);
+		var exState = localStorage.getItem("extensionState");
+		if (exState !== null) this._extensionStates = JSON.parse(exState);
 	} catch (ex) { console.warn(ex); }
 }
 
 Object.defineProperty(WindowManager.prototype, "extensionStates", {
 	get: function () {
 		if (!this._extensionStates && localStorage) try {
-			var string = localStorage.getItem("extensionState");
-			if (string !== null) this._extensionStates = JSON.parse(string);
 		} catch (ex) { console.warn(ex); }
 		return this._extensionStates;
 	}
