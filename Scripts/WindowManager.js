@@ -208,16 +208,13 @@ Object.defineProperty(WindowManager.prototype, "windows", {
 /** @type {DesktopState | null} */
 Object.defineProperty(WindowManager.prototype, "windowStates", {
 	get: /** @returns {DesktopState | null}*/function () {
-		if (!this._windowStates && localStorage) try {
-			var string = localStorage.getItem("windowState");
-			if (string !== null) this._windowStates = JSON.parse(string);
-		} catch (ex) { console.warn(ex); }
+		if (!this._windowStates) this._loadStates();
 		return this._windowStates;
 	}
 });
 
 WindowManager.prototype._loadStates = function () {
-	if (!this._windowStates && localStorage) try {
+	if (localStorage) try {
 		var string = localStorage.getItem("windowState");
 		if (string !== null) this._windowStates = JSON.parse(string);
 	} catch (ex) { console.warn(ex); }
