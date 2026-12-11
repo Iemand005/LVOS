@@ -18,13 +18,13 @@ var capabilities = {
 /** @class */
 function Helpers() {}
 
-Helpserfunction loadScript(url, callback) {
-  var script = document.createElement("script");
-  script.src = url;
+Helpser.loadScript = function (url, callback) {
+	var script = document.createElement("script");
+	script.src = url;
 
-  script.onload = callback;
+	script.onload = callback;
 
-  document.head.appendChild(script);
+	document.head.appendChild(script);
 }
 
 /** @param {Event} event */
