@@ -960,7 +960,7 @@ WindowManager.prototype.disableDialogDrag = function() {
 
 		if (!this.activeDialog.maximized) this.windowSnap.hideBehind(this.activeDialog);
 		this._snapZone = "";
-	} else if (window.desktopManager) {
+	} else {
 		var desktopIndex = window.desktopManager.getDesktopIndexAt(this.pointerPosition.x, this.pointerPosition.y);
 		if (desktopIndex >= 0) this.activeDialog.dropIntoDesktop(desktopIndex);
 		else this.activeDialog.flyBackToExposéOrigin();
