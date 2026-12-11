@@ -1370,7 +1370,8 @@ function createLaunchButton(application) {
 	var openButton = document.createElement("button");
 	openButton.appendChild(document.createTextNode(application.title || "?"));
 	openButton.onclick = function() {
-		windowManager.launchApp(application);
+		var dialog = windowManager.launchApp(application);
+		if (dialog) dialog.launch();
 	}
 	return openButton;
 }
