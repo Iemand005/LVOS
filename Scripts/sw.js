@@ -5,7 +5,6 @@ const YEAR_IN_SECONDS = 31536000;
 
 const precacheUrls = [
 	'./',
-	'./index.html',
 	'./manifest.json',
 	'./icon-192.png',
 	'./icon-512.png',
@@ -123,20 +122,28 @@ self.addEventListener('install', function (event) {
 			return cache.add(url);
 		}));
 	}));
+
+	// Chrome 123+ Static Routing: route navigations to cache for instant loads
+	// This serves index.html from cache without running the service worker fetch handler
 	if (typeof installEvent.addRoutes === 'function') {
-		installEvent.waitUntil(installEvent.addRoutes(staticRoutePatterns.map(function (pattern) {
-			return {
-				condition: {
-					urlPattern: pattern,
-					requestMethod: 'get',
-					runningStatus: 'not-running'
-				},
-				source: { cacheName: STATIC_CACHE }
-			};
-		})).catch(function (error) {
-			console.warn('Static route registration failed:', error);
-		}));
+		installEvent.waitUntil(installEvent.addRoutes([
+			// Route navigation requests to the static cache
+			{ condition: { requestMode: 'navigate' }, source: { cacheName: STATIC_CACHE } },
+			...staticRoutePatterns.map(function (pattern) {
+				return {
+					condition: {
+						urlPattern: pattern,
+						requestMethod: 'get',
+						runningStatus: 'not-running'
+					},
+					source: { cacheName: STATIC_CACHE }
+				};
+			})
+		])).catch(function (e) {
+			console.warn('Static route registration failed:', e);
+		});
 	}
+
 	/** @type {any} */ (self).skipWaiting();
 });
 
