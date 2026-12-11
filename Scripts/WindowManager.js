@@ -264,9 +264,10 @@ WindowManager.prototype.loadState = function(dialog) {
 			this.updateTopZ(dialog.z);
 		} else {
 			for (var id in windowStates) if (windowStates.hasOwnProperty(id)) try {
-				var d = this.windows[id];
-				if (d && windowStates[id]) d.loadState(windowStates[id]);
-				else (if)
+				var d = this.windows[id], state = windowStates[id];
+				if (state)
+				if (d) d.loadState(state);
+				else if ()
 			} catch (ex) { console.warn(ex); }
 			this.updateTopZ();
 		}
