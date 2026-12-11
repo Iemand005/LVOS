@@ -236,13 +236,13 @@ var onLoad = function () {
 	// The window manager must be initialized even on pages without a launchpad:
 	// initializeDialogs() registers the document/window pointerup listener that ends
 	// a drag, so skipping it leaves every window stuck to the cursor.
-	if (typeof windowManager !== "undefined" && "windowManager" in window) {
-		if (launchpad) windowManager.forEachWindow(function(dialog) {
-			if (dialog.application) launchpad.addApp(dialog);
-		});
-		if (!isBlink) DesktopManager.removeTheme("glass");
-		windowManager.initializeDialogs();
-	}
+	// if (typeof windowManager !== "undefined" && "windowManager" in window) {
+	// 	if (launchpad) windowManager.forEachWindow(function(dialog) {
+	// 		if (dialog.application) launchpad.addApp(dialog);
+	// 	});
+	// 	if (!isBlink) DesktopManager.removeTheme("glass");
+	// 	windowManager.initializeDialogs();
+	// }
 	// return;
 	var launchpadElement = document.getElementById("launchpad");
 
