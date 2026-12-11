@@ -206,7 +206,7 @@ Object.defineProperty(WindowManager.prototype, "windows", {
 });
 
 Object.defineProperty(WindowManager.prototype, "windowStates", {
-	get: function () {
+	get: /** @returns {DesktopState | null}*/function () {
 		if (!this._windowStates && localStorage) try {
 			var string = localStorage.getItem("windowState");
 			if (string !== null) this._windowStates = JSON.parse(string);
@@ -266,8 +266,8 @@ WindowManager.prototype.loadState = function(dialog) {
 			for (var id in windowStates) if (windowStates.hasOwnProperty(id)) try {
 				var d = this.windows[id], state = windowStates[id];
 				if (state)
-				if (d) d.loadState(state);
-				else if ()
+					if (d) d.loadState(state);
+					else if (state)
 			} catch (ex) { console.warn(ex); }
 			this.updateTopZ();
 		}
