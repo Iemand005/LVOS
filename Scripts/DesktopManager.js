@@ -414,6 +414,7 @@ DesktopManager.prototype.init = function() {
 		script.src = "./Scripts/Animation.js";
 		var head = document.getElementsByTagName("head")[0];
 		if (head) head.appendChild(script);
+		Helpers.load
 	}
 
 	if (flags.bootAnimation)
