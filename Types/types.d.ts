@@ -253,6 +253,7 @@ declare function Dialog(): void;
 
 
 declare function Helpers(): {
+	new (): Helpers;
 	getDesktopFile(element: Element | null): File | null;
 	addDesktopFile(file: File, clientX: number, clientY: number, onFileClick?: (file: File) => void, onFileDoubleClick?: (file: File) => void, folder?: Element): HTMLElement;
 	getFileExtension(value: string | URL | File): string;
