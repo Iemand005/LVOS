@@ -298,7 +298,8 @@ WindowManager.prototype.saveExtensionStates = function() {
 WindowManager.prototype.restoreExtensionStates = function() {
 	var states = this.extensionStates;
 	if (!states) return;
-	this.extensions.forEach(function (ext) { if (states && typeof states[ext.id] === "boolean") this.toggleExtensionEnabled(ext, states[ext.id]); });
+	var self = this;
+	this.extensions.forEach(function (ext) { if (states && typeof states[ext.id] === "boolean") self.toggleExtensionEnabled(ext, states[ext.id]); });
 };
 
 /**
