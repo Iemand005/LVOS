@@ -226,7 +226,6 @@ interface Dialog {
 	position: Vector;
 	target: HTMLElement;
 	application: Application;
-	activationHandler?: (event: Event) => void;
 	_killing?: boolean;
 	snapped: boolean;
 	heightSnapped: boolean;
