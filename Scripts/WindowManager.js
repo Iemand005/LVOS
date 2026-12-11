@@ -270,7 +270,7 @@ WindowManager.prototype.loadState = function(dialog) {
 				var d = this.windows[id], state = windowStates[id];
 				if (state)
 					if (d) d.loadState(state);
-					else if (state)
+					else if (state.open) windowManager.launchApp(appManager.getApp(id))
 			} catch (ex) { console.warn(ex); }
 			this.updateTopZ();
 		}
