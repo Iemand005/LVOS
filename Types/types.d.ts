@@ -120,15 +120,6 @@ interface AppManager {
 	getAppForFileType(extension: string): Application | undefined;
 }
 
-interface HelpersStatic {
-	getDesktopFile(element: Element | null): File | null;
-	addDesktopFile(file: File, clientX: number, clientY: number, onFileClick?: (file: File) => void, onFileDoubleClick?: (file: File) => void, folder?: Element): HTMLElement;
-	getFileExtension(value: string | URL | File): string;
-	hasLvosFilePayload(event: DragEvent): boolean;
-	getRect(element: Element | null, index?: number): DOMRect | null;
-	toPixels(value: number): string;
-}
-
 interface WindowSnap {
 	_snapped: string;
 	snap(type: SnapType, dialog: Dialog): void;

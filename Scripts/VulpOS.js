@@ -18,7 +18,11 @@ var capabilities = {
 /** @class */
 function Helpers() {}
 
-Helpser.loadScript = function (url, callback) {
+/**
+ * @param {string} url
+ * @param {()=>void} callback
+ */
+Helpers.loadScript = function (url, callback) {
 	var script = document.createElement("script");
 	script.src = url;
 

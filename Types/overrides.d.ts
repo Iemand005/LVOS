@@ -158,7 +158,6 @@ declare global {
 	}
 
 	var ActiveXObject: ActiveXObjectConstructor | undefined;
-	var Helpers: HelpersStatic;
 
 	interface CSSStyleDeclaration {
 		inset?: string;
