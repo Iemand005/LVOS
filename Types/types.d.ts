@@ -131,7 +131,7 @@ interface HelpersStatic {
 
 interface WindowSnap {
 	_snapped: string;
-	snap(side: Side, dialog: Dialog): void;
+	snap(type: SnapType, dialog: Dialog): void;
 }
 
 interface Vector {
