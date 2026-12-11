@@ -205,9 +205,8 @@ Object.defineProperty(WindowManager.prototype, "windows", {
 	get: function() { return this._windows; }
 });
 
-/** @type {DesktopState | null} */
 Object.defineProperty(WindowManager.prototype, "windowStates", {
-	get: /** @returns {DesktopState | null}*/function () {
+	get: function () {
 		if (!this._windowStates) this._loadStates();
 		return this._windowStates;
 	}
