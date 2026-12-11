@@ -4,6 +4,8 @@ function Launchpad() {
 	this.element = null;
 	this.list = document.createElement("ul");
 	this._isMobile = true;
+	/** @type {(app: Application)=>void} */
+	this.onAppLaunch = null;
 }
 
 function MobileFrameManager() {
