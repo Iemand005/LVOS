@@ -33,6 +33,7 @@ import esbuild from "esbuild";
 import ts from "typescript";
 import { parse } from "acorn";
 import { transformAccessorsForIe8, transpileForIe8 } from "./ie8-accessors.js";
+import { createHash } from "crypto";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const SCRIPTS = join(ROOT, "Scripts");
