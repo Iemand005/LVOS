@@ -264,7 +264,7 @@ WindowManager.prototype.loadState = function(dialog) {
 		if (!windowStates) return;
 		if (dialog && dialog.id) {
 			var state = windowStates[dialog.id];
-			if (sate) dialog.loadState(state);
+			if (state) dialog.loadState(state);
 			this.updateTopZ(dialog.z);
 		} else {
 			for (var id in windowStates) if (windowStates.hasOwnProperty(id)) try {
@@ -294,7 +294,7 @@ WindowManager.prototype.saveExtensionStates = function() {
 WindowManager.prototype.restoreExtensionStates = function() {
 	var states = this.extensionStates;
 	if (!states) return;
-	this.extensions.forEach(function (ext) { if (typeof states[ext.id] === "boolean") this.toggleExtensionEnabled(ext, states[ext.id]); });
+	this.extensions.forEach(function (ext) { if (states && typeof states[ext.id] === "boolean") this.toggleExtensionEnabled(ext, states[ext.id]); });
 };
 
 /**
