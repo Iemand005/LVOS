@@ -213,7 +213,7 @@ Object.defineProperty(WindowManager.prototype, "windowStates", {
 });
 
 WindowManager.prototype._loadStates = function () {
-	if (localStorage) try {
+	try {
 		var string = localStorage.getItem("windowState");
 		if (string !== null) this._windowStates = JSON.parse(string);
 	} catch (ex) { console.warn(ex); }
