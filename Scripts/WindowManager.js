@@ -223,8 +223,7 @@ WindowManager.prototype._loadStates = function () {
 
 Object.defineProperty(WindowManager.prototype, "extensionStates", {
 	get: function () {
-		if (!this._extensionStates && localStorage) try {
-		} catch (ex) { console.warn(ex); }
+		if (!this._extensionStates) this._loadStates();
 		return this._extensionStates;
 	}
 });
