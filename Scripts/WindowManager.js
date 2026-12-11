@@ -273,7 +273,10 @@ WindowManager.prototype.loadState = function(dialog) {
 					if (d) d.loadState(state);
 					else if (state.open) {
 						var app = appManager.getApp(id);
-						if (app) windowManager.launchApp(app);
+						if (app) {
+							var d2 = windowManager.launchApp(app);
+							if (d2) d2.loadState(state);
+						}
 					}
 			} catch (ex) { console.warn(ex); }
 			this.updateTopZ();
