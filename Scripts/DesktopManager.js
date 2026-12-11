@@ -415,8 +415,8 @@ DesktopManager.prototype.init = function() {
 		document.getElementsByTagName("head")[0].appendChild(script);
 	}
 
-
-	setTimeout(this.finishBootAnimationEarly.bind(this), 200);
+	if (flags.bootAnimation)
+		setTimeout(this.finishBootAnimationEarly.bind(this), 200);
 };
 
 Object.defineProperty(DesktopManager.prototype, "overlay", {
