@@ -25,7 +25,7 @@
  * otherwise a local "./dist" folder.
  */
 
-import { readFileSync, existsSync, mkdirSync, writeFileSync, cpSync } from "fs";
+import { readFileSync, existsSync, mkdirSync, writeFileSync, cpSync, readdirSync } from "fs";
 import { basename, dirname, join, resolve } from "path";
 import { fileURLToPath } from "url";
 import { gzipSync, brotliCompressSync, constants as zlibConstants } from "zlib";
@@ -286,7 +286,7 @@ function writeServiceWorker(dist) {
 		.map(d => d.name).sort();
 	for (const f of files) hash.update(f).update(readFileSync(join(dist, f)));
 	const id = hash.digest("hex").slice(0, 10);
-	const sw = readFileSync("sw.js", "utf8").replace("__BUILD_ID__", id); // path to the source file
+	const sw = readFileSync("Scripts/sw.js", "utf8").replace("__BUILD_ID__", id); // path to the source file
 	writeFileSync(join(dist, "sw.js"), sw);
 }
 
