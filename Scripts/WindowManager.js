@@ -263,7 +263,8 @@ WindowManager.prototype.loadState = function(dialog) {
 		this.loaded = true;
 		if (!windowStates) return;
 		if (dialog && dialog.id) {
-			dialog.loadState(windowStates[dialog.id]);
+			var state = windowStates[dialog.id];
+			if (sate) dialog.loadState(state);
 			this.updateTopZ(dialog.z);
 		} else {
 			for (var id in windowStates) if (windowStates.hasOwnProperty(id)) try {
