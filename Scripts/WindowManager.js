@@ -216,8 +216,11 @@ Object.defineProperty(WindowManager.prototype, "windowStates", {
 	}
 });
 
-WindowManager.prototype._setStates(states) {
-	
+WindowManager.prototype._loadStates = function () {
+	if (!this._windowStates && localStorage) try {
+		var string = localStorage.getItem("windowState");
+		if (string !== null) this._windowStates = JSON.parse(string);
+	} catch (ex) { console.warn(ex); }
 }
 
 Object.defineProperty(WindowManager.prototype, "extensionStates", {
