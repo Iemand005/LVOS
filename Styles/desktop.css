@@ -932,22 +932,13 @@ main > svg {
 }
 
 @keyframes opensesame {
-	from {
-		right: -300px;
-	}
-	to {
-		right: 0px;
-	}
+	from { transform: translateX(300px); }
+	to   { transform: translateX(0); }
 }
 
 @keyframes charmsclose {
-	from {
-		right: 0px;
-	}
-	to {
-		display: none;
-		right: -300px;
-	}
+	from { transform: translateX(0); }
+	to   { transform: translateX(300px); }
 }
 
 @keyframes overlayopen {
