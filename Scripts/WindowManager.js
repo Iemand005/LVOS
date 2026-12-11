@@ -330,10 +330,9 @@ WindowManager.prototype.launchApp = function(application) {
 
 /**
  * @param {Application} application
- * @param {{skipOpenButton?: boolean}} [options]
  * @returns {Dialog | null}
  */
-WindowManager.prototype.spawnApp = function(application, options) {
+WindowManager.prototype.spawnApp = function(application) {
 	if (!application || !application.id) return null;
 
 	var id = application.id, n = 1;
@@ -343,7 +342,6 @@ WindowManager.prototype.spawnApp = function(application, options) {
 	var instance = {};
 	for (var key in application) if (application.hasOwnProperty(key)) instance[key] = application[key];
 	instance.id = id;
-	if (options && options.skipOpenButton) instance._skipOpenButton = true;
 
 	try { return this._windows[id] = new Dialog(instance); } catch(ex) { console.warn("App spawn failed", ex); return null; }
 };
@@ -1478,11 +1476,6 @@ function Dialog(application) {
 	this.target = target;
 	this.setWidth(this._width);
 	this.setHeight(this._height);
-
-	if (!application._skipOpenButton) {
-		var appList = document.getElementById("applist");
-		if (appList) appList.appendChild(this.createOpenButton());
-	}
 
 	this._popupPositionInterval = 0;
 
