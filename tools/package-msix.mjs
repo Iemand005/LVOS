@@ -37,4 +37,4 @@ if (!response.ok) {
 const buffer = Buffer.from(await response.arrayBuffer());
 await fs.writeFile(output, buffer);
 
-console.log(`Done! Saved to ./windows-package.zip}`);
+console.log(`Done! Saved to ${output}`);
