@@ -493,6 +493,10 @@ WindowManager.prototype.initializeDialogs = function() {
 	var event = capabilities.supportsPointer ? "pointerup" : "mouseup";
 	if (typeof document !== "undefined") document.addEventListener(event, stop, false);
 	if (typeof window !== "undefined") window.addEventListener(event, stop, false);
+	if (capabilities.supportsPointer && typeof document !== "undefined")
+		document.addEventListener("pointercancel", stop, false);
+	if (capabilities.supportsPointer && typeof window !== "undefined")
+		window.addEventListener("pointercancel", stop, false);
 	if (!capabilities.supportsPointer && typeof document !== "undefined")
 		document.addEventListener("mouseup", stop, false);
 	if (!capabilities.supportsPointer && typeof window !== "undefined")
@@ -546,7 +550,17 @@ WindowManager.prototype.windowActivationEvent = function(event, dialog, id) {
 	} else dialog.clearExposéVisual();
 
 	if (capabilities.supportsPointer && event && "pointerId" in event && event.target instanceof HTMLElement && typeof event.target.setPointerCapture === "function") try {
-		event.target.setPointerCapture(event.pointerId);
+		var captureTarget = event.target;
+		captureTarget.setPointerCapture(event.pointerId);
+		var stopDrag = function() {
+			captureTarget.removeEventListener("pointerup", stopDrag, false);
+			captureTarget.removeEventListener("pointercancel", stopDrag, false);
+			captureTarget.removeEventListener("lostpointercapture", stopDrag, false);
+			windowManager.disableDialogDrag();
+		};
+		captureTarget.addEventListener("pointerup", stopDrag, false);
+		captureTarget.addEventListener("pointercancel", stopDrag, false);
+		captureTarget.addEventListener("lostpointercapture", stopDrag, false);
 	} catch (ex) { console.warn(ex); }
 	this.activeDialog = dialog;
 	this.isTouchDrag = event && "pointerType" in event && event.pointerType === "touch";
@@ -943,38 +957,43 @@ WindowManager.prototype.disableDialogDrag = function() {
 		var pending = this._pendingDragEvent;
 		this._pendingDragEvent = null;
 		this.ticking = false;
-		var pendingTouch = "pointerType" in pending && pending.pointerType === "touch";
-		this.handleWindowDrag(pending.clientX, pending.clientY, pendingTouch);
+		try {
+			var pendingTouch = "pointerType" in pending && pending.pointerType === "touch";
+			this.handleWindowDrag(pending.clientX, pending.clientY, pendingTouch);
+		} catch (ex) { console.warn(ex); }
 	}
 	var dragDirection = this.dragAction.direction;
+	var activeDialog = this.activeDialog;
 	this.dragAction.set();
 	this.toggleDragging(false);
-	this.saveState();
-	if (!this.activeDialog) return;
+	try { this.saveState(); } catch (ex) { console.warn(ex); }
+	if (!activeDialog) return;
 
-	if (this.isTouchDrag) this.activeDialog.setDragScale(1);
+	try {
+		if (this.isTouchDrag) activeDialog.setDragScale(1);
 
-	var snap = !(window.desktopManager && window.desktopManager.isExposé);
-	if (snap) {
+		var snap = !(window.desktopManager && window.desktopManager.isExposé);
+		if (snap) {
 
-		var snapZone = this.getGestureSnapZone(this.activeDialog, dragDirection, this.pointerPosition.x, this.pointerPosition.y);
-		if (snapZone) this.snapDialog(this.activeDialog, snapZone);
+			var snapZone = this.getGestureSnapZone(activeDialog, dragDirection, this.pointerPosition.x, this.pointerPosition.y);
+			if (snapZone) this.snapDialog(activeDialog, snapZone);
 
-		if (this.isTouchDrag)
-			this.windowSnap.hideBehind(this.activeDialog), this.isTouchDrag = false;
+			if (this.isTouchDrag)
+				this.windowSnap.hideBehind(activeDialog), this.isTouchDrag = false;
 
-		if (!this.activeDialog.maximized) this.windowSnap.hideBehind(this.activeDialog);
-		this._snapZone = "";
-	} else {
-		var desktopIndex = window.desktopManager.getDesktopIndexAt(this.pointerPosition.x, this.pointerPosition.y);
-		if (desktopIndex >= 0) this.activeDialog.dropIntoDesktop(desktopIndex);
-		else this.activeDialog.flyBackToExposéOrigin();
-		this.isTouchDrag = false;
-	}
+			if (!activeDialog.maximized) this.windowSnap.hideBehind(activeDialog);
+			this._snapZone = "";
+		} else {
+			var desktopIndex = window.desktopManager.getDesktopIndexAt(this.pointerPosition.x, this.pointerPosition.y);
+			if (desktopIndex >= 0) activeDialog.dropIntoDesktop(desktopIndex);
+			else activeDialog.flyBackToExposéOrigin();
+			this.isTouchDrag = false;
+		}
 
-	if (!this.activeDialog.moveEvents) return;
+		if (!activeDialog.moveEvents) return;
 
-	this.activeDialog.exchangeDialogMouseUpEvent();
+		activeDialog.exchangeDialogMouseUpEvent();
+	} catch (ex) { console.warn(ex); }
 };
 
 WindowManager.prototype.enableDialogDrag = function() { this.toggleDragging(true); };
