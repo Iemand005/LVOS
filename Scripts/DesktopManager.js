@@ -424,7 +424,7 @@ Object.defineProperty(DesktopManager.prototype, "desktopIndex", {
 });
 
 Object.defineProperty(DesktopManager.prototype, "currentDesktop", {
-	get: function() { return this.desktops.indexOf(currentDesktop); }
+	get: function() { return this.desktops[this.desktopIndex]; }
 });
 
 /**
