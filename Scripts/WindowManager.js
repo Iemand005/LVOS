@@ -1682,6 +1682,8 @@ function Dialog(application) {
 
 	this.originalBody = this.body;
 	if (!this.scroll && this.originalBody) this.originalBody.style.overflow = "hidden";
+
+	windowManager.notifyExtensions("onWindowLaunch", this);
 };
 
 /**
@@ -2939,7 +2941,7 @@ Dialog.prototype.launch = function() {
 		target.addEventListener("animationend", clearLaunch, false);
 		setTimeout(clearLaunch, 600);
 	}
-	windowManager.notifyExtensions("onWindowLaunch", this);
+	
 	this.open();
 };
 
