@@ -23,7 +23,7 @@ const payload = {
 
 console.log(`Packaging "${payload.name}"...`);
 
-const response = await fetch('https://azurewebsites.net', {
+const response = await fetch('https://pwabuilder-windows-docker.azurewebsites.net/msix/generatezip', {
 	method: 'POST',
 	headers: { 'Content-Type': 'application/json' },
 	body: JSON.stringify(payload)
