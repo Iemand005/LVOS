@@ -44,27 +44,40 @@ window.windowManager.registerExtension({
 		var body = dialog.body;
 		var content = dialog.content;
 		if (body && content) {
-			// Build a flipper wrapper inside the body so we can rotate one element
-			// that contains two faces (front + back), like the working flip-card pattern.
+			// Make body a positioned, 3D container (perspective on the parent of the
+			// rotated element, like the working example).
+			body.style.position = body.style.position || "relative";
+			body.style.perspective = "1000px";
+			body.style.webkitPerspective = "1000px";
+			body.style.overflow = "visible";
+
+			// Flipper is the single element that rotates (matches the working pattern).
 			var flipper = document.createElement("div");
 			flipper.className = "window-tweaker-flipper";
-			flipper.style.position = "relative";
+			flipper.style.position = "absolute";
+			flipper.style.top = "0";
+			flipper.style.left = "0";
 			flipper.style.width = "100%";
 			flipper.style.height = "100%";
 			flipper.style.transformStyle = "preserve-3d";
 			flipper.style.webkitTransformStyle = "preserve-3d";
+			flipper.style.transition = "transform 600ms ease";
 
-			// Move existing body children into the front face.
+			// Front face: holds the window's real content.
 			var front = document.createElement("div");
 			front.className = "window-tweaker-front";
-			front.style.position = "relative";
+			front.style.position = "absolute";
+			front.style.top = "0";
+			front.style.left = "0";
 			front.style.width = "100%";
 			front.style.height = "100%";
+			front.style.overflow = "auto";
 			front.style.backfaceVisibility = "hidden";
 			front.style.webkitBackfaceVisibility = "hidden";
+			front.style.transform = "rotateY(0deg)";
 			while (body.firstChild) front.appendChild(body.firstChild);
 
-			// Back face: pre-rotated so it faces backward.
+			// Back face: pre-rotated so it faces backward; visible when flipper flips.
 			var back = document.createElement("section");
 			back.className = "window-tweaker-back";
 			back.textContent = "I'm alive insject da uh settings tweaks here";
@@ -86,13 +99,7 @@ window.windowManager.registerExtension({
 			flipper.appendChild(back);
 			body.appendChild(flipper);
 
-			// Perspective on the parent of the transformed element gives a real 3D projection.
-			body.style.perspective = "1000px";
-			body.style.webkitPerspective = "1000px";
-
-			// Flip the flipper (not the body itself).
 			windowTweaker.flipper = flipper;
-			windowTweaker.transform = new Transformable(flipper);
 		}
 	},
 });
