@@ -905,8 +905,8 @@ window.addEventListener("keydown", function(event) {
 	}
 
 	if (event.ctrlKey) switch (event.key) {
-		case "ArrowLeft":
-		case "ArrowRight":
+		case "ArrowLeft": this.desktopManager.desktopIndex--;
+		case "ArrowRight": this.desktopManager.desktopIndex++;
 	}
 }, false);
 
