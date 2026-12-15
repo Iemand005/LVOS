@@ -103,7 +103,7 @@ const BUNDLES = {
 		"AppRegistry.js",      // appRegistry
 		"WindowManager.js",
 		"ElementPicker.js",
-		"ScrollTabs/ScrollTabs.js",
+		"WebUI/UI.js",
 		"WebComponents.js",
 		"DesktopManager.js",
 		"Settings.js",
