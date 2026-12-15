@@ -44,18 +44,25 @@ window.windowManager.registerExtension({
 		if (body) {
 			var sect = document.createElement("section");
 			sect.textContent = "I'm alive insject da uh settings tweaks here";
-			sect.style.position= "absolute";
-
-			var trans = new Transformable(sect);
-
-			trans._transform.z = -2;
+			sect.style.position = "absolute";
+			sect.style.top = "0";
+			sect.style.left = "0";
+			sect.style.right = "0";
+			sect.style.bottom = "0";
+			sect.style.background = "var(--window-bg, #1e1e1e)";
+			sect.style.color = "inherit";
+			sect.style.padding = "8px";
+			sect.style.boxSizing = "border-box";
+			sect.style.backfaceVisibility = "hidden";
+			sect.style.transform = "rotateY(180deg)";
+			sect.style.overflow = "auto";
 
 			body.appendChild(sect);
 			body.style.transformStyle = "preserve-3d";
-			body.style.perspective  = "200px";
-			body.style.backfaceVisibility = "visible";
-			body.style.transition  = "transform 200ms linear";
+			body.style.backfaceVisibility = "hidden";
 
+			var parent = body.parentElement;
+			if (parent) parent.style.perspective = "800px";
 		}
 	},
 });
