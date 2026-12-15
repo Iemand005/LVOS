@@ -255,8 +255,9 @@ function createDesktop() {
 
     var dockArea = document.getElementById("dock-area").cloneNode(true);
     windowSection.appendChild(dockArea);
-{}
+
 	windowSection.onpointerup = function () {
+		windowSection.scrollIntoView();
 		document.scrollingElement.scrollTop = 0;
 	};
 
