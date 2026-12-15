@@ -571,14 +571,6 @@ body.slow-animations *.window,
 	animation-duration: 3s !important;
 }
 
-article > *,
-.article > *,
-.article {
-	width: 100%;
-	height: 100%;
-	overflow: auto;
-}
-
 /* HTML4/table windows (indexIE8.html). */
 .window > table.content {
 	display: table;
