@@ -6,19 +6,17 @@ function WindowTweaker(dialog) {
 	this.flipped = false;
 	/** @type {HTMLElement|null} */
 	this.flipper = null;
-	this.transform = new Transformable(dialog.body);
 };
 
 WindowTweaker.prototype.flip = function() {
-	var target = this.transform;
-	if (this.flipped) {
-		target.rotate(0, 0, 0, true);
-		this.flipped = false;
-	}
-	else {
-		target.rotate(0, 180, 0, true);
-		this.flipped = true;
-	}
+	var flipper = this.flipper;
+	if (!flipper) return;
+	this.flipped = !this.flipped;
+	// Keep perspective in the transform (like the working example) so the 3D
+	// projection is always applied to the element that rotates.
+	flipper.style.transform = this.flipped
+		? "perspective(1000px) rotateY(180deg)"
+		: "perspective(1000px) rotateY(0deg)";
 }
 
 /** @type {{[id: string]: WindowTweaker}} */
