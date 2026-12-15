@@ -211,16 +211,16 @@ body {
 	background-color: rgba(0, 0, 0, 0.16);
 }
 
-.windows .window header button:nth-child(3):hover {
+.windows .window header button:last-child:hover {
 	background-color: #e81123;
 }
 
-.windows .window header button:nth-child(3):active {
+.windows .window header button:last-child:active {
 	background-color: #c50f1f;
 }
 
-.windows .window header button:nth-child(3):hover svg,
-.windows .window header button:nth-child(3):active svg {
+.windows .window header button:last-child:hover svg,
+.windows .window header button:last-child:active svg {
 	fill: white;
 }
 
@@ -477,7 +477,7 @@ button {
 	height: 14px;
 }
 
-.windows-95 .window header button:nth-child(3) {
+.windows-95 .window header button:last-child {
 	margin: 0 2px;
 }
 
@@ -760,7 +760,7 @@ body.no-blur.modern.blur .window content {
     color: #8a6400;
 }
 
-.mac-os .window header section:hover button:nth-child(3) {
+.mac-os .window header section:hover button:last-child {
     color: #a02823;
 }
 
@@ -773,7 +773,7 @@ body.no-blur.modern.blur .window content {
     background-color: #febc2e;
 }
 
-.mac-os .window header section button:nth-child(3) {
+.mac-os .window header section button:last-child {
     background-color: #ff5f57;
 }
 
