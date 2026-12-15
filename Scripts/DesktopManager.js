@@ -419,6 +419,10 @@ Object.defineProperty(DesktopManager.prototype, "overlay", {
 	get: function() { return document.getElementById("overlay"); }
 });
 
+Object.defineProperty(DesktopManager.prototype, "desktopIndex", {
+	get: function() { return this.desktops.indexOf(currentDesktop); }
+});
+
 /**
  * @param {boolean} visible
  * @param {boolean} [animate]
