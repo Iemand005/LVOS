@@ -420,6 +420,10 @@ Object.defineProperty(DesktopManager.prototype, "overlay", {
 });
 
 Object.defineProperty(DesktopManager.prototype, "desktopIndex", {
+	get: function() { return Math.round(this.scrollTabs.element.scrollLeft / window.innerWidth); }
+});
+
+Object.defineProperty(DesktopManager.prototype, "currentDesktop", {
 	get: function() { return this.desktops.indexOf(currentDesktop); }
 });
 
