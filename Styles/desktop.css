@@ -122,11 +122,13 @@ body.color-debug .tab-page {
 @keyframes shrinkage {
 	from {
 		scale: 1;
-		translate: 	0% 0;
+		/* translate: 	0% 0; */
+		/* transform: translateX(0); */
 	}
 	to {
 		scale: 0.5;
-		translate: -25% 0;
+		/* translate: -25% 0; */
+		transform: translateX(-50%);
 	}
 }
 
