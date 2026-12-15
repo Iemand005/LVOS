@@ -1,6 +1,7 @@
 {
 	"name": "VulpOS",
 	"description": "A full fledged operating system running in your browser. Built with vanilla JavaScript!",
+	"orientation": "any",
 	"short_name": "VulpOS",
 	"start_url": "./index.html",
 	"display": "standalone",
