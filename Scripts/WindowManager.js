@@ -493,10 +493,14 @@ WindowManager.prototype.initializeDialogs = function() {
 	var event = capabilities.supportsPointer ? "pointerup" : "mouseup";
 	if (typeof document !== "undefined") document.addEventListener(event, stop, false);
 	if (typeof window !== "undefined") window.addEventListener(event, stop, false);
+	// Capture-phase fallback: if something stops bubbling during a drag, still stop it.
+	if (typeof window !== "undefined") window.addEventListener(event, stop, true);
 	if (capabilities.supportsPointer && typeof document !== "undefined")
 		document.addEventListener("pointercancel", stop, false);
 	if (capabilities.supportsPointer && typeof window !== "undefined")
 		window.addEventListener("pointercancel", stop, false);
+	if (capabilities.supportsPointer && typeof window !== "undefined")
+		window.addEventListener("pointercancel", stop, true);
 	if (!capabilities.supportsPointer && typeof document !== "undefined")
 		document.addEventListener("mouseup", stop, false);
 	if (!capabilities.supportsPointer && typeof window !== "undefined")

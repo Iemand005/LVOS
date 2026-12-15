@@ -54,21 +54,18 @@ window.windowManager.registerExtension({
 			// Flipper is the single element that rotates (matches the working pattern).
 			var flipper = document.createElement("div");
 			flipper.className = "window-tweaker-flipper";
-			flipper.style.position = "absolute";
-			flipper.style.top = "0";
-			flipper.style.left = "0";
+			flipper.style.position = "relative";
 			flipper.style.width = "100%";
 			flipper.style.height = "100%";
 			flipper.style.transformStyle = "preserve-3d";
 			flipper.style.webkitTransformStyle = "preserve-3d";
 			flipper.style.transition = "transform 600ms ease";
 
-			// Front face: holds the window's real content.
+			// Front face: holds the window's real content. Kept in-flow so the
+			// flipper/body retains its size.
 			var front = document.createElement("div");
 			front.className = "window-tweaker-front";
-			front.style.position = "absolute";
-			front.style.top = "0";
-			front.style.left = "0";
+			front.style.position = "relative";
 			front.style.width = "100%";
 			front.style.height = "100%";
 			front.style.overflow = "auto";
