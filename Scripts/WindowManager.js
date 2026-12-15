@@ -50,7 +50,7 @@ var flags = (function() {
 		/** @type {boolean} */ 	bootAnimation: true,
 		/** @type {boolean} */ 	verboseLogs: false,
 		/** @type {boolean} */ 	loadDialogs: false,
-		/** @type {boolean} */ 	desktopButtons: false,
+		/** @type {boolean} */ 	desktopButtons: true,
 
 		get noBlurFullscreen() { return _noBlurFullscreen || false; },
 		set noBlurFullscreen(value) {
