@@ -258,7 +258,7 @@ function createDesktop() {
 
 	windowSection.onpointerup = function () {
 		windowSection.scrollIntoView();
-		document.scrollingElement.scrollTop = 0;
+		// document.scrollingElement.scrollTop = 0;
 	};
 
     return windowSection;
