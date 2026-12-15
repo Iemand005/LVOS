@@ -1,5 +1,5 @@
 {
-	"id": "Foxyz.VulpOS",
+	"id": "vulpos",
 	"name": "VulpOS",
 	"description": "A full fledged operating system running in your browser. Built with vanilla JavaScript!",
 	"orientation": "any",
