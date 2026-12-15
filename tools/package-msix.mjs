@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 
-const output = @'./Dist/windows-package.zip';
+const output = './Dist/windows-package.zip';
 
 const manifest = JSON.parse(await fs.readFile('./manifest.json', 'utf8'));
 
