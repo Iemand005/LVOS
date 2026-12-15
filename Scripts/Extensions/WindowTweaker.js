@@ -41,28 +41,49 @@ window.windowManager.registerExtension({
 			tb.appendChild(btn);
 		}
 		var body = dialog.body;
-		if (body) {
-			var sect = document.createElement("section");
-			sect.textContent = "I'm alive insject da uh settings tweaks here";
-			sect.style.position = "absolute";
-			sect.style.top = "0";
-			sect.style.left = "0";
-			sect.style.right = "0";
-			sect.style.bottom = "0";
-			sect.style.background = "var(--window-bg, #1e1e1e)";
-			sect.style.color = "inherit";
-			sect.style.padding = "8px";
-			sect.style.boxSizing = "border-box";
-			sect.style.backfaceVisibility = "hidden";
-			sect.style.transform = "rotateY(180deg)";
-			sect.style.overflow = "auto";
+		var content = dialog.content;
+		if (body && content) {
+			// Hide front-side children when they face away.
+			for (var i = 0; i < body.children.length; i++) {
+				var child = body.children[i];
+				child.style.backfaceVisibility = "hidden";
+				child.style.webkitBackfaceVisibility = "hidden";
+			}
 
-			body.appendChild(sect);
+			// Back face: pre-rotated so it faces backward. When the body flips
+			// 180deg this turns to face the viewer.
+			var back = document.createElement("section");
+			back.className = "window-tweaker-back";
+			back.textContent = "I'm alive insject da uh settings tweaks here";
+			back.style.position = "absolute";
+			back.style.top = "0";
+			back.style.left = "0";
+			back.style.right = "0";
+			back.style.bottom = "0";
+			back.style.background = "var(--window-bg, #1e1e1e)";
+			back.style.color = "inherit";
+			back.style.padding = "8px";
+			back.style.boxSizing = "border-box";
+			back.style.overflow = "auto";
+			back.style.transform = "rotateY(180deg)";
+			back.style.backfaceVisibility = "hidden";
+			back.style.webkitBackfaceVisibility = "hidden";
+
+			if (!body.style.position) body.style.position = "relative";
+			body.appendChild(back);
+
+			// The body is the flipper. preserve-3d keeps children in 3D space.
 			body.style.transformStyle = "preserve-3d";
-			body.style.backfaceVisibility = "hidden";
+			body.style.webkitTransformStyle = "preserve-3d";
+			body.style.transition = "transform 600ms ease";
+			// Keep body's own backface visible so the pre-rotated back child
+			// isn't culled when the body turns around.
+			body.style.backfaceVisibility = "visible";
+			body.style.webkitBackfaceVisibility = "visible";
 
-			var parent = body.parentElement;
-			if (parent) parent.style.perspective = "800px";
+			// Perspective on the parent of the transformed element gives a real 3D projection.
+			content.style.perspective = "1000px";
+			content.style.webkitPerspective = "1000px";
 		}
 	},
 });
