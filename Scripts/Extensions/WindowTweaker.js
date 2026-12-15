@@ -4,16 +4,19 @@ function WindowTweaker(dialog) {
 	if (!dialog.body) throw new Error("Dialog has no body, can't twaek it...");
 	this.dialog = dialog;
 	this.flipped = false;
+	/** @type {HTMLElement|null} */
+	this.flipper = null;
 	this.transform = new Transformable(dialog.body);
 };
 
 WindowTweaker.prototype.flip = function() {
+	var target = this.transform;
 	if (this.flipped) {
-		this.transform.rotate(0, 0, 0, true);
+		target.rotate(0, 0, 0, true);
 		this.flipped = false;
 	}
 	else {
-		this.transform.rotate(0, 180, 0, true);
+		target.rotate(0, 180, 0, true);
 		this.flipped = true;
 	}
 }
@@ -43,23 +46,35 @@ window.windowManager.registerExtension({
 		var body = dialog.body;
 		var content = dialog.content;
 		if (body && content) {
-			// Hide front-side children when they face away.
-			for (var i = 0; i < body.children.length; i++) {
-				var child = body.children[i];
-				child.style.backfaceVisibility = "hidden";
-				child.style.webkitBackfaceVisibility = "hidden";
-			}
+			// Build a flipper wrapper inside the body so we can rotate one element
+			// that contains two faces (front + back), like the working flip-card pattern.
+			var flipper = document.createElement("div");
+			flipper.className = "window-tweaker-flipper";
+			flipper.style.position = "relative";
+			flipper.style.width = "100%";
+			flipper.style.height = "100%";
+			flipper.style.transformStyle = "preserve-3d";
+			flipper.style.webkitTransformStyle = "preserve-3d";
 
-			// Back face: pre-rotated so it faces backward. When the body flips
-			// 180deg this turns to face the viewer.
+			// Move existing body children into the front face.
+			var front = document.createElement("div");
+			front.className = "window-tweaker-front";
+			front.style.position = "relative";
+			front.style.width = "100%";
+			front.style.height = "100%";
+			front.style.backfaceVisibility = "hidden";
+			front.style.webkitBackfaceVisibility = "hidden";
+			while (body.firstChild) front.appendChild(body.firstChild);
+
+			// Back face: pre-rotated so it faces backward.
 			var back = document.createElement("section");
 			back.className = "window-tweaker-back";
 			back.textContent = "I'm alive insject da uh settings tweaks here";
 			back.style.position = "absolute";
 			back.style.top = "0";
 			back.style.left = "0";
-			back.style.right = "0";
-			back.style.bottom = "0";
+			back.style.width = "100%";
+			back.style.height = "100%";
 			back.style.background = "var(--window-bg, #1e1e1e)";
 			back.style.color = "inherit";
 			back.style.padding = "8px";
@@ -69,21 +84,17 @@ window.windowManager.registerExtension({
 			back.style.backfaceVisibility = "hidden";
 			back.style.webkitBackfaceVisibility = "hidden";
 
-			if (!body.style.position) body.style.position = "relative";
-			body.appendChild(back);
-
-			// The body is the flipper. preserve-3d keeps children in 3D space.
-			body.style.transformStyle = "preserve-3d";
-			body.style.webkitTransformStyle = "preserve-3d";
-			body.style.transition = "transform 600ms ease";
-			// Keep body's own backface visible so the pre-rotated back child
-			// isn't culled when the body turns around.
-			body.style.backfaceVisibility = "visible";
-			body.style.webkitBackfaceVisibility = "visible";
+			flipper.appendChild(front);
+			flipper.appendChild(back);
+			body.appendChild(flipper);
 
 			// Perspective on the parent of the transformed element gives a real 3D projection.
-			content.style.perspective = "1000px";
-			content.style.webkitPerspective = "1000px";
+			body.style.perspective = "1000px";
+			body.style.webkitPerspective = "1000px";
+
+			// Flip the flipper (not the body itself).
+			windowTweaker.flipper = flipper;
+			windowTweaker.transform = new Transformable(flipper);
 		}
 	},
 });
