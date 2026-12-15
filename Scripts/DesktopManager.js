@@ -897,7 +897,6 @@ window.addEventListener("keydown", function(event) {
 
 	if (event.ctrlKey) switch (event.key) {
 		case "ArrowLeft":
-
 		case "ArrowRight":
 	}
 }, false);
