@@ -8,7 +8,7 @@ const payload = {
 	name: manifest.name || manifest.short_name,
 	packageId: 'Foxyz.VulpOS',
 	url: 'https://vulpos.tepartive.net',
-	manifestUrl: 'https://your-live-pwa-url.com',
+	manifestUrl: 'https://vulpos.tepartive.net/manifest.json',
 	version: '1.0.1',
 	allowSigning: true,
 	publisher: {
