@@ -532,6 +532,8 @@ button {
 
 .modern .window header button {
 	background: none;
+	align-items: center;
+	border-radius: 0;
 }
 
 .modern .window header button::after {
@@ -597,10 +599,6 @@ button {
 	position: relative;
 	border-radius: 100px;
 	padding: 5px 10px;
-}
-
-.modern .window header button {
-	border-radius: 0;
 }
 
 .modern .backdrop-clip {
