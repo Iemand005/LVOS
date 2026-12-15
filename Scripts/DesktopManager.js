@@ -894,6 +894,12 @@ window.addEventListener("keydown", function(event) {
 	} else if (event.key === "b" && jebNumber === 2) {
 		setTheme("jeb");
 	}
+
+	if (event.ctrlKey) switch (event.key) {
+		case "ArrowLeft":
+
+		case "ArrowRight":
+	}
 }, false);
 
 window.addEventListener("keyup", function(event) {
