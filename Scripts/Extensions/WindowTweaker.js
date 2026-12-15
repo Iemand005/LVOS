@@ -19,9 +19,6 @@ WindowTweaker.prototype.flip = function() {
 		: "perspective(1000px) rotateY(0deg)";
 }
 
-/** @type {{[id: string]: WindowTweaker}} */
-var tweakers = {};
-
 // so I want this etensio to like flip windows or something if you do something like a shift click or something and then  you can set them on the back and it uses the OS UI builder classes to build a UI for the tweeaking. But also would ne nice to have an app like KWWin has to set rules for all windows?
 window.windowManager.registerExtension({
 	id: "window-tweaker",
@@ -29,10 +26,8 @@ window.windowManager.registerExtension({
 	description: "Lets you override the constraints of Windows with rulesets. Similar to KWin advanced window settings!",
 	enabled: true,
 	onWindowLaunch: function(dialog) {
-		if (tweakers[dialog.id] ) return;
 		var tb = dialog.titleBar;
 		var windowTweaker = new WindowTweaker(dialog);
-		tweakers[dialog.id] = windowTweaker;
 		if (tb) {
 			var btn = document.createElement("button");
 			btn.textContent = "Hi";
@@ -49,7 +44,7 @@ window.windowManager.registerExtension({
 		if (body && content) {
 			// Make body a positioned, 3D container (perspective on the parent of the
 			// rotated element, like the working example).
-			body.style.position = body.style.position || "relative";
+			// body.style.position = body.style.position || "relative";
 			body.style.perspective = "1000px";
 			body.style.webkitPerspective = "1000px";
 			body.style.overflow = "visible";
@@ -57,7 +52,7 @@ window.windowManager.registerExtension({
 			// Flipper is the single element that rotates (matches the working pattern).
 			var flipper = document.createElement("div");
 			flipper.className = "window-tweaker-flipper";
-			flipper.style.position = "relative";
+			// flipper.style.position = "relative";
 			flipper.style.width = "100%";
 			flipper.style.height = "100%";
 			flipper.style.transformStyle = "preserve-3d";
@@ -68,7 +63,7 @@ window.windowManager.registerExtension({
 			// flipper/body retains its size.
 			var front = document.createElement("div");
 			front.className = "window-tweaker-front";
-			front.style.position = "relative";
+			// front.style.position = "relative";
 			front.style.width = "100%";
 			front.style.height = "100%";
 			front.style.overflow = "auto";
