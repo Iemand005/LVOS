@@ -81,8 +81,6 @@ window.windowManager.registerExtension({
 			back.style.left = "0";
 			back.style.width = "100%";
 			back.style.height = "100%";
-			back.style.background = "var(--window-bg, #1e1e1e)";
-			back.style.color = "inherit";
 			back.style.padding = "8px";
 			back.style.boxSizing = "border-box";
 			back.style.overflow = "auto";
