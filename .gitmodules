@@ -52,3 +52,6 @@
 [submodule "Scripts/PIE"]
 	path = Scripts/PIE
 	url = https://github.com/Iemand005/PIE-dist
+[submodule "Scripts/WebUI"]
+	path = Scripts/WebUI
+	url = https://github.com/Iemand005/WebUI
