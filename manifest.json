@@ -1,29 +1,8 @@
 {
+	"id": "Foxyz.VulpOS",
 	"name": "VulpOS",
 	"description": "A full fledged operating system running in your browser. Built with vanilla JavaScript!",
 	"orientation": "any",
-	"screenshots": [
-		{
-			"src":"The src to your screenshot",
-			"sizes":"The size of your screenshot, such as 2880x1800",
-			"type":"The type of your image, such as image/png",
-			"description":"The type of your image, such as image/png"
-		}
-	],
-	"shortcuts": [
-		{
-			"name":"The name you would like to be displayed for your shortcut",
-			"url":"The url you would like to open when the user chooses this shortcut. This must be a URL local to your PWA. For example: If my start_url is /, this URL must be something like /shortcut",
-			"description":"A description of the functionality of this shortcut",
-			"icons": [
-				{
-					"src": "icon-96x96.png",
-					"type": "image/png",
-					"sizes": "96x96"
-				}
-			]
-		}
-	],
 	"short_name": "VulpOS",
 	"start_url": "./index.html",
 	"display": "standalone",
@@ -41,9 +20,9 @@
 			"type": "image/png"
 		}
 	],
-  "display_override": [
-    "window-controls-overlay",
-	"fullscreen",
-	"minimal-ui"
-  ]
+	"display_override": [
+		"window-controls-overlay",
+		"fullscreen",
+		"minimal-ui"
+	]
 }
