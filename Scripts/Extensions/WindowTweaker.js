@@ -39,7 +39,7 @@ window.windowManager.registerExtension({
 			btn.onclick = function() {
 				windowTweaker.flip();
 			};
-			var buttons = document.getElementsByClassName("window-buttons")[0];
+			var buttons = tb.getElementsByClassName("window-buttons")[0];
 			if (buttons) {
 				buttons.insertBefore(btn, buttons.firstChild);
 			}
