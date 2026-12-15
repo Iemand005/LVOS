@@ -53,6 +53,7 @@ const ASSETS = [
 	{ from: "manifest.json" },
 	{ from: "manifest-mobile.json" },
 	{ from: "indexNS4.html" },
+	{ from: "privacy.html" },
 	{ from: "icon-192.png" },
 	{ from: "icon-512.png" }
 ];
