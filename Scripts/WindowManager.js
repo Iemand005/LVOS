@@ -406,6 +406,7 @@ WindowManager.prototype.installApp = function (url, title, id, iconUrl) {
 	var application = { src: url, id: id || "custom." + Helpers.getDomain(url), title: title || Helpers.getSiteName(url) || "unkle" };
 	if (iconUrl) application.iconUrl = iconUrl;
 	this.loadApp(application);
+	if (!this.windows[application.id]) this.launchApp(application);
 	this.saveInstalledApp(application);
 };
 
@@ -458,20 +459,25 @@ WindowManager.prototype.dropApplication = function (application, x, y, offset, s
 	var dialog;
 	if (application.multiple) dialog = this.spawnApp(application);
 	else {
-		if (!this.windows[application.id])
-			this.loadApp(application);
+		if (!this.windows[application.id]) this.loadApp(application);
+		if (!this.windows[application.id]) this.launchApp(application);
 		dialog = this.windows[application.id];
 	}
 	if (!dialog) return null;
 
 	dialog.target.classList.remove("animating");
 
+	// Restore the dragged state (size and other properties) first, without letting
+	// its saved position win: the window is then placed under the cursor below.
+	dialog.loadState(state || { x: dialog.x, y: dialog.y });
+	dialog.launch();
+	dialog.setZ();
+
 	if (typeof x === "number" && typeof y === "number")
 		dialog.moveCenterTo(x - (offset ? offset.x : 0), y - (offset ? offset.y : 0), false);
 
 	void dialog.target.offsetLeft;
 
-	dialog.loadState(state || { x: dialog.x, y: dialog.y });
 	return dialog;
 };
 
