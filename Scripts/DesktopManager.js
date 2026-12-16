@@ -76,18 +76,27 @@ var onLoad = function () {
 	var appButtons = document.getElementById("dockapplist");
 
 	if (appButtons) {
-		var startButton = document.createElement("button");
-		startButton.innerHTML = "Start";
-        startButton.id = "start-button";
+		var controls = (typeof UI !== "undefined" && UI.mountDockControls)
+			? UI.mountDockControls(appButtons)
+			: null;
+		var startButton = controls && controls.startButton || document.getElementById("start-button");
+		if (!startButton) {
+			startButton = document.createElement("button");
+			startButton.innerHTML = "Start";
+			startButton.id = "start-button";
+			appButtons.appendChild(startButton);
+		}
 		startButton.addEventListener("click", function () {
 			if (launchpad) launchpad.open();
 		}, false);
 
-		appButtons.appendChild(startButton);
-
         // /** @type {HTMLTimeElement | OdometerTime} */
-        var clock = document.createElement("time", { is: "odometer-time" });
-		clock.id = "clock";
+        var clock = controls && controls.clock || document.getElementById("clock");
+		if (!clock) {
+			clock = document.createElement("time", { is: "odometer-time" });
+			clock.id = "clock";
+			appButtons.appendChild(clock);
+		}
 
 		var updateClock = function() {
             var date = new Date();
@@ -98,8 +107,6 @@ var onLoad = function () {
 		};
 
 		updateClock();
-
-		appButtons.appendChild(clock);
 	}
 
 	document.body.ondragover = window.ondragover = function(ev) {

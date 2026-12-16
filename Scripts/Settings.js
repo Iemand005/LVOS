@@ -394,7 +394,7 @@ function loadElements() {
 		var logo = document.getElementById("overlay");
 		// DesktopManager.
 		// desktopManager.
-		logo.style.display = "none";
+		if (logo) logo.style.display = "none";
 	}
 
 	elements.color = document.getElementById("color");
@@ -412,10 +412,11 @@ function loadElements() {
 	elements.wallpaperImageButton = document.getElementById("wallpaper-image-button");
 
 	var applist = document.getElementById("applist");
-	var charmsButton = applist ? applist.appendChild(document.createElement("button")) : document.createElement("button");
+	var charmsButton = (typeof UI !== "undefined" && UI.mountSettingsButton)
+		? UI.mountSettingsButton(applist)
+		: (applist ? applist.appendChild(document.createElement("button")) : document.createElement("button"));
 
-	charmsButton.textContent = "Settings";
-
+	if (charmsButton && !charmsButton.textContent) charmsButton.textContent = "Settings";
 	if (charmsButton) charmsButton.onclick = function () { DesktopManager.toggleCharms(); };
 
 	if (elements.border) elements.border.oninput = elements.border.onchange = function () { setBorderSize(this.value); };

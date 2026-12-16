@@ -1980,7 +1980,7 @@ Object.defineProperty(Dialog.prototype, "height", {
 });
 Object.defineProperty(Dialog.prototype, "minWidth", {
 	get: function() { return this._minWidth; },
-	set: Dialog.prototype.setMinSize
+	set: function(width) { this.setMinSize(width, this.minHeight); }
 });
 Object.defineProperty(Dialog.prototype, "minHeight", {
 	get: function() { return this._minHeight; },
@@ -1988,7 +1988,7 @@ Object.defineProperty(Dialog.prototype, "minHeight", {
 });
 Object.defineProperty(Dialog.prototype, "maxWidth", {
 	get: function() { return this._maxWidth; },
-	set: Dialog.prototype.setMaxSize
+	set: function(width) { this.setMaxSize(width, this.maxHeight); }
 });
 Object.defineProperty(Dialog.prototype, "maxHeight", {
 	get: function() { return this._maxHeight; },

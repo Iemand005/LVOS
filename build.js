@@ -29,14 +29,68 @@ import { readFileSync, existsSync, mkdirSync, writeFileSync, cpSync, readdirSync
 import { basename, dirname, join, resolve } from "path";
 import { fileURLToPath } from "url";
 import { gzipSync, brotliCompressSync, constants as zlibConstants } from "zlib";
+import { createRequire } from "module";
 import esbuild from "esbuild";
 import ts from "typescript";
 import { parse } from "acorn";
 import { transformAccessorsForIe8, transpileForIe8 } from "./ie8-accessors.js";
 import { createHash } from "crypto";
 
+const require = createRequire(import.meta.url);
+
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const SCRIPTS = join(ROOT, "Scripts");
+
+let _uiBuilders;
+/**
+ * Load the WebUI markup builders. The build uses them to bake static UI into
+ * HTML so the page has the controls before runtime scripts enhance them.
+ */
+function getUIBuilders() {
+	if (_uiBuilders) return _uiBuilders;
+	try {
+		_uiBuilders = require(join(ROOT, "Scripts/WebUI/UI.js"));
+	} catch (error) {
+		console.warn("[ui] Could not load WebUI builders: " + (error && error.message || error));
+		_uiBuilders = null;
+	}
+	return _uiBuilders;
+}
+
+/**
+ * Inject static UI markup that is safe to bake at build time.
+ * Runtime code checks for existing elements before creating them, so this is
+ * idempotent and keeps source/dev HTML working either way.
+ * @param {string} html
+ */
+function bakeUiIntoHtml(html) {
+	const ui = getUIBuilders();
+	if (!ui || !ui.html) return html;
+
+	if (typeof ui.html.settingsButton === "function" && !/id="settings-button"/.test(html)) {
+		html = html.replace(
+			/(<form\b[^>]*\bid="applist"[^>]*>)([\s\S]*?)(<\/form>)/i,
+			function(match, open, body, close) {
+				if (/id="settings-button"/.test(body)) return match;
+				const indent = (body.match(/\n(\t+)/) || ["", "\t\t\t\t\t\t"])[1];
+				return open + body.replace(/\s*$/, "") + "\n" + indent + ui.html.settingsButton() + "\n" + indent.slice(0, -1) + close;
+			}
+		);
+	}
+
+	if (typeof ui.html.dockControls === "function" && !/id="start-button"/.test(html)) {
+		html = html.replace(
+			/(<section\b[^>]*\bid="dockapplist"[^>]*>)([\s\S]*?)(<\/section>)/i,
+			function(match, open, body, close) {
+				if (/id="start-button"/.test(body) || /id="clock"/.test(body)) return match;
+				const indent = (body.match(/\n(\t+)/) || ["", "\t\t\t\t\t\t"])[1];
+				return open + body.replace(/\s*$/, "") + "\n" + indent + ui.html.dockControls() + "\n" + indent.slice(0, -1) + close;
+			}
+		);
+	}
+
+	return html;
+}
 
 /**
  * Static assets copied verbatim into the dist folder. Each entry's "from" is
@@ -243,7 +297,7 @@ function writePage(dist, page, config) {
 	// Replace every <script> tag (external or inline) with the production bundle.
 	// The legacy ES5 polyfills are re-added with `nomodule`, so only browsers
 	// without module support download them; modern Chrome ignores the tag entirely.
-	const src = readFileSync(srcPath, "utf8");
+	const src = bakeUiIntoHtml(readFileSync(srcPath, "utf8"));
 
 	// Extensions are never bundled: the dist folder must not contain an
 	// extension implementation baked into a bundle. The scripts the page asks
