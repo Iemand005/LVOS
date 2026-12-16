@@ -5,9 +5,7 @@ Loader.onVulpOS(function (os) {
 	if (!content || !root || !os || !os.settings) return;
 
 	var api = os.settings;
-	var pages = [];
 	var navButtons = [];
-	var activeIndex = 0;
 
 	var THEME_LABELS = {
 		"default-theme": "Default",
@@ -53,14 +51,6 @@ Loader.onVulpOS(function (os) {
 		return page.addHeader(title).addList(items);
 	}
 
-	function isEditing() {
-		var element = document.activeElement;
-		return !!(element && content.contains(element) &&
-			(element.tagName === "INPUT" || element.tagName === "SELECT"));
-	}
-
-	// pages = buildPages(api.getState());
-	// TabScroller
 	var tabs = new os.ui.TabScroller(root, true);
 	window.t = tabs;
 
