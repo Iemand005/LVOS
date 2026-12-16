@@ -586,20 +586,9 @@ DesktopManager.prototype.getAppShortcutIcon = function (app) {
 };
 
 DesktopManager.prototype.openApplicationsFolder = function () {
-	var wm = window.windowManager;
-	if (!wm || typeof appManager === "undefined") return null;
-	var app = appManager.getApp("files");
-	if (!app) return null;
-	var dialog = wm.windows[app.id] || wm.launchApp(app);
-	if (!dialog) return null;
-	dialog._mountedDirectory = { kind: "applications", name: "Applications" };
-	dialog._pendingFiles = [{ file: "applications:///", path: "applications:///" }];
-	dialog.launch();
-	try {
-		if (dialog.frame && typeof LVMessenger !== "undefined" && typeof LVMessenger.broadcastToChild === "function")
-			LVMessenger.broadcastToChild("show-applications", dialog.frame, {});
-	} catch (ex) {}
-	return dialog;
+	var os = window.os;
+	if (os && typeof os.openFile === "function") os.openFile("/home/Desktop/Applications", null, function () {});
+	return null;
 };
 
 DesktopManager.prototype.getApplicationShortcutItems = function () {
@@ -620,32 +609,51 @@ DesktopManager.prototype.getApplicationShortcutItems = function () {
 
 DesktopManager.prototype.populateDesktopShortcuts = function () {
 	var folder = document.getElementById("desktop-folder");
-	if (!folder || typeof window.os === "undefined" || !window.os) return;
+	var os = window.os;
+	if (!folder || !os || !os.fs) return;
 	while (folder.firstChild) folder.removeChild(folder.firstChild);
-	var self = this;
-	var items = [{
-		name: "Applications",
-		icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path fill='%23f4c542' d='M3 11h15l4 5h23v25H3z'/><path fill='%23fff3b0' d='M8 20h10v8H8zm12 0h10v8H20zM8 30h10v8H8zm12 0h10v8H20z' opacity='.85'/></svg>",
-		onFileDoubleClick: function () { self.openApplicationsFolder(); }
-	}];
-
-	// Add shortcuts for user-installed apps on the desktop for quick access.
-	if (typeof appManager !== "undefined" && appManager.installedApps) {
-		appManager.installedApps.forEach(function (app) {
-			if (!app || !app.id) return;
-			var full = appManager.getApp(app.id) || app;
-			if (full.hidden) return;
-			items.push({
-				name: full.title || full.id,
-				icon: self.getAppShortcutIcon(full),
-				appId: full.id
+	var desktopPath = "/home/Desktop";
+	os.fs.readdir(desktopPath, function (err, names) {
+		var items = [];
+		var pending;
+		var self = window.desktopManager;
+		if (err || !names) {
+			window.os.to(folder).addFileView([{
+				name: "Applications",
+				icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path fill='%23f4c542' d='M3 11h15l4 5h23v25H3z'/></svg>",
+				file: "/home/Desktop/Applications",
+				onFileDoubleClick: function () { os.openFile("/home/Desktop/Applications", null, function () {}); }
+			}]);
+			return;
+		}
+		pending = names.length;
+		if (!pending) { window.os.to(folder).addFileView([]); return; }
+		names.forEach(function (name) {
+			var full = (desktopPath === "/" ? "" : desktopPath) + "/" + name;
+			os.fs.stat(full, function (statErr, info) {
+				var isDir = !statErr && info && info.type === "dir";
+				var icon = isDir
+					? "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path fill='%23f4c542' d='M3 11h15l4 5h23v25H3z'/></svg>"
+					: ((info && info.meta && info.meta.iconUrl) ? info.meta.iconUrl : "Assets/icon-192.png");
+				items.push({
+					name: name,
+					icon: icon,
+					file: full,
+					onFileDoubleClick: function () { os.openFile(full, null, function () {}); }
+				});
+				pending--;
+				if (pending > 0) return;
+				items.sort(function (a, b) {
+					var ad = a.file === "/home/Desktop/Applications" ? 0 : 1;
+					var bd = b.file === "/home/Desktop/Applications" ? 0 : 1;
+					if (ad !== bd) return ad - bd;
+					return String(a.name).localeCompare(String(b.name));
+				});
+				window.os.to(folder).addFileView(items);
 			});
 		});
-	}
+	});
 
-	window.os.to(folder).addFileView(items);
-
-	// Hide fallback app buttons when the file-view desktop is available.
 	var applist = document.getElementById("applist");
 	if (applist && DesktopManager.supportsFileView()) applist.style.display = "none";
 };

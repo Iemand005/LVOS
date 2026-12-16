@@ -91,7 +91,7 @@ interface Graphics2D extends GraphicsBase {
 }
 }
 
-type MessageType = "dialog-state" | "open" | "window-size" | "window-move" | "window-open" | "window-close" | "window-maximize" | "windowMove" | "mouseUp" | "launchOverlay" | "prepareToLaunchOverlay" | "readyToLaunchOverlay" | "identify" | "identity" | "pip" | "visualizers" | "theme" | "os" | "register-file-handler" | "mount-directory" | "get-mounted-directory";
+type MessageType = "dialog-state" | "open" | "window-size" | "window-move" | "window-open" | "window-close" | "window-maximize" | "windowMove" | "mouseUp" | "launchOverlay" | "prepareToLaunchOverlay" | "readyToLaunchOverlay" | "identify" | "identity" | "pip" | "visualizers" | "theme" | "settings-change" | "os" | "register-file-handler" | "mount-directory" | "get-mounted-directory";
 
 type Flags = Record<string, any> & {
 	aeroSnap: boolean;
@@ -400,11 +400,40 @@ interface OmniFS {
 	_notify(path: string, type: string): void;
 }
 
+interface SettingsState {
+	theme: string;
+	colorDebug: boolean;
+	squircles: boolean;
+	color: string;
+	accentColor: string;
+	borderSize: number;
+	wallpaper: string;
+	wallpaperOptions: { value: string, label: string }[];
+}
+
+interface SettingsService {
+	THEMES: string[];
+	getState(): SettingsState;
+	getWallpaperOptions(): { value: string, label: string }[];
+	setTheme(theme: string): void;
+	toggleColorDebug(enabled: boolean): void;
+	toggleSquircles(enabled: boolean): void;
+	setColor(color: string): void;
+	resetColor(): void;
+	setAccentColor(color: string): void;
+	resetAccentColor(): void;
+	setBorderSize(size: number | string): void;
+	setWallpaper(value: string): void;
+	applyWallpaperDataUrl(dataUrl: string): void;
+	installApp(url: string, useProxy?: boolean): void;
+}
+
 interface VulpOS {
 	wm: WindowManager;
 	windowManager: WindowManager;
 	fs: OmniFS;
 	am: AppManager;
+	settings: SettingsService;
 	flags: Flags;
 	Helpers: typeof Helpers;
 	UIBuilder: typeof UIBuilder;

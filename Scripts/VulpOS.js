@@ -364,7 +364,8 @@ UIBuilder.prototype.addHeader = function (text) {
 };
 
 /** @typedef {{ icon: string }} LVUIFileItem */
-/** @typedef {({ label: string} & ({state: boolean, onInput: (enabled: boolean) => void} | {onClick: () => void} | LVUIFileItem)) | undefined} UIItem */
+/** @typedef {{ value: string, label: string }} LVUISelectOption */
+/** @typedef {({ label: string} & ({state: boolean, onInput: (enabled: boolean) => void} | {onClick: () => void} | LVUIFileItem | {options: LVUISelectOption[], value: string, onInput: (value: string) => void} | {fileInput: true, accept?: string, onFiles: (files: FileList | null) => void} | {value: string, type?: string, onInput: (value: string | number) => void, live?: boolean, placeholder?: string})) | undefined} UIItem */
 /** @typedef {Array<UIItem>} IOItemList */
 
 /** @param {IOItemList} items */
@@ -436,7 +437,14 @@ VulpOS.prototype._initFileSystem = function () {
 		fs.mkdirp("/apps", function () {
 			fs.mount("/apps", createAppFS(function () {
 				return (self.am && self.am.apps) || (window.appManager && window.appManager.apps) || {};
-			}), function () {});
+			}), function () {
+				fs.mkdirp("/home/Desktop", function () {
+					fs.bind("/apps", "/home/Desktop/Applications", function () {
+						if (typeof window !== "undefined" && window.desktopManager && typeof window.desktopManager.populateDesktopShortcuts === "function")
+							window.desktopManager.populateDesktopShortcuts();
+					});
+				});
+			});
 		});
 		fs.mkdirp("/home", function () {
 			var driver = null;
@@ -446,7 +454,14 @@ VulpOS.prototype._initFileSystem = function () {
 			}
 			if (!driver && window.webkitRequestFileSystem) driver = createWebKitFSDriver(fs, "vfs.json");
 			if (!driver) driver = createMemoryDriver();
-			fs.mount("/home", driver, function () {});
+			fs.mount("/home", driver, function () {
+				fs.mkdirp("/home/Desktop", function () {
+					fs.bind("/apps", "/home/Desktop/Applications", function () {
+						if (typeof window !== "undefined" && window.desktopManager && typeof window.desktopManager.populateDesktopShortcuts === "function")
+							window.desktopManager.populateDesktopShortcuts();
+					});
+				});
+			});
 		});
 	});
 };
@@ -522,8 +537,15 @@ VulpOS.prototype.openFile = function (path, args, cb) {
 
 		if (info.type === "dir") {
 			var filesApp = am && typeof am.getApp === "function" ? am.getApp("files") : null;
+			var dialog;
 			if (!filesApp) return callback(new VfsError("ENOHANDLER", p));
-			return openAppObject(filesApp);
+			dialog = filesApp.multiple ? wm.spawnApp(filesApp) : (wm.windows[filesApp.id] || wm.loadApp(filesApp));
+			if (!dialog) return callback(new VfsError("ENOENT", p));
+			if (!dialog._pendingFiles) dialog._pendingFiles = [];
+			dialog._pendingFiles.push({ file: p, path: p, args: args });
+			if (typeof dialog.launch === "function") dialog.launch();
+			VulpOS.deliverPendingFiles(dialog);
+			return callback(null, dialog);
 		}
 
 		if (info.kind === "app" || /\.app$/i.test(p)) {
@@ -1001,6 +1023,22 @@ Helpers.createList = function (items) {
 
 			label.appendChild(toggle);
 			li.appendChild(label);
+		} else if ("options" in item && "onInput" in item) { // Select
+			var label = document.createElement("label");
+			label.appendChild(document.createTextNode(item.label));
+
+			var select = document.createElement("select");
+			(item.options || []).forEach(function (option) {
+				var optionElement = document.createElement("option");
+				optionElement.value = option.value;
+				optionElement.textContent = option.label;
+				select.appendChild(optionElement);
+			});
+			select.value = item.value == null ? "" : String(item.value);
+			select.onchange = function () { item.onInput(select.value); };
+
+			label.appendChild(select);
+			li.appendChild(label);
 		} else if ("onClick" in item) { // Button?
 			var button = document.createElement("button");
 			button.onclick = function () { item.onClick(); };
@@ -1020,6 +1058,7 @@ Helpers.createList = function (items) {
 				if (typeof item.step === "number") input.step = String(item.step);
 			}
 			input.value = item.value == null ? "" : String(item.value);
+			if (item.placeholder) input.placeholder = item.placeholder;
 
 			var valueLabel = null;
 			if (item.type === "range") {
@@ -1034,11 +1073,28 @@ Helpers.createList = function (items) {
 				item.onInput(v);
 			};
 			input.onchange = emit;
-			if (item.type === "range") input.oninput = emit;
+			if (item.type === "range" || item.live) input.oninput = emit;
 
 			label.appendChild(input);
 			if (valueLabel) label.appendChild(valueLabel);
 			li.appendChild(label);
+		} else if ("fileInput" in item && "onFiles" in item) { // File picker
+			var button = document.createElement("button");
+			button.type = "button";
+			button.textContent = item.label;
+
+			var fileInput = document.createElement("input");
+			fileInput.type = "file";
+			if (item.accept) fileInput.accept = item.accept;
+			fileInput.hidden = true;
+			fileInput.onchange = function () {
+				item.onFiles(fileInput.files);
+				fileInput.value = "";
+			};
+			button.onclick = function () { fileInput.click(); };
+
+			li.appendChild(button);
+			li.appendChild(fileInput);
 		} else if ("icon" in item) { // File!
 			var image = document.createElement("img");
 			image.src = item.icon;

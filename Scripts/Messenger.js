@@ -234,7 +234,7 @@ function messageReceived(type, data, source) {
 			if (dialog && dialog._mountedDirectory) return dialog._mountedDirectory;
 			if (dialog && dialog._pendingFiles && dialog._pendingFiles.length) {
 				var pending = dialog._pendingFiles[0];
-				if (pending && pending.path === "applications:///") return { kind: "applications", name: "Applications" };
+				if (pending && typeof pending.path === "string" && pending.path) return pending.path;
 			}
 			return dialog && dialog._mountedDirectory || null;
 		case "get-application-shortcuts":
