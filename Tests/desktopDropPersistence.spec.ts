@@ -5,7 +5,8 @@ test.use({ headless: true, channel: 'chrome' });
 async function booted(page: import('@playwright/test').Page) {
 	await page.waitForFunction(() => {
 		const os = (window as any).os;
-		return Boolean(os && os._layoutReady && document.querySelector('#desktop-folder .file-item'));
+		const overlay = document.getElementById('overlay');
+		return Boolean(os && os._layoutReady && document.querySelector('#desktop-folder .file-item') && (!overlay || !overlay.classList.contains('open')));
 	}, null, { timeout: 15000 });
 }
 
@@ -60,8 +61,17 @@ test('dragging an app from Applications to the desktop creates a saved shortcut 
 
 	// Dragging the same app again must not create a duplicate shortcut.
 	await appItem.dragTo(page.locator('#desktop-folder'), { targetPosition: { x: 920, y: 420 } });
-	await page.waitForTimeout(300);
+	await page.waitForTimeout(500);
 	await expect(page.locator('#desktop-folder .file-item').filter({ hasText: 'calculator.app' })).toHaveCount(1);
+
+	await page.evaluate(() => {
+		const dialog = (window as any).windowManager.windows['files'];
+		if (dialog) dialog.close();
+	});
+	await page.waitForFunction(() => {
+		const dialog = (window as any).windowManager.windows['files'];
+		return !dialog || !dialog.isOpen;
+	});
 
 	await page.reload();
 	await booted(page);
