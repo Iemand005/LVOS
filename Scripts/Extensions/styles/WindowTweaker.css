@@ -45,7 +45,7 @@
 	height: 22px;
 	display: block;
 	fill: currentColor;
-	margin: 0;
+	margin: 0 !important;
 }
 
 .window-tweaker-back {
