@@ -1045,14 +1045,6 @@ body.jeb .window > content svg {
 	border-radius: 0 !important;
 }
 
-.window-section {
-	pointer-events: all;
-}
-
-.window-section * {
-	/* pointer-events: none; */
-}
-
 @keyframes jeb {
 	0%, 100%  { background: orange; }
 	10% { background: yellow; }
