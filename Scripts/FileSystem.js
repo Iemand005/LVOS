@@ -718,39 +718,35 @@ OmniFS.prototype.init = function (api, cb) {
 	if (!api) api = "WebKitFS";
 	if (this.apis.indexOf(api) !== -1) {
 		vfsDefer(callback)(null);
-		return { then: function (ok) { if (ok) ok(); return this; }, "catch": function () { return this; } };
+		return typeof Promise !== "undefined" ? Promise.resolve() : { then: function (ok) { if (ok) ok(); return this; }, "catch": function () { return this; } };
 	}
-	return {
-		then: function (ok) {
-			this._ok = ok;
-			return this;
-		},
-		"catch": function (bad) {
-			this._bad = bad;
-			return this;
-		},
-		_resolve: function (v) { if (this._ok) this._ok(v); callback(null, v); },
-		_reject: function (e) { if (this._bad) this._bad(e); callback(e); }
-	}, (function (promise) {
+	function run(resolve, reject) {
 		switch (api) {
 			case "WebKitFS":
 				if (!window.webkitRequestFileSystem) {
 					self.apis.push(api);
-					vfsDefer(function () { promise._reject("webkitRequestFileSystem not supported here."); })();
-					return promise;
+					reject("webkitRequestFileSystem not supported here.");
+					return;
 				}
 				window.webkitRequestFileSystem(window.PERSISTENT, self.webkitSize, function (fs) {
 					self.webkitFs = fs;
 					self.apis.push(api);
-					promise._resolve(fs);
-				}, function (err) { promise._reject(err); });
-				return promise;
+					resolve(fs);
+				}, function (err) { reject(err); });
+				return;
 			default:
 				self.apis.push(api);
-				vfsDefer(function () { promise._resolve(null); })();
-				return promise;
+				resolve(null);
+				return;
 		}
-	})(/** @type {any} */ ({ then: function (ok) { this._ok = ok; return this; }, "catch": function (bad) { this._bad = bad; return this; } }));
+	}
+	if (typeof Promise !== "undefined") {
+		var promise = new Promise(function (resolve, reject) { run(resolve, reject); });
+		promise.then(function (v) { callback(null, v); }, function (e) { callback(e); });
+		return promise;
+	}
+	run(function (v) { vfsDefer(callback)(null, v); }, function (e) { vfsDefer(callback)(e); });
+	return { then: function () { return this; }, "catch": function () { return this; } };
 };
 
 OmniFS.prototype.writeToChromeLegacyFS = function (fileName, textData) {
