@@ -160,7 +160,7 @@ Loader.onVulpOS(function (os) {
 	if (!TabScrollerCtor) throw new Error("TabScroller is not available on os.ui");
 	var tabs = new TabScrollerCtor(root, true);
 	window.t = tabs;
-	if (tabs.element) tabs.element.style.display = "none";
+	// if (tabs.element) tabs.element.style.display = "none";
 	var originalActivateTab = tabs.activateTab.bind(tabs);
 	tabs.activateTab = function (index, scrollToTab, updateHash) {
 		originalActivateTab(index, scrollToTab, updateHash);
@@ -172,6 +172,9 @@ Loader.onVulpOS(function (os) {
 		tabs.addTab(wrapper, page.label);
 	});
 	navButtons = Array.prototype.slice.call(tabs.buttonHeader.querySelectorAll("button"));
+
+	document.querySelector("main")?.replaceWith(tabs.element)
+
 	show(0);
 
 	if (typeof LVMessenger !== "undefined" && LVMessenger.receive) {
