@@ -167,6 +167,9 @@ export class VulpOSTester {
 			const rect = window.target!.getBoundingClientRect();
 			const section = document.getElementById('window-section');
 			const area = section ? section.getBoundingClientRect() : rect;
+			const dock = document.getElementById('dockapplist');
+			const dockStyle = dock ? getComputedStyle(dock) : null;
+			const taskbarHeight = dock && dockStyle && dockStyle.display !== 'none' ? dock.offsetHeight : 0;
 
 			return {
 				x: rect.x,
@@ -177,6 +180,7 @@ export class VulpOSTester {
 				sectionY: area.y,
 				sectionWidth: area.width,
 				sectionHeight: area.height,
+				taskbarHeight: taskbarHeight,
 			};
 		});
 	}

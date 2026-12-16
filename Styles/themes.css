@@ -10,6 +10,9 @@
 
 	--wf-sx: 1;
 	--wf-sy: 1;
+
+	/* Height of the taskbar/dock strip maximized windows leave visible. */
+	--taskbar-height: 0px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -254,6 +257,7 @@ button {
 	/* border-radius: 0px; */
 	--window-radius: 0px;
 	--window-border-width: 0px;
+	--taskbar-height: 40px;
 }
 
 .windows #dockapplist, #dock-area {
@@ -627,6 +631,10 @@ button {
 	backdrop-filter: unset;
 	/* height: height: 27px;; */
 	height: 27px;
+}
+
+.windows-95 {
+	--taskbar-height: 27px;
 }
 
 .windows-95 svg {

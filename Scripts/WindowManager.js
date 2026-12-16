@@ -1458,6 +1458,13 @@ function addLaunchButton(button) {
 
 var windowButtons = { eject: 0, full: 1, close: 2 };
 
+/** @returns {number} */
+function getTaskbarHeight() {
+	if (typeof window === "undefined" || !window.getComputedStyle || !document.body) return 0;
+	var height = parseFloat(window.getComputedStyle(document.body).getPropertyValue("--taskbar-height"));
+	return isNaN(height) ? 0 : height;
+}
+
 /**
  * @author Lasse Lauwerys
  * @param {Application} application
@@ -2528,7 +2535,7 @@ Dialog.prototype.toggleMaximized = function (enable) {
 			this._maximizing = enabled;
 			var startWidth = this.width, startHeight = this.height;
 			var windowSection = document.getElementById("window-section");
-			var height = windowSection ? windowSection.clientHeight : window.innerHeight;
+			var height = (windowSection ? windowSection.clientHeight : window.innerHeight) - getTaskbarHeight();
 			var scaleX = window.innerWidth / startWidth, scaleY = height / startHeight;
 			target.style.transformOrigin = "top left";
 			target.style.pointerEvents = "none";

@@ -40,7 +40,7 @@ test('maximize lands with transform movement (compositor path)', async ({ vulpOS
 	expect(Math.abs(maxRect.x - maxRect.sectionX)).toBeLessThan(2);
 	expect(Math.abs(maxRect.y - maxRect.sectionY)).toBeLessThan(2);
 	expect(Math.abs(maxRect.width - maxRect.sectionWidth)).toBeLessThan(2);
-	expect(Math.abs(maxRect.height - maxRect.sectionHeight)).toBeLessThan(2);
+	expect(Math.abs(maxRect.height - (maxRect.sectionHeight - maxRect.taskbarHeight))).toBeLessThan(2);
 
 	await cube.evaluate((dialog: any) => dialog.toggleMaximized(false));
 	await expect.poll(() => vulpOS.state(cube).then(s => s.maximized), { timeout: 4000 }).toBe(false);
@@ -69,7 +69,7 @@ test('maximize lands via view transitions (default path)', async ({ vulpOS }) =>
 	expect(Math.abs(maxRect.x - maxRect.sectionX)).toBeLessThan(2);
 	expect(Math.abs(maxRect.y - maxRect.sectionY)).toBeLessThan(2);
 	expect(Math.abs(maxRect.width - maxRect.sectionWidth)).toBeLessThan(2);
-	expect(Math.abs(maxRect.height - maxRect.sectionHeight)).toBeLessThan(2);
+	expect(Math.abs(maxRect.height - (maxRect.sectionHeight - maxRect.taskbarHeight))).toBeLessThan(2);
 
 	await cube.evaluate((dialog: any) => dialog.toggleMaximized(false));
 	await expect.poll(() => vulpOS.state(cube).then(s => s.maximized), { timeout: 4000 }).toBe(false);
@@ -100,7 +100,7 @@ test('maximize lands via standard class animation when compositor resize is disa
 	expect(Math.abs(maxRect.x - maxRect.sectionX)).toBeLessThan(2);
 	expect(Math.abs(maxRect.y - maxRect.sectionY)).toBeLessThan(2);
 	expect(Math.abs(maxRect.width - maxRect.sectionWidth)).toBeLessThan(2);
-	expect(Math.abs(maxRect.height - maxRect.sectionHeight)).toBeLessThan(2);
+	expect(Math.abs(maxRect.height - (maxRect.sectionHeight - maxRect.taskbarHeight))).toBeLessThan(2);
 
 	await cube.evaluate((dialog: any) => dialog.toggleMaximized(false));
 	await expect.poll(() => cube.evaluate((d: any) => !d.maximized && !d.target.classList.contains('animating')), { timeout: 4000 }).toBe(true);

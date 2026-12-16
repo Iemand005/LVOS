@@ -472,14 +472,14 @@ content.animating,
 .window.maximized {
 	top: 0 !important;
 	left: 0 !important;
-	bottom: 0 !important;
+	bottom: auto !important;
 	right: 0 !important;
 	border: none !important;
 	border-radius: 0 !important;
 	z-index: 9999 !important;
 
 	width: 100% !important;
-	height: 100% !important;
+	height: calc(100% - var(--taskbar-height, 0px)) !important;
 }
 
 body:not(.compositor-animations) .window.maximized:not(.scaled-max) {
@@ -493,7 +493,7 @@ body:not(.compositor-animations) .window.maximized:not(.scaled-max) {
 .use-scale .window.maximized,
 .window.maximized.use-scale {
 	width: 100% !important;
-	height: 100% !important;
+	height: calc(100% - var(--taskbar-height, 0px)) !important;
 	position: relative;
 }
 
