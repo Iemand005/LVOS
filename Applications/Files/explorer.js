@@ -1,6 +1,6 @@
 
 (function () {
-	/** @typedef {{ name: string, icon?: string, kind?: string, values?: Function, getFile?: Function }} LVDirectoryEntry */
+	/** @typedef {{ name: string, icon?: string, kind?: string, values?: Function, getFile?: Function }} 11 LVDirectoryEntry */
 
 	var FILE_ICON = "../../Assets/icon-192.png";
 	var FOLDER_ICON = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path fill='%23f4c542' d='M3 11h15l4 5h23v25H3z'/></svg>";
