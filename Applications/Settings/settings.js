@@ -169,10 +169,10 @@ Loader.onVulpOS(function (os) {
 
 	document.querySelector("main")?.replaceWith(tabs.element)
 
-	/** @type {HTMLElement} */
-	var elem = tabs.element;
+	// /** @type {HTMLElement} */
+	// var elem = tabs.element;
 
-	elem.parentElement?.appendChild(tabs.buttonHeader);
+	// elem.parentElement?.appendChild(tabs.buttonHeader);
 
 	show(0);
 
