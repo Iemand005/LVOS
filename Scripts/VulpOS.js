@@ -1083,6 +1083,7 @@ VulpOS.prototype.pushNotification = function (notification) {
 
 
 var fileItemCounter = 0;
+Helpers.dragOrigin = "lvos-" + Date.now() + "-" + Math.floor(Math.random() * 1000000000);
 
 /**
  * @param {Node | null} element
@@ -1365,6 +1366,117 @@ window.addEventListener("dragover", function (ev) {
 	if (ev.dataTransfer) ev.dataTransfer.dropEffect = "move";
 }, true);
 
+function joinVfsPath(folder, name) {
+	return (folder === "/" ? "" : folder) + "/" + name;
+}
+
+function uniqueDropPath(fs, folder, name, cb) {
+	var dot = name.lastIndexOf(".");
+	var base = dot > 0 ? name.slice(0, dot) : name;
+	var ext = dot > 0 ? name.slice(dot) : "";
+	var attempt = 1;
+	function next() {
+		var candidate = attempt === 1 ? name : base + " (" + attempt + ")" + ext;
+		var full = joinVfsPath(folder, candidate);
+		fs.exists(full, function (err, exists) {
+			if (err) return cb(err);
+			if (!exists) return cb(null, candidate, full);
+			attempt++;
+			if (attempt > 999) return cb(new VfsError("EEXIST", full));
+			next();
+		});
+	}
+	next();
+}
+
+function finishDroppedFile(folder, destFolder, name, clientX, clientY) {
+	var os = window.os;
+	if (!os) return;
+	var rect = folder.getBoundingClientRect();
+	var position = Helpers.clampIconPosition(folder, clientX - rect.left - 40, clientY - rect.top - 44);
+	os.loadLayout(destFolder, function (err, icons) {
+		var next = Helpers.normalizeLayoutIcons(err ? {} : icons);
+		next[name] = position;
+		os.saveLayout(destFolder, next, function () {
+			if (destFolder === "/home/Desktop" && window.desktopManager && typeof window.desktopManager.populateDesktopShortcuts === "function")
+				window.desktopManager.populateDesktopShortcuts();
+		});
+	});
+}
+
+function persistDroppedFile(payload, folder, ev) {
+	var os = window.os;
+	var fs = os && os.fs;
+	if (!fs || !payload || typeof payload.path !== "string" || payload.path.charAt(0) !== "/") return false;
+	var destFolder = folder && folder._layoutFolder;
+	if (!destFolder) return false;
+	var source = fs.normalize(payload.path);
+	var parent = source.slice(0, source.lastIndexOf("/")) || "/";
+	var destNorm = fs.normalize(destFolder);
+	var baseName = source.slice(source.lastIndexOf("/") + 1);
+	if (!baseName) return false;
+	if (parent === destNorm) {
+		finishDroppedFile(folder, destNorm, baseName, ev.clientX, ev.clientY);
+		return true;
+	}
+	fs.stat(source, function (err, info) {
+		if (err || !info) return;
+		var isApp = info.kind === "app" || /\.app$/i.test(baseName);
+		if (isApp) {
+			fs.read(source, function (readErr, app) {
+				if (readErr || !app || typeof app !== "object") return;
+				var appName = (typeof app.id === "string" && app.id ? app.id : baseName.replace(/\.app$/i, "")) + ".app";
+				appName = appName.replace(/[\/\\]/g, "_");
+				var existingFull = joinVfsPath(destNorm, appName);
+				function writeShortcut(name, full) {
+					var meta = {
+						kind: "app",
+						id: app.id || "",
+						name: app.title || app.id || name,
+						title: app.title || app.id || name,
+						iconUrl: app.iconUrl || ""
+					};
+					fs.mkdirp(destNorm, function (mkErr) {
+						if (mkErr) return;
+						fs.write(full, app, meta, function (writeErr) {
+							if (writeErr) return;
+							finishDroppedFile(folder, destNorm, name, ev.clientX, ev.clientY);
+						});
+					});
+				}
+				fs.exists(existingFull, function (existsErr, exists) {
+					if (!existsErr && exists) {
+						fs.read(existingFull, function (oldErr, existingApp) {
+							if (!oldErr && existingApp && existingApp.id === app.id) {
+								finishDroppedFile(folder, destNorm, appName, ev.clientX, ev.clientY);
+								return;
+							}
+							uniqueDropPath(fs, destNorm, appName, function (uniqueErr, uniqueName, uniqueFull) {
+								if (uniqueErr) return;
+								writeShortcut(uniqueName, uniqueFull);
+							});
+						});
+						return;
+					}
+					writeShortcut(appName, existingFull);
+				});
+			});
+			return;
+		}
+		uniqueDropPath(fs, destNorm, baseName, function (uniqueErr, uniqueName, uniqueFull) {
+			if (uniqueErr) return;
+			fs.mkdirp(destNorm, function (mkErr) {
+				if (mkErr) return;
+				fs.copy(source, uniqueFull, function (copyErr) {
+					if (copyErr) return;
+					finishDroppedFile(folder, destNorm, uniqueName, ev.clientX, ev.clientY);
+				});
+			});
+		});
+	});
+	return true;
+}
+
 window.addEventListener("drop", function (ev) {
 	if (!hasFilePayload(ev)) return;
 	var raw = ev.dataTransfer.getData("application/x-lvos-file");
@@ -1376,7 +1488,16 @@ window.addEventListener("drop", function (ev) {
 	try { payload = JSON.parse(raw); } catch (ex) { return; }
 
 	var folder = closestFolderContent(ev.target) || document.getElementById("desktop-folder") || document.body;
-	var source = findDropSource(payload, ev, folder);
+	var fromThisDocument = !payload.origin || payload.origin === Helpers.dragOrigin;
+	var source = null;
+	if (fromThisDocument && payload.id) {
+		var doc = (folder && folder.ownerDocument) || document;
+		source = doc.getElementById(payload.id) || document.getElementById(payload.id);
+	}
+	if (!source) {
+		if (persistDroppedFile(payload, folder, ev)) return;
+		source = findDropSource(payload, ev, folder);
+	}
 	var node = ev.target;
 	var inList = false;
 	while (node && node !== folder) {
@@ -1650,11 +1771,21 @@ Helpers.prepareFileItem = function(element, item) {
 		if (image && typeof ev.dataTransfer.setDragImage === "function")
 			ev.dataTransfer.setDragImage(image, image.offsetWidth / 2, image.offsetHeight / 2);
 		ev.dataTransfer.effectAllowed = "move";
-		ev.dataTransfer.setData("application/x-lvos-file", JSON.stringify({
+		var fileData = item.file;
+		var filePath = "";
+		if (typeof fileData === "string") filePath = fileData;
+		else if (fileData && typeof fileData.path === "string") filePath = fileData.path;
+		else if (fileData && typeof fileData.file === "string") filePath = fileData.file;
+		var dragPayload = {
 			id: element.id,
 			name: item.label,
-			icon: item.icon
-		}));
+			icon: item.icon,
+			origin: Helpers.dragOrigin
+		};
+		if (filePath) dragPayload.path = filePath;
+		if (fileData && typeof fileData === "object" && typeof fileData.appId === "string") dragPayload.appId = fileData.appId;
+		else if (element.getAttribute("data-app-id")) dragPayload.appId = element.getAttribute("data-app-id");
+		ev.dataTransfer.setData("application/x-lvos-file", JSON.stringify(dragPayload));
 		ev.dataTransfer.setData("text/plain", item.label);
 		Helpers.selectFileItem(element);
 		element.classList.add("dragging");

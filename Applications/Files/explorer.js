@@ -69,7 +69,7 @@
 					var icon = FILE_ICON;
 					if (kind === "dir") icon = FOLDER_ICON;
 					else if (/.app$/i.test(name)) icon = (info && info.meta && info.meta.iconUrl) || APP_ICON;
-					entries.push({ name: name, path: full, kind: kind, icon: icon });
+					entries.push({ name: name, path: full, file: full, kind: kind, icon: icon });
 					pending--;
 					if (pending > 0) return;
 					entries.sort(function (a, b) {
