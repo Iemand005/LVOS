@@ -5,7 +5,6 @@ test.use({ headless: true, channel: 'chrome' });
 async function openSettingsApp(page: Page): Promise<FrameLocator> {
 	page.on('pageerror', error => console.log('PAGEERROR:', error.message));
 	page.on('console', message => { if (message.type() === 'error') console.log('CONSOLE:', message.text()); });
-	console.log('URL:', page.url());
 	console.log('STATE:', await page.evaluate(() => ({
 		hasWm: !!window.windowManager,
 		hasOs: !!(window as any).os,
