@@ -1,3 +1,12 @@
+.window-tweaker-flipper {
+	position: relative;
+	display: block;
+}
+
+.window-tweaker-front {
+	display: block;
+}
+
 .window-tweaker-back {
 	padding: 8px;
 	box-sizing: border-box;
@@ -20,4 +29,33 @@
 
 .window-tweaker-back ul {
 	margin: 0;
+	padding-left: 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
 }
+
+.window-tweaker-back li label {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.window-tweaker-back input[type="number"],
+.window-tweaker-back input[type="text"] {
+	max-width: 140px;
+}
+
+.window-tweaker-back input[type="range"] {
+	flex: 1;
+}
+
+.window-tweaker-back .ui-range-value {
+	min-width: 3.5em;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	opacity: 0.85;
+}
+

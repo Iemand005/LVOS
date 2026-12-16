@@ -6,6 +6,17 @@ function WindowTweaker(dialog) {
 	this.flipped = false;
 	/** @type {HTMLElement|null} */
 	this.flipper = null;
+	/** @type {HTMLElement|null} */
+	this.front = null;
+	/** @type {HTMLElement|null} */
+	this.back = null;
+};
+
+WindowTweaker.prototype.syncFaces = function() {
+	var front = this.front;
+	var back = this.back;
+	if (front) front.style.pointerEvents = this.flipped ? "none" : "auto";
+	if (back) back.style.pointerEvents = this.flipped ? "auto" : "none";
 };
 
 WindowTweaker.prototype.flip = function() {
@@ -17,6 +28,7 @@ WindowTweaker.prototype.flip = function() {
 	flipper.style.transform = this.flipped
 		? "perspective(1000px) rotateY(180deg)"
 		: "perspective(1000px) rotateY(0deg)";
+	this.syncFaces();
 };
 
 /** @param {HTMLElement} back */
@@ -49,21 +61,26 @@ WindowTweaker.prototype.buildBackface = function(back) {
 		};
 	}
 
-	/** @param {string} label @param {string} prop @param {number} [min] @param {number} [max] @param {number} [step] */
-	function numItem(label, prop, min, max, step) {
-		var value = Number(dialog[prop]);
+	/** @param {string} label @param {()=>number} get @param {(v:number)=>void} set @param {number} [min] @param {number} [max] @param {number} [step] @param {"number"|"range"} [type] */
+	function numItem(label, get, set, min, max, step, type) {
+		var value = Number(get());
 		return {
 			label: label,
-			type: "number",
+			type: type || "number",
 			min: min,
 			max: max,
 			step: step,
 			value: isFinite(value) ? value : 0,
 			onInput: function(v) {
 				if (typeof v !== "number" || !isFinite(v)) return;
-				dialog[prop] = v;
+				set(v);
 			}
 		};
+	}
+
+	/** @param {string} label @param {string} prop @param {number} [min] @param {number} [max] @param {number} [step] @param {"number"|"range"} [type] */
+	function propNum(label, prop, min, max, step, type) {
+		return numItem(label, function() { return dialog[prop]; }, function(v) { dialog[prop] = v; }, min, max, step, type);
 	}
 
 	/** @param {string} label @param {string} prop */
@@ -95,29 +112,37 @@ WindowTweaker.prototype.buildBackface = function(back) {
 
 	builder.addHeader("Size & position");
 	builder.addList([
-		numItem("X", "x", 0, undefined, 1),
-		numItem("Y", "y", 0, undefined, 1),
-		numItem("Width", "width", 0, undefined, 1),
-		numItem("Height", "height", 0, undefined, 1),
-		numItem("Min width", "minWidth", 0, undefined, 1),
-		numItem("Min height", "minHeight", 0, undefined, 1),
-		numItem("Max width", "maxWidth", 0, undefined, 1),
-		numItem("Max height", "maxHeight", 0, undefined, 1)
+		propNum("X", "x", 0, undefined, 1),
+		propNum("Y", "y", 0, undefined, 1),
+		propNum("Width", "width", 0, undefined, 1),
+		propNum("Height", "height", 0, undefined, 1),
+		propNum("Min width", "minWidth", 0, undefined, 1),
+		propNum("Min height", "minHeight", 0, undefined, 1),
+		propNum("Max width", "maxWidth", 0, undefined, 1),
+		propNum("Max height", "maxHeight", 0, undefined, 1)
 	]);
 
 	builder.addHeader("Appearance");
 	builder.addList([
 		textItem("Title", "title"),
-		numItem("Opacity", "opacity", 0, 1, 0.05),
-		numItem("Border size", "borderSize", 0, undefined, 1)
+		propNum("Opacity", "opacity", 0, 1, 0.05, "range"),
+		propNum("Border size", "borderSize", 0, 64, 1, "range")
 	]);
 
 	builder.addHeader("Aspect / constraints");
 	builder.addList([
 		boolItem("Constrain aspect ratio", "constrainAspectRatio"),
-		numItem("Aspect ratio", "aspectRatioConstraint", 0, undefined, 0.01),
+		propNum("Aspect ratio", "aspectRatioConstraint", 0, 5, 0.01, "range"),
 		boolItem("Constrain aspect inner (L)", "constrainAspectRatioInner"),
 		boolItem("Constrain aspect on line", "constrainAspectRatioLine")
+	]);
+
+	builder.addHeader("Transform");
+	builder.addList([
+		numItem("Scale X", function() { return dialog._scaleX || 1; }, function(v) { dialog.setScale(v, dialog._scaleY || 1, true); }, 0.1, 3, 0.01, "range"),
+		numItem("Scale Y", function() { return dialog._scaleY || 1; }, function(v) { dialog.setScale(dialog._scaleX || 1, v, true); }, 0.1, 3, 0.01, "range"),
+		propNum("Rotation (deg)", "rotation", -180, 180, 1, "range"),
+		propNum("Skew (deg)", "skew", -89, 89, 1, "range")
 	]);
 };
 
@@ -183,12 +208,19 @@ window.windowManager.registerExtension({
 			back.style.transform = "rotateY(180deg)";
 			back.style.backfaceVisibility = "hidden";
 			back.style.webkitBackfaceVisibility = "hidden";
+			back.style.pointerEvents = "none";
+			// Prevent the hidden face from stealing clicks in browsers that
+			// still hit-test backface-hidden elements.
+			front.style.pointerEvents = "auto";
 
 			flipper.appendChild(front);
 			flipper.appendChild(back);
 			body.appendChild(flipper);
 
 			windowTweaker.flipper = flipper;
+			windowTweaker.front = front;
+			windowTweaker.back = back;
+			windowTweaker.syncFaces();
 			windowTweaker.buildBackface(back);
 		}
 	},

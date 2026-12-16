@@ -895,24 +895,37 @@ Helpers.createList = function (items) {
 			button.textContent = item.label;
 
 			li.appendChild(button);
-		} else if ("value" in item && "onInput" in item) { // Text/number input
+		} else if ("value" in item && "onInput" in item) { // Text/number/range input
 			var label = document.createElement("label");
 			label.appendChild(document.createTextNode(item.label));
 
 			var input = document.createElement("input");
 			input.type = item.type || "text";
-			if (item.type === "number") {
+			var isNumeric = item.type === "number" || item.type === "range";
+			if (isNumeric) {
 				if (typeof item.min === "number") input.min = String(item.min);
 				if (typeof item.max === "number") input.max = String(item.max);
 				if (typeof item.step === "number") input.step = String(item.step);
 			}
 			input.value = item.value == null ? "" : String(item.value);
-			input.onchange = function () {
-				var v = item.type === "number" ? Number(input.value) : input.value;
+
+			var valueLabel = null;
+			if (item.type === "range") {
+				valueLabel = document.createElement("span");
+				valueLabel.className = "ui-range-value";
+				valueLabel.textContent = input.value;
+			}
+
+			var emit = function () {
+				var v = isNumeric ? Number(input.value) : input.value;
+				if (valueLabel) valueLabel.textContent = String(input.value);
 				item.onInput(v);
 			};
+			input.onchange = emit;
+			if (item.type === "range") input.oninput = emit;
 
 			label.appendChild(input);
+			if (valueLabel) label.appendChild(valueLabel);
 			li.appendChild(label);
 		} else if ("icon" in item) { // File!
 			var image = document.createElement("img");
