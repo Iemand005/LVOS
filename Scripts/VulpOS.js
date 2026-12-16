@@ -352,8 +352,9 @@ Transformable.prototype.rotate = function(x, y, z, animate) {
  * @param {HTMLElement} container
  * @param {boolean} clearChildren
  */
-function UIBuilder(container, clearChildren) {
+function UIBuilder(container, clearChildren) {	
 	this.container = container;
+	this.UI = UI;
 	if (clearChildren) container.childNodes.forEach(container.removeChild);
 }
 

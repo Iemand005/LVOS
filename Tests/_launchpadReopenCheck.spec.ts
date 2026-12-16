@@ -23,6 +23,7 @@ test('launchpad uses robust app activation and start button toggles', async ({ v
 			stateOpen: Boolean(dialog && dialog._stateOpen),
 			killing: Boolean(dialog && dialog._killing),
 			focused: Boolean(dialog && dialog.target.getAttribute('focus') === 'true'),
+			animating: Boolean(dialog && dialog.target.classList.contains('animating')),
 		};
 	}, id);
 
@@ -45,7 +46,7 @@ test('launchpad uses robust app activation and start button toggles', async ({ v
 	// Launch, close, then launch again through the launchpad.
 	await vulpOS.page.evaluate(() => document.getElementById('start-button')!.click());
 	expect(await clickInLaunchpad('Calculator')).toBe(true);
-	await expect.poll(() => state('calculator'), { timeout: 4000 }).toMatchObject({ inDom: true, open: true, killing: false });
+	await expect.poll(() => state('calculator'), { timeout: 4000 }).toMatchObject({ inDom: true, open: true, killing: false, animating: false });
 	expect(await start()).toMatchObject({ active: false, menuOpen: false });
 
 	await vulpOS.page.evaluate(() => {
