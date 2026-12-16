@@ -39,6 +39,7 @@ window.windowManager.registerExtension({
 				buttons.insertBefore(btn, buttons.firstChild);
 			}
 		}
+		// UIB
 		var body = dialog.body;
 		var content = dialog.content;
 		if (body && content) {
