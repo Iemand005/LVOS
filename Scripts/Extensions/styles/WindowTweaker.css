@@ -10,7 +10,7 @@
 
 }
 .window-tweaker-3d-body {
-	perspective: 1000px;
+	perspective: 1000000000000px;
 	overflow: visible !important;
 }
 
