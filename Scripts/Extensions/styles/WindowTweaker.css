@@ -1,6 +1,11 @@
 
-.window content {
+.window content,
+.windows-10 .window article {
 	background: transparent !important;
+}
+
+.windows-10 .window article {
+
 }
 
 .window-tweaker-flipper {
