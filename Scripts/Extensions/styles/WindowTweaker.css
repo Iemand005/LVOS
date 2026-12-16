@@ -1,3 +1,8 @@
+
+.window content {
+	background: transparent I !important;
+}
+
 .window-tweaker-flipper {
 	position: relative;
 	display: block;
@@ -66,4 +71,3 @@
 	font-variant-numeric: tabular-nums;
 	opacity: 0.85;
 }
-
