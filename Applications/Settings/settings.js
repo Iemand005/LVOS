@@ -140,7 +140,7 @@ Loader.onVulpOS(function (os) {
 	/** @type {HTMLElement} */
 	var elem = tabs.element;
 
-	elem.parentElement?.appendChild(tabs.buttonHeader);
+	// elem.parentElement?.appendChild(tabs.buttonHeader);
 
 	if (typeof LVMessenger !== "undefined" && LVMessenger.receive) {
 		LVMessenger.receive(function (type, data) {
