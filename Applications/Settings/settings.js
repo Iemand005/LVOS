@@ -173,6 +173,8 @@ Loader.onVulpOS(function (os) {
 	// 	tabs.addTab(wrapper, page.label);
 	// 	wrapper.appendChild(pages[index].container)
 	// });
+
+	var state = os.settings.getState();
 	
 	var appearance = makePage("Make the desktop and its windows feel like yours. Changes apply instantly.");
 	addSection(appearance, "Theme", [
