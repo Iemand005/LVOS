@@ -805,7 +805,7 @@ aside#charms form {
 
 	transition: all 240ms ease-out;
 
-	display: none;
+	display: none !important;
 
 	bottom: 0;
 
@@ -822,7 +822,7 @@ desktop #launchpad {
 }
 
 #launchpad.open {
-	display: block;
+	display: block !important;
 
 	opacity: 1;
 	pointer-events: all;
