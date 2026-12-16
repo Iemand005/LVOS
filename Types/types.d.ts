@@ -265,6 +265,10 @@ declare function Helpers(): {
 	toPixels(value: number): string;
 }
 
+declare function TabScroller(): {
+	new (): TabScroller;
+}
+
 interface WindowTile {
 	// Absent on a gap tile, which only reserves space in the group.
 	id?: string;
