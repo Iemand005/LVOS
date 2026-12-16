@@ -2,24 +2,24 @@ import { test, expect } from './VulpOSTester';
 
 test.use({ headless: true, channel: 'chrome' });
 
-async function openInstalledApp(vulpOS: any, id: string) {
-	const info = await vulpOS.page.evaluate((id: string) => {
-		const app = window.appManager.getApp(id);
-		const dialog = window.windowManager.openApp(app);
-		return { app: Boolean(app), dialog: Boolean(dialog), ids: Object.keys(window.windowManager.windows) };
-	}, id);
-	if (!info.dialog) throw new Error('openApp failed: ' + JSON.stringify(info));
+async function installAndOpen(vulpOS: any, id: string, title: string) {
+	await vulpOS.page.evaluate(({ id, title }: { id: string; title: string }) => {
+		window.windowManager.installApp('./Applications/Cube/cube.html', title, id);
+		window.windowManager.openApp(window.appManager.getApp(id));
+	}, { id, title });
 	return vulpOS.getWindow(id);
 }
 
 test('an open window is restored after a reload', async ({ vulpOS }) => {
 	await vulpOS.setAnimations(true);
-	await vulpOS.installApp('restore-test', 'Restore Test', './Applications/Cube/cube.html');
-	const dialog = await openInstalledApp(vulpOS, 'restore-test');
+	const dialog = await installAndOpen(vulpOS, 'restore-test', 'Restore Test');
 	await dialog.evaluate(d => {
 		d.move(200, 150, true, false);
 		d.resize(320, 240);
 	});
+
+	// Save the geometry the same way a drag does.
+	await vulpOS.page.evaluate(() => window.windowManager.saveState());
 
 	await vulpOS.page.waitForFunction(() => {
 		try {
@@ -28,17 +28,18 @@ test('an open window is restored after a reload', async ({ vulpOS }) => {
 		} catch (ex) { return false; }
 	});
 
-	// Save the geometry the same way a drag does.
-	await vulpOS.page.evaluate(() => window.windowManager.saveState());
-
 	const before = await vulpOS.state(dialog);
+	const logs: string[] = [];
+	vulpOS.page.on('console', msg => logs.push(msg.type() + ': ' + msg.text()));
 	await vulpOS.page.reload();
 	await vulpOS.page.waitForFunction(() => Boolean(window.windowManager && window.windowManager.windows['restore-test']));
 
 	const restored = await vulpOS.getWindow('restore-test');
 	expect(await restored.evaluate(d => d.isOpen)).toBe(true);
 	const after = await vulpOS.state(restored);
-	expect(Math.abs(after.x - before.x)).toBeLessThan(2);
+	const stored = await vulpOS.page.evaluate(() => localStorage.getItem('windowState'));
+	const cached = await vulpOS.page.evaluate(() => (window.windowManager as any)._windowStates);
+	expect(Math.abs(after.x - before.x), JSON.stringify({ before, after, stored, cached, logs })).toBeLessThan(2);
 	expect(Math.abs(after.y - before.y)).toBeLessThan(2);
 
 	// Reloading again must keep the saved geometry instead of falling back to the defaults.
@@ -51,8 +52,7 @@ test('an open window is restored after a reload', async ({ vulpOS }) => {
 });
 
 test('a reaped window reopens at its last position', async ({ vulpOS }) => {
-	await vulpOS.installApp('reaper-restore', 'Reaper Restore', './Applications/Cube/cube.html');
-	const dialog = await openInstalledApp(vulpOS, 'reaper-restore');
+	const dialog = await installAndOpen(vulpOS, 'reaper-restore', 'Reaper Restore');
 	await dialog.evaluate(d => d.move(210, 160, true, false));
 
 	await vulpOS.closeWindow(dialog);
