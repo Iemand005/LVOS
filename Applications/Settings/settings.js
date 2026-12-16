@@ -52,7 +52,6 @@ Loader.onVulpOS(function (os) {
 	}
 
 	var tabs = new os.ui.TabScroller(root, true);
-	window.t = tabs;
 
 	var state = os.settings.getState();
 	
@@ -134,13 +133,6 @@ Loader.onVulpOS(function (os) {
 	tabs.addTab(advanced.container, "Advanced");
 
 	navButtons = Array.prototype.slice.call(tabs.buttonHeader.querySelectorAll("button"));
-
-	// document.querySelector("main")?.replaceWith(tabs.element)
-
-	/** @type {HTMLElement} */
-	var elem = tabs.element;
-
-	// elem.parentElement?.appendChild(tabs.buttonHeader);
 
 	if (typeof LVMessenger !== "undefined" && LVMessenger.receive) {
 		LVMessenger.receive(function (type, data) {
