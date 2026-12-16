@@ -4,7 +4,8 @@
 	background: transparent !important;
 }
 
-.windows-10 .window article {
+.window content {
+	border: none !important;
 
 }
 
