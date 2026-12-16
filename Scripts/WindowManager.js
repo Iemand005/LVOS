@@ -343,6 +343,29 @@ WindowManager.prototype.launchApp = function(application) {
 };
 
 /**
+ * Activate an application: launch a new window, restore a closed one, or
+ * bring an already open window to the front.
+ * @param {Application} application
+ * @returns {Dialog | null}
+ */
+WindowManager.prototype.openApp = function(application) {
+	if (!application) return null;
+	var dialog = application.multiple ? this.spawnApp(application) : (this.windows[application.id] || this.launchApp(application));
+	if (!dialog) return null;
+
+	if (dialog.isOpen && dialog._stateOpen !== false) {
+		if (typeof dialog.activate === "function") dialog.activate();
+		else if (typeof dialog.focus === "function") dialog.focus();
+		if (typeof dialog.setZ === "function") dialog.setZ();
+		return dialog;
+	}
+
+	if (typeof dialog.launch === "function") dialog.launch();
+	else if (typeof dialog.open === "function") dialog.open();
+	return dialog;
+};
+
+/**
  * @param {Application} application
  * @returns {Dialog | null}
  */
@@ -1443,9 +1466,8 @@ function createLaunchButton(application) {
 	var openButton = document.createElement("button");
 	openButton.appendChild(document.createTextNode(application.title || "?"));
 	openButton.onclick = function() {
-		var dialog = windowManager.launchApp(application);
-		if (dialog) dialog.launch();
-	}
+		windowManager.openApp(application);
+	};
 	return openButton;
 }
 /** @type {HTMLElement | null} */
@@ -2328,12 +2350,10 @@ Dialog.prototype.createOpenButton = function () {
 	openButton.appendChild(document.createTextNode(this.title || "?"));
 
 	var application = this.application;
-	if (application && application.multiple) {
-		openButton.onclick = function () {
-			var instance = windowManager.spawnApp(application);
-			if (instance) instance.launch();
-		};
-	} else openButton.onclick = this.launch.bind(this);
+	if (application) openButton.onclick = function () {
+		windowManager.openApp(application);
+	};
+	else openButton.onclick = this.launch.bind(this);
 	return openButton;
 };
 /**

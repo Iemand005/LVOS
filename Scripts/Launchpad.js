@@ -6,6 +6,8 @@ function Launchpad() {
 	this._isMobile = true;
 	/** @type {null | ((app: Application)=>void) | null} */
 	this.onAppLaunch = null;
+	/** @type {HTMLElement | null} */
+	this.toggleButton = null;
 }
 
 function MobileFrameManager() {
@@ -90,20 +92,41 @@ Launchpad.prototype.init = function(element) {
 
 	element.appendChild(this.list);
 	this.element = element;
+	this.toggleButton = document.getElementById("start-button");
+	this._syncToggle();
 
 	var container = document.getElementById("main-frame");
 	if (container) mobileFrameManager.init(container);
 };
 
+Launchpad.prototype._syncToggle = function() {
+	if (!this.toggleButton) return;
+	var open = this.isOpen;
+	this.toggleButton.classList.toggle("active", open);
+	this.toggleButton.setAttribute("aria-expanded", String(open));
+};
+
 Launchpad.prototype.open = function() {
 	if (!this.element) return;
 	this.element.classList.add("open");
+	this._syncToggle();
 };
 
 Launchpad.prototype.close = function() {
 	if (!this.element) return;
 	this.element.classList.remove("open");
+	this._syncToggle();
 };
+
+Launchpad.prototype.toggle = function() {
+	if (!this.element) return;
+	if (this.isOpen) this.close();
+	else this.open();
+};
+
+Object.defineProperty(Launchpad.prototype, "isOpen", {
+	get: function() { return Boolean(this.element && this.element.classList.contains("open")); }
+});
 
 /** @param {Application} app */
 Launchpad.prototype._createMobileButton = function(app) {
@@ -137,7 +160,18 @@ Launchpad.prototype.addApp = function(app) {
 	} else {
 		openButton = this._createMobileButton(app);
 		openButton.onclick = function() {
+			var os = window.os;
+			if (os && typeof os.openAppById === "function" && app && app.id) {
+				os.openAppById(app.id);
+				if (launchpad) launchpad.close();
+				return;
+			}
 			var wm = window.windowManager;
+			if (wm && typeof wm.openApp === "function") {
+				wm.openApp(app);
+				if (launchpad) launchpad.close();
+				return;
+			}
 			if (wm && typeof wm.launchApp === "function") {
 				var dialog = app && app.multiple ? wm.spawnApp(app) : (wm.windows && app && app.id ? wm.windows[app.id] : null);
 				if (!dialog) dialog = wm.launchApp(app);

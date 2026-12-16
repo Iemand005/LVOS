@@ -87,7 +87,7 @@ var onLoad = function () {
 			appButtons.appendChild(startButton);
 		}
 		startButton.addEventListener("click", function () {
-			if (launchpad) launchpad.open();
+			if (launchpad) launchpad.toggle();
 		}, false);
 
         // /** @type {HTMLTimeElement | OdometerTime} */

@@ -171,6 +171,9 @@ interface WindowManager {
 	windowSnap: WindowSnap;
 	installApp(url: string, title?: string, id?: string, iconUrl?: string): Dialog;
 	loadApp(application: Application): Dialog;
+	launchApp(application: Application): Dialog | null;
+	spawnApp(application: Application): Dialog | null;
+	openApp(application: Application): Dialog | null;
 	getExtension(id: string): Extension | null;
 	toggleExtensionEnabled(ext: Extension | null, enabled?: boolean): boolean;
 }
