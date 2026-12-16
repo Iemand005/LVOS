@@ -947,6 +947,8 @@ body.jeb .window > content svg {
 	}
 
 	.windows-10 .window content,
+	.windows-11 .window content,
+	.windows-10 .window content header,
 	.windows-11 .window content header,
 	.windows-11 button {
 		background-color: rgb(32, 32, 32);
