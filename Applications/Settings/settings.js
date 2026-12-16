@@ -135,7 +135,7 @@ Loader.onVulpOS(function (os) {
 
 	navButtons = Array.prototype.slice.call(tabs.buttonHeader.querySelectorAll("button"));
 
-	document.querySelector("main")?.replaceWith(tabs.element)
+	// document.querySelector("main")?.replaceWith(tabs.element)
 
 	/** @type {HTMLElement} */
 	var elem = tabs.element;
