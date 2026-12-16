@@ -33,3 +33,5 @@ Notification  system on the os object. I want to be able to make push notifs wit
 TODO: the files app shouls share the folder view styles with desktop
 
 TODO: the uh the uh wextension frameowrk should have a function for th ewindow createion that only calls once when the window is constructed not each launch of rinjecting shit into window ok for everything really cuz it's doing duplicate handlers now...
+
+some apps they are blank pages they are black text and not theme aware. I should only allow apps that explicitly report having theme changing or wanthing transparency having actual no background behind otherwise default whtie background

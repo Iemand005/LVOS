@@ -37,8 +37,6 @@ export class VulpOSTester {
 	async installApp(id = 'cube', name = 'Cube', path = './Applications/Cube/cube.html') {
 		await this.page.evaluate(({ path, name, id }) => {
 			window.windowManager.installApp(path, name, id);
-			const app = window.appManager.getApp(id);
-			if (app && !window.windowManager.windows[id]) window.windowManager.launchApp(app);
 		}, { path, name, id });
 
 		return this.getWindow(id);
