@@ -1,0 +1,23 @@
+.window-tweaker-back {
+	padding: 8px;
+	box-sizing: border-box;
+	overflow: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	color: inherit;
+	background: transparent;
+}
+
+.window-tweaker-back h2 {
+	margin: 0;
+}
+
+.window-tweaker-back p {
+	margin: 0;
+	opacity: 0.8;
+}
+
+.window-tweaker-back ul {
+	margin: 0;
+}

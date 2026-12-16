@@ -26,18 +26,13 @@ WindowTweaker.prototype.buildBackface = function(back) {
 	var os = window.os;
 
 	back.innerHTML = "";
-	back.style.overflow = "auto";
-	back.style.pointerEvents = "auto";
 
 	var title = document.createElement("h2");
 	title.textContent = "Window Tweaker";
-	title.style.margin = "0 0 8px 0";
 	back.appendChild(title);
 
 	var hint = document.createElement("p");
 	hint.textContent = "Configure this window's properties. Flip back with the title bar button.";
-	hint.style.margin = "0 0 12px 0";
-	hint.style.opacity = "0.8";
 	back.appendChild(hint);
 
 	function refresh() { self.buildBackface(back); }
@@ -131,6 +126,7 @@ window.windowManager.registerExtension({
 	id: "window-tweaker",
 	name: "Window Tweaker",
 	description: "Lets you override the constraints of Windows with rulesets. Similar to KWin advanced window settings!",
+	stylesheet: "./Scripts/Extensions/styles/WindowTweaker.css",
 	enabled: true,
 	onWindowLaunch: function(dialog) {
 		var tb = dialog.titleBar;
@@ -150,9 +146,7 @@ window.windowManager.registerExtension({
 		var body = dialog.body;
 		var content = dialog.content;
 		if (body && content) {
-			// Make body a positioned, 3D container (perspective on the parent of the
-			// rotated element, like the working example).
-			// body.style.position = body.style.position || "relative";
+			// 3D container: perspective lives on the parent of the rotated element.
 			body.style.perspective = "1000px";
 			body.style.webkitPerspective = "1000px";
 			body.style.overflow = "visible";
@@ -160,7 +154,6 @@ window.windowManager.registerExtension({
 			// Flipper is the single element that rotates (matches the working pattern).
 			var flipper = document.createElement("div");
 			flipper.className = "window-tweaker-flipper";
-			// flipper.style.position = "relative";
 			flipper.style.width = "100%";
 			flipper.style.height = "100%";
 			flipper.style.transformStyle = "preserve-3d";
@@ -171,7 +164,6 @@ window.windowManager.registerExtension({
 			// flipper/body retains its size.
 			var front = document.createElement("div");
 			front.className = "window-tweaker-front";
-			// front.style.position = "relative";
 			front.style.width = "100%";
 			front.style.height = "100%";
 			front.style.overflow = "auto";
@@ -188,9 +180,6 @@ window.windowManager.registerExtension({
 			back.style.left = "0";
 			back.style.width = "100%";
 			back.style.height = "100%";
-			back.style.padding = "8px";
-			back.style.boxSizing = "border-box";
-			back.style.overflow = "auto";
 			back.style.transform = "rotateY(180deg)";
 			back.style.backfaceVisibility = "hidden";
 			back.style.webkitBackfaceVisibility = "hidden";

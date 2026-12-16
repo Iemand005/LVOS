@@ -1081,7 +1081,10 @@ WindowManager.prototype.registerExtension = function(extension) {
 
 	if (extension.id) {
 		var existing = this.getExtension(extension.id);
-		if (existing) this.extensions.splice(this.extensions.indexOf(existing), 1);
+		if (existing) {
+			this.syncExtensionStylesheet(existing, false);
+			this.extensions.splice(this.extensions.indexOf(existing), 1);
+		}
 	}
 
 	this.extensions.push(extension);
@@ -1093,6 +1096,7 @@ WindowManager.prototype.registerExtension = function(extension) {
 		if (document.readyState === "complete") this.restoreExtensionStates();
 	}
 
+	this.syncExtensionStylesheet(extension);
 	if (extension.enabled) this.notifyExtension(extension, "onEnable");
 	if (extension.flags) Object.defineProperties(flags, extension.flags);
 	this.saveExtensionStates();
@@ -1115,9 +1119,41 @@ WindowManager.prototype.toggleExtensionEnabled = function(ext, enabled) {
 	if (typeof enabled === "undefined") enabled = !ext.enabled;
 	if (ext.enabled === enabled) return enabled;
 	ext.enabled = enabled;
+	this.syncExtensionStylesheet(ext);
 	this.notifyExtension(ext, enabled ? "onEnable" : "onDisable");
 	this.saveExtensionStates();
 	return enabled;
+};
+
+/**
+ * @param {Extension} ext
+ * @param {boolean} [enabled]
+ */
+WindowManager.prototype.syncExtensionStylesheet = function(ext, enabled) {
+	if (!ext || typeof ext !== "object") return;
+	var href = ext.stylesheet || ext.styleSheet || ext.css;
+	if (!href || typeof href !== "string") return;
+
+	var id = "lvos-extension-style-" + (ext.id || href).replace(/[^a-z0-9_-]+/gi, "-");
+	var active = typeof enabled === "boolean" ? enabled : ext.enabled === true;
+	var existing = document.getElementById(id);
+
+	if (active) {
+		if (existing) {
+			if (existing.getAttribute("href") !== href) existing.setAttribute("href", href);
+			return;
+		}
+		var link = document.createElement("link");
+		link.id = id;
+		link.rel = "stylesheet";
+		link.type = "text/css";
+		link.href = href;
+		link.setAttribute("data-extension-id", ext.id || "");
+		(document.head || document.documentElement).appendChild(link);
+		return;
+	}
+
+	if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
 };
 
 /**

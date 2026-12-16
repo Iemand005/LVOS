@@ -16,6 +16,8 @@ interface Extension {
 	description?: string;
 	/** Whether the extension is switched on. Extensions are switched on when they are registered. */
 	enabled?: boolean;
+	/** Optional stylesheet path/URL loaded while the extension is enabled. */
+	stylesheet?: string;
 	/** Flags defined by the extension */
 	flags?: PropertyDescriptorMap & ThisType<any>;
 	/** Called when the extension is switched on. */
