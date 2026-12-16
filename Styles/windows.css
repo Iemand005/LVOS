@@ -272,7 +272,7 @@ svg {
 }
 
 .window:not([focus]) > content {
-	filter: saturate(0.8);
+	filter: saturate(0.8) blur(1px);
 }
 
 iframe {
