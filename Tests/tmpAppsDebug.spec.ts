@@ -4,7 +4,7 @@ test.use({ headless: true, channel: 'chrome' });
 
 test('probe explorer apps', async ({ vulpOS }) => {
 	const page = vulpOS.page;
-	page.on('console', m => { if (m.text().startsWith('explorer')) console.log('PAGE', m.text()); });
+	page.on('console', m => { if (m.text().startsWith('explorer') || m.text().startsWith('IDB')) console.log('PAGE', m.text()); });
 	await page.waitForFunction(() => Boolean((window as any).os && (window as any).os._layoutReady && document.querySelector('#desktop-folder .file-item')));
 	await page.evaluate(() => new Promise<void>(resolve => {
 		(window as any).os.openFile('/home/Desktop/Applications', null, () => resolve());

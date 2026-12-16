@@ -422,6 +422,7 @@ function createIndexedDBDriver(dbName, storeName, options) {
 	}
 
 	function openDb(cb) {
+		console.log("IDB openDb", DB_NAME, Boolean(db), opening);
 		if (db) return cb(null, db);
 		if (opening) { pending.push(cb); return; }
 		opening = true;
@@ -438,6 +439,7 @@ function createIndexedDBDriver(dbName, storeName, options) {
 		openNormal(finishOpen);
 	}
 	function withStore(mode, cb, fn) {
+		console.log("IDB withStore", DB_NAME, mode);
 		openDb(function (err, database) {
 			if (err) return cb(err);
 			var tx, store;
@@ -445,13 +447,17 @@ function createIndexedDBDriver(dbName, storeName, options) {
 				tx = database.transaction([STORE_NAME], mode);
 				store = tx.objectStore(STORE_NAME);
 			} catch (ex) { return cb(new VfsError("EIO", "/")); }
+			console.log("IDB tx created", DB_NAME, mode);
+			tx.oncomplete = function () { console.log("IDB tx complete", DB_NAME, mode); };
+			tx.onabort = function () { console.log("IDB tx abort", DB_NAME, mode); };
 			fn(store, tx);
 		});
 	}
 	function get(store, path, cb) {
+		console.log("IDB get", DB_NAME, path);
 		var req = store.get(vfsNormalize(path));
-		req.onsuccess = function () { cb(null, req.result || null); };
-		req.onerror = function () { cb(new VfsError("EIO", path)); };
+		req.onsuccess = function () { console.log("IDB get success", DB_NAME, path); cb(null, req.result || null); };
+		req.onerror = function () { console.log("IDB get error", DB_NAME, path); cb(new VfsError("EIO", path)); };
 	}
 	function put(store, path, value, cb) {
 		var req = store.put(value, vfsNormalize(path));
