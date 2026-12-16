@@ -137,6 +137,14 @@ Launchpad.prototype.addApp = function(app) {
 	} else {
 		openButton = this._createMobileButton(app);
 		openButton.onclick = function() {
+			var wm = window.windowManager;
+			if (wm && typeof wm.launchApp === "function") {
+				var dialog = app && app.multiple ? wm.spawnApp(app) : (wm.windows && app && app.id ? wm.windows[app.id] : null);
+				if (!dialog) dialog = wm.launchApp(app);
+				if (dialog && typeof dialog.launch === "function") dialog.launch();
+				if (launchpad) launchpad.close();
+				return;
+			}
 			mobileFrameManager.open(app);
 		};
 

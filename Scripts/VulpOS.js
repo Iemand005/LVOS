@@ -386,12 +386,13 @@ UIBuilder.prototype.addNavList = function (items, container) {
 };
 
 
-/** @param {{ name: string, icon: string, onFileClick?: Function, onFileDoubleClick?: Function }[]} files */
+/** @param {{ name: string, icon: string, appId?: string, onFileClick?: Function, onFileDoubleClick?: Function }[]} files */
 	UIBuilder.prototype.addFileView = function (files, onFileClick, onFileDoubleClick) {
 	var builder = this.addList(files.map(function (file) {
 		return {
 			label: file.name,
 			icon: file.icon,
+			file: file,
 			onFileClick: file.onFileClick || onFileClick,
 			onFileDoubleClick: file.onFileDoubleClick || onFileDoubleClick
 		};
@@ -436,8 +437,15 @@ VulpOS.prototype.newTag = function (type) {
 	return new UIBuilder(document.createElement(type || "section"));
 };
 
-/** @param {string | File | URL} path */
+/** @param {string | File | URL | {appId?: string, name?: string, path?: string}} path */
 VulpOS.prototype.open = function (path) {
+	if (path && typeof path === "object" && typeof path.appId === "string") {
+		return !!this.openAppById(path.appId);
+	}
+	if (typeof path === "string" && path.indexOf("app:") === 0) {
+		return !!this.openAppById(path.substring(4));
+	}
+
 	var extension = Helpers.getFileExtension(path);
 	var appId = appManager.getAppForFileType(extension);
 	if (!appId) return false;
@@ -456,6 +464,18 @@ VulpOS.prototype.open = function (path) {
 	dialog.launch();
 	VulpOS.deliverPendingFiles(dialog);
 	return true;
+};
+
+/** @param {string} appId */
+VulpOS.prototype.openAppById = function (appId) {
+	if (!appId || typeof appManager === "undefined") return null;
+	var app = appManager.getApp(appId);
+	if (!app) return null;
+	var wm = this.wm || window.windowManager;
+	if (!wm) return null;
+	var dialog = app.multiple ? wm.spawnApp(app) : (wm.windows[app.id] || wm.launchApp(app));
+	if (dialog && typeof dialog.launch === "function") dialog.launch();
+	return dialog;
 };
 
 VulpOS.deliverPendingFiles = function (dialog) {
@@ -635,6 +655,14 @@ function placeFileElement(element, folder, clientX, clientY) {
 
 function defaultFileDoubleClick(file) {
 	console.log(file);
+	if (file && typeof file === "object" && typeof file.appId === "string" && typeof os !== "undefined" && os && typeof os.openAppById === "function") {
+		os.openAppById(file.appId);
+		return;
+	}
+	if (typeof file === "string" && file.indexOf("app:") === 0 && typeof os !== "undefined" && os && typeof os.openAppById === "function") {
+		os.openAppById(file.substring(4));
+		return;
+	}
 	if (typeof os !== "undefined" && os && typeof os.open === "function") os.open(file);
 }
 
@@ -836,6 +864,7 @@ Helpers.prepareFileItem = function (element, item) {
 	var downEvent = capabilities.supportsPointer ? "pointerdown" : "mousedown";
 	element.id = "lv-file-" + (++fileItemCounter);
 	element.draggable = true;
+	if (item && item.file !== undefined) element.lvFile = item.file;
 
 	element.addEventListener(downEvent, function (ev) {
 		if (ev.button !== undefined && ev.button !== 0) return;
@@ -935,11 +964,13 @@ Helpers.createList = function (items) {
 			label.textContent = item.label;
 
 			li.className = "file-item";
+			if (item.file && item.file.appId) li.setAttribute("data-app-id", item.file.appId);
 			li.appendChild(image);
 			li.appendChild(label);
 			Helpers.prepareFileItem(li, {
 				label: item.label,
 				icon: item.icon,
+				file: item.file,
 				onFileClick: item.onFileClick,
 				onFileDoubleClick: item.onFileDoubleClick
 			});

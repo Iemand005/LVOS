@@ -29,14 +29,11 @@ import { readFileSync, existsSync, mkdirSync, writeFileSync, cpSync, readdirSync
 import { basename, dirname, join, resolve } from "path";
 import { fileURLToPath } from "url";
 import { gzipSync, brotliCompressSync, constants as zlibConstants } from "zlib";
-import { createRequire } from "module";
 import esbuild from "esbuild";
 import ts from "typescript";
 import { parse } from "acorn";
 import { transformAccessorsForIe8, transpileForIe8 } from "./ie8-accessors.js";
 import { createHash } from "crypto";
-
-const require = createRequire(import.meta.url);
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const SCRIPTS = join(ROOT, "Scripts");
@@ -45,13 +42,25 @@ let _uiBuilders;
 /**
  * Load the WebUI markup builders. The build uses them to bake static UI into
  * HTML so the page has the controls before runtime scripts enhance them.
+ *
+ * UI.js is a browser-global script (and lives in a "type":"module" package),
+ * so we evaluate it as plain script in a tiny sandbox instead of importing it.
  */
 function getUIBuilders() {
-	if (_uiBuilders) return _uiBuilders;
+	if (_uiBuilders !== undefined) return _uiBuilders;
 	try {
-		_uiBuilders = require(join(ROOT, "Scripts/WebUI/UI.js"));
+		const uiPath = join(ROOT, "Scripts/WebUI/UI.js");
+		const code = readFileSync(uiPath, "utf8");
+		const factory = new Function(
+			"window", "document", "module", "exports",
+			code + "\n; return (typeof UI !== 'undefined' ? UI : (module.exports && Object.keys(module.exports).length ? module.exports : null));"
+		);
+		const mod = { exports: {} };
+		const noop = function() {};
+		const doc = { createElement: () => ({ setAttribute: noop, appendChild: noop, style: {}, classList: { toggle: noop } }) };
+		_uiBuilders = factory({}, doc, mod, mod.exports) || null;
 	} catch (error) {
-		console.warn("[ui] Could not load WebUI builders: " + (error && error.message || error));
+		console.warn("[ui] Could not load WebUI builders: " + ((error && error.message) || error));
 		_uiBuilders = null;
 	}
 	return _uiBuilders;
@@ -425,7 +434,7 @@ async function writeUnityPage(dist) {
 		console.warn(config.source + " not found; skipping unity page.");
 		return;
 	}
-	const src = readFileSync(srcPath, "utf8");
+	const src = bakeUiIntoHtml(readFileSync(srcPath, "utf8"));
 
 	const cssParts = [];
 	for (const sheet of getStylesheets(src)) {

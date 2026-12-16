@@ -53,14 +53,38 @@
 		var render = function (entries) {
 			view.replaceChildren();
 			os.to(view).addFileView(entries.map(function (entry) {
+				var icon = entry.icon || (entry.kind === "directory" ? FOLDER_ICON : FILE_ICON);
+				var onDoubleClick;
+				if (entry.kind === "directory") onDoubleClick = function () { goTo(entry, true); };
+				else if (entry.appId) onDoubleClick = function () { if (typeof os.openAppById === "function") os.openAppById(entry.appId); };
+				else onDoubleClick = function () { openEntry(entry); };
 				return {
 					name: entry.name,
-					icon: entry.kind === "directory" ? FOLDER_ICON : FILE_ICON,
-					onFileDoubleClick: entry.kind === "directory" ? function () { goTo(entry, true); } : function () { openEntry(entry); }
+					icon: icon,
+					appId: entry.appId,
+					onFileDoubleClick: onDoubleClick
 				};
 			}), undefined, undefined);
 			updateCount();
 		};
+
+		function renderApplications() {
+			if (address) address.value = "Applications";
+			try {
+				var apps = LVMessenger.callParent("get-application-shortcuts") || [];
+				render(apps.map(function (app) {
+					return {
+						name: app.name || app.id,
+						icon: app.icon || FILE_ICON,
+						appId: app.appId || app.id,
+						kind: "file"
+					};
+				}));
+			} catch (ex) {
+				setStatus("Could not load applications");
+				render([]);
+			}
+		}
 		/** @param {any} directory @param {boolean} push */
 		var goTo = function (directory, push) {
 			if (push) {
@@ -124,13 +148,17 @@
 		bindNavigation("Forward", 1);
 		bindNavigation("Up", -1);
 
-		if (mountedHandle) goTo(mountedHandle, true);
-		else render([
-			{ name: "Konk", icon: FILE_ICON },
-			{ name: "Kink", icon: FILE_ICON },
-			{ name: "Kenk", icon: FILE_ICON },
-			{ name: "Kank", icon: FILE_ICON }
-		]);
+		var pending = null;
+		try { pending = LVMessenger.callParent("get-mounted-directory"); } catch (ex) { pending = null; }
+		var handle = mountedHandle || pending;
+		// Support opening as an "Applications" folder via a special handle payload.
+		if (handle && typeof handle === "object" && handle.kind === "applications") {
+			renderApplications();
+		} else if (handle && typeof handle.values === "function") {
+			goTo(handle, true);
+		} else {
+			renderApplications();
+		}
 
 		view.addEventListener("drop", function () { setTimeout(updateCount, 0); });
 	});

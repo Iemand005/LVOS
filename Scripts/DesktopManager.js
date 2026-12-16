@@ -230,13 +230,15 @@ var onLoad = function () {
 
     if (window.desktopManager) window.desktopManager.init();
 
-	window.os.to("desktop-folder").addFileView([
-		{ name: "Konk", icon: "Assets/icon-192.png"},
-		{ name: "Kink", icon: "Assets/icon-192.png"},
-		{ name: "Kenk", icon: "Assets/icon-192.png"},
-		{ name: "Kank", icon: "Assets/icon-192.png"}
-
-	]);
+	if (window.desktopManager && typeof window.desktopManager.populateDesktopShortcuts === "function")
+		window.desktopManager.populateDesktopShortcuts();
+	else
+		window.os.to("desktop-folder").addFileView([
+			{ name: "Konk", icon: "Assets/icon-192.png"},
+			{ name: "Kink", icon: "Assets/icon-192.png"},
+			{ name: "Kenk", icon: "Assets/icon-192.png"},
+			{ name: "Kank", icon: "Assets/icon-192.png"}
+		]);
 
 	contextMenu = new ContextMenu;
 
@@ -569,6 +571,80 @@ function setTheme(theme) {
         document.body.classList.add(theme);
     window.windowManager.synchronizeStates();
 }
+
+DesktopManager.supportsFileView = function () {
+	return !!(document && document.body && document.body.classList && document.getElementById && typeof Helpers !== "undefined" && typeof Helpers.createList === "function");
+};
+
+DesktopManager.prototype.getAppShortcutIcon = function (app) {
+	if (app && app.iconUrl) return app.iconUrl;
+	if (app && (app.src || app.distSrc) && typeof Helpers !== "undefined" && typeof Helpers.getDomain === "function") {
+		var domain = Helpers.getDomain(app.distSrc || app.src || "");
+		if (domain) return "https://" + domain + "/favicon.ico";
+	}
+	return "Assets/icon-192.png";
+};
+
+DesktopManager.prototype.openApplicationsFolder = function () {
+	var wm = window.windowManager;
+	if (!wm || typeof appManager === "undefined") return null;
+	var app = appManager.getApp("files");
+	if (!app) return null;
+	var dialog = wm.windows[app.id] || wm.launchApp(app);
+	if (!dialog) return null;
+	dialog._pendingFiles = [{ file: "applications:///", path: "applications:///" }];
+	dialog.launch();
+	if (typeof VulpOS !== "undefined" && VulpOS.deliverPendingFiles) VulpOS.deliverPendingFiles(dialog);
+	return dialog;
+};
+
+DesktopManager.prototype.getApplicationShortcutItems = function () {
+	var self = this;
+	var items = [];
+	if (typeof appManager === "undefined") return items;
+	appManager.forEachApp(function (app) {
+		if (!app || app.hidden) return;
+		items.push({
+			name: app.title || app.id,
+			icon: self.getAppShortcutIcon(app),
+			appId: app.id
+		});
+	});
+	items.sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+	return items;
+};
+
+DesktopManager.prototype.populateDesktopShortcuts = function () {
+	var folder = document.getElementById("desktop-folder");
+	if (!folder || typeof window.os === "undefined" || !window.os) return;
+	while (folder.firstChild) folder.removeChild(folder.firstChild);
+	var self = this;
+	var items = [{
+		name: "Applications",
+		icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path fill='%23f4c542' d='M3 11h15l4 5h23v25H3z'/><path fill='%23fff3b0' d='M8 20h10v8H8zm12 0h10v8H20zM8 30h10v8H8zm12 0h10v8H20z' opacity='.85'/></svg>",
+		onFileDoubleClick: function () { self.openApplicationsFolder(); }
+	}];
+
+	// Add shortcuts for user-installed apps on the desktop for quick access.
+	if (typeof appManager !== "undefined" && appManager.installedApps) {
+		appManager.installedApps.forEach(function (app) {
+			if (!app || !app.id) return;
+			var full = appManager.getApp(app.id) || app;
+			if (full.hidden) return;
+			items.push({
+				name: full.title || full.id,
+				icon: self.getAppShortcutIcon(full),
+				appId: full.id
+			});
+		});
+	}
+
+	window.os.to(folder).addFileView(items);
+
+	// Hide fallback app buttons when the file-view desktop is available.
+	var applist = document.getElementById("applist");
+	if (applist && DesktopManager.supportsFileView()) applist.style.display = "none";
+};
 /** @param {string} theme */
 DesktopManager.removeTheme = function(theme) {
 	document.body.classList.remove(theme);

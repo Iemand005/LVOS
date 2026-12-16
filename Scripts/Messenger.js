@@ -231,7 +231,16 @@ function messageReceived(type, data, source) {
 			mounted.launch();
 			return true;
 		case "get-mounted-directory":
+			if (dialog && dialog._mountedDirectory) return dialog._mountedDirectory;
+			if (dialog && dialog._pendingFiles && dialog._pendingFiles.length) {
+				var pending = dialog._pendingFiles[0];
+				if (pending && pending.path === "applications:///") return { kind: "applications", name: "Applications" };
+			}
 			return dialog && dialog._mountedDirectory || null;
+		case "get-application-shortcuts":
+			if (typeof window.desktopManager !== "undefined" && window.desktopManager && typeof window.desktopManager.getApplicationShortcutItems === "function")
+				return window.desktopManager.getApplicationShortcutItems();
+			return [];
 		case "launchOverlay":
 			if (dialog) {
 				var overlay = Helpers.getOverlay();
