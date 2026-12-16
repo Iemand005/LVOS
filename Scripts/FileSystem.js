@@ -584,9 +584,14 @@ function createIndexedDBDriver(dbName, storeName, options) {
 				if (err) return cb(err);
 				if (!node) return vfsFail("ENOENT", p, cb);
 				if (node.type !== "dir") return del(store, p, cb);
-				listChildren(p, function (err2, children) {
+				allKeys(store, function (err2, keys) {
 					if (err2) return cb(err2);
-					if (children.length) return vfsFail("ENOTEMPTY", p, cb);
+					var prefix = p === "/" ? "/" : p + "/";
+					var i, key;
+					for (i = 0; i < keys.length; i++) {
+						key = String(keys[i]);
+						if (key !== p && key.indexOf(prefix) === 0) return vfsFail("ENOTEMPTY", p, cb);
+					}
 					del(store, p, cb);
 				});
 			});

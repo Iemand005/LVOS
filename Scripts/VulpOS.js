@@ -1498,6 +1498,16 @@ Helpers.clearFolderLayout = function (folder) {
 	folder._layoutUnwatch = null;
 	folder._layoutFolder = null;
 	folder._layoutIcons = null;
+	var items = folder.querySelectorAll ? folder.querySelectorAll(".file-item") : [];
+	for (var i = 0; i < items.length; i++) {
+		if (!items[i]._layoutFolder) continue;
+		items[i]._layoutFolder = null;
+		items[i].style.position = "";
+		items[i].style.left = "";
+		items[i].style.top = "";
+		items[i].style.margin = "";
+	}
+	if (folder.style) folder.style.minHeight = "";
 };
 
 Helpers.installFolderLayout = function (folder, folderPath, icons) {
