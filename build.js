@@ -254,6 +254,7 @@ function copyAssets(dist) {
 		{ from: "Scripts/WebAudioVisualizer", to: "Scripts/WebAudioVisualizer" },
 		{ from: "Scripts/WebAura", to: "Scripts/WebAura" },
 		{ from: "Scripts/WebMedia", to: "Scripts/WebMedia" },
+		{ from: "Scripts/WebUI", to: "Scripts/WebUI" },
 		{ from: "Scripts/LegacyPolyfills.js", to: "Scripts/LegacyPolyfills.js" },
 		{ from: "Scripts/LVOSLoader.js", to: "Scripts/LVOSLoader.js" },
 		{ from: "Scripts/Messenger.js", to: "Scripts/Messenger.js" },

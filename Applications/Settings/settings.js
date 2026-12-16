@@ -156,10 +156,19 @@ Loader.onVulpOS(function (os) {
 	}
 
 	pages = buildPages(api.getState());
-	var nav = os.to(root).addList(pages.map(function (page, index) {
-		return { label: page.label, onClick: function () { show(index); } };
-	}));
-	navButtons = Array.prototype.slice.call(nav.container.querySelectorAll("button"));
+	var tabs = new TabScroller(root, true);
+	if (tabs.element) tabs.element.style.display = "none";
+	var originalActivateTab = tabs.activateTab.bind(tabs);
+	tabs.activateTab = function (index, scrollToTab, updateHash) {
+		originalActivateTab(index, scrollToTab, updateHash);
+		show(index);
+	};
+	pages.forEach(function (page) {
+		var wrapper = document.createElement("div");
+		wrapper.className = "tab-page";
+		tabs.addTab(wrapper, page.label);
+	});
+	navButtons = Array.prototype.slice.call(tabs.buttonHeader.querySelectorAll("button"));
 	show(0);
 
 	if (typeof LVMessenger !== "undefined" && LVMessenger.receive) {
