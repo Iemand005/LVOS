@@ -130,8 +130,7 @@ body {
 	background-color: transparent !important;
 }
 
-.windows #dockapplist,
-.windows-10 #launchpad {
+.windows #dockapplist {
 	width: 100%;
     background: rgba(13, 13, 13, 0.47);
     backdrop-filter: blur(10px);
@@ -351,10 +350,11 @@ button {
 .windows-10 #launchpad button {
 	border: none;
 	padding: 0;
+	box-shadow: none;
 }
 
 .windows-10 #launchpad button:hover {
-	box-shadow: inset 0px 0px 0px 0.7mm #ffffff45;
+	box-shadow: none;
 }
 
 .windows .window article > * {
@@ -417,9 +417,182 @@ button {
     bottom: 25px;
 }
 
+/* Windows 10 Start menu: dark acrylic panel that opens above the taskbar. */
 .windows-10 #launchpad {
-	width: 40%;
+	width: 540px;
+	max-width: 100%;
 	height: 70%;
+	max-height: 660px;
+	bottom: 40px;
+	left: 0;
+	padding: 0;
+	margin: 0;
+	background: rgba(23, 23, 23, 0.92);
+	backdrop-filter: blur(30px) saturate(150%);
+	-webkit-backdrop-filter: blur(30px) saturate(150%);
+	border: 1px solid rgba(255, 255, 255, 0.08);
+	border-bottom: none;
+	border-left: none;
+	border-radius: 0;
+	box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+	color: #ffffff;
+	text-align: left;
+	overflow: hidden;
+	box-sizing: border-box;
+}
+
+.windows-10 #launchpad::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: 48px;
+	background: rgba(255, 255, 255, 0.03);
+	border-right: 1px solid rgba(255, 255, 255, 0.06);
+	pointer-events: none;
+}
+
+.windows-10 #launchpad.open {
+	animation: windows-10-start-in 180ms cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+@keyframes windows-10-start-in {
+	from {
+		opacity: 0;
+		transform: translateY(16px);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+/* Hamburger button at the top of the left rail, like the Windows 10 Start menu. */
+.windows-10 #launchpad > button {
+	position: absolute;
+	top: 4px;
+	left: 4px;
+	z-index: 2;
+	width: 40px;
+	height: 40px;
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: 0;
+	background-color: transparent;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 3h14v1.6H1zm0 4.2h14v1.6H1zm0 4.2h14V13H1z' fill='%23ffffff'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: 16px 16px;
+	color: transparent;
+	font-size: 0;
+	line-height: 0;
+	overflow: hidden;
+	cursor: pointer;
+}
+
+.windows-10 #launchpad > button:hover {
+	background-color: rgba(255, 255, 255, 0.08);
+	box-shadow: none;
+}
+
+.windows-10 #launchpad > button:active {
+	background-color: rgba(255, 255, 255, 0.14);
+}
+
+.windows-10 #launchpad > ul {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+	grid-auto-rows: max-content;
+	align-content: start;
+	justify-content: start;
+	gap: 2px;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 10px 12px 16px 60px;
+	box-sizing: border-box;
+	background: transparent;
+	border-radius: 0;
+	overflow-x: hidden;
+	overflow-y: auto;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+}
+
+.windows-10 #launchpad li {
+	display: flex;
+	flex-direction: column-reverse;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 6px;
+	width: auto;
+	padding: 10px 6px 8px;
+	margin: 0;
+	border: none;
+	border-radius: 0;
+	background: transparent;
+	color: inherit;
+	box-sizing: border-box;
+	cursor: pointer;
+	transition: background-color 120ms ease;
+}
+
+.windows-10 #launchpad li:hover {
+	background-color: rgba(255, 255, 255, 0.08);
+}
+
+.windows-10 #launchpad li:active {
+	background-color: rgba(255, 255, 255, 0.14);
+}
+
+.windows-10 #launchpad li button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	color: inherit;
+	font-size: 20px;
+	font-weight: 600;
+	overflow: hidden;
+}
+
+.windows-10 #launchpad li button:hover {
+	background: transparent;
+	box-shadow: none;
+}
+
+.windows-10 #launchpad li img {
+	width: 100%;
+	height: 100%;
+	max-width: 100%;
+	max-height: 100%;
+	object-fit: contain;
+}
+
+.windows-10 #launchpad label {
+	display: block;
+	width: 100%;
+	margin: 0;
+	padding: 0;
+	color: inherit;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.3;
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	pointer-events: none;
 }
 
 .windows-95 #launchpad ul {
@@ -929,8 +1102,40 @@ body.jeb .window > content svg {
 }
 
 @media (prefers-color-scheme: light) {
-	.windows #dockapplist, .windows-10 #launchpad {
+	.windows #dockapplist {
 		background: rgba(209, 209, 209, 0.47);
+	}
+
+	.windows-10 #launchpad {
+		background: rgba(238, 238, 238, 0.94);
+		border-color: rgba(0, 0, 0, 0.14);
+		box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+		color: #1a1a1a;
+	}
+
+	.windows-10 #launchpad::before {
+		background: rgba(0, 0, 0, 0.03);
+		border-right-color: rgba(0, 0, 0, 0.08);
+	}
+
+	.windows-10 #launchpad > button {
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 3h14v1.6H1zm0 4.2h14v1.6H1zm0 4.2h14V13H1z' fill='%231a1a1a'/%3E%3C/svg%3E");
+	}
+
+	.windows-10 #launchpad > button:hover {
+		background-color: rgba(0, 0, 0, 0.06);
+	}
+
+	.windows-10 #launchpad > button:active {
+		background-color: rgba(0, 0, 0, 0.12);
+	}
+
+	.windows-10 #launchpad li:hover {
+		background-color: rgba(0, 0, 0, 0.06);
+	}
+
+	.windows-10 #launchpad li:active {
+		background-color: rgba(0, 0, 0, 0.12);
 	}
 }
 
