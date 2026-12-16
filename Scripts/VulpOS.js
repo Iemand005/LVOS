@@ -389,7 +389,7 @@ UIBuilder.prototype.addNavList = function (items, container) {
 
 
 /** @param {{ name: string, icon: string, appId?: string, onFileClick?: Function, onFileDoubleClick?: Function }[]} files */
-	UIBuilder.prototype.addFileView = function (files, onFileClick, onFileDoubleClick) {
+	UIBuilder.prototype.addFileView = function (files, onFileClick, onFileDoubleClick, layout) {
 	var builder = this.addList(files.map(function (file) {
 		return {
 			label: file.name,
@@ -400,8 +400,12 @@ UIBuilder.prototype.addNavList = function (items, container) {
 		};
 	}));
 	var folder = closestFolderContent(this.container);
-	if (folder) Helpers.installFolderSelector(folder);
-	Helpers.prepareFileDropTarget(folder);
+	if (folder) {
+		Helpers.installFolderSelector(folder);
+		Helpers.prepareFileDropTarget(folder);
+		if (layout && layout.folder) Helpers.installFolderLayout(folder, layout.folder, layout.icons || {});
+		else Helpers.clearFolderLayout(folder);
+	}
 	return builder;
 };
 
@@ -427,6 +431,12 @@ function VulpOS(flags) {
 	this.Helpers = Helpers;
 	/** @class */
 	this.UIBuilder = UIBuilder;
+	this._layoutReady = false;
+	this._layoutQueue = [];
+	this._layoutWatchers = {};
+	this._configMounted = false;
+	this._installLayoutHooks();
+	this._mountConfig();
 	this._initFileSystem();
 }
 
@@ -465,6 +475,478 @@ VulpOS.prototype._initFileSystem = function () {
 			});
 		});
 	});
+};
+
+VulpOS.prototype._whenLayoutReady = function (cb) {
+	if (this._layoutReady) return cb();
+	this._layoutQueue.push(cb);
+};
+
+VulpOS.prototype._markLayoutReady = function () {
+	var queue = this._layoutQueue;
+	this._layoutQueue = [];
+	this._layoutReady = true;
+	for (var i = 0; i < queue.length; i++) queue[i]();
+};
+
+VulpOS.prototype._normalizeFolderPath = function (folder) {
+	var path = String(folder || "/");
+	if (this.fs && typeof this.fs.normalize === "function") path = this.fs.normalize(path);
+	return path || "/";
+};
+
+VulpOS.prototype._layoutPath = function (folder) {
+	return "/config/layouts/" + encodeURIComponent(this._normalizeFolderPath(folder)) + ".json";
+};
+
+VulpOS.prototype._normalizeIcons = function (value) {
+	var icons = {};
+	if (!value || typeof value !== "object") return icons;
+	var key, entry;
+	for (key in value) {
+		if (!Object.prototype.hasOwnProperty.call(value, key)) continue;
+		entry = value[key];
+		if (!entry || typeof entry !== "object") continue;
+		if (typeof entry.x !== "number" || typeof entry.y !== "number") continue;
+		if (!isFinite(entry.x) || !isFinite(entry.y)) continue;
+		icons[String(key)] = { x: entry.x, y: entry.y };
+	}
+	return icons;
+};
+
+VulpOS.prototype._parseLayoutData = function (data) {
+	var doc = data;
+	if (typeof doc === "string") {
+		try { doc = JSON.parse(doc); } catch (ex) { return {}; }
+	}
+	if (!doc || typeof doc !== "object") return {};
+	if (doc.version !== 1) return {};
+	if (!doc.icons || typeof doc.icons !== "object") return {};
+	return this._normalizeIcons(doc.icons);
+};
+
+VulpOS.prototype._readLayoutNow = function (folder, cb) {
+	var self = this;
+	if (!this.fs) return cb(null, {});
+	this.fs.read(this._layoutPath(folder), function (err, data) {
+		if (err) return cb(null, {});
+		cb(null, self._parseLayoutData(data));
+	});
+};
+
+VulpOS.prototype._writeLayoutNow = function (folder, icons, cb) {
+	var self = this;
+	var fs = this.fs;
+	var callback = typeof cb === "function" ? cb : function () {};
+	if (!fs) return callback(new VfsError("ENOSYS", "/config"));
+	var sanitized = this._normalizeIcons(icons);
+	var path = this._layoutPath(folder);
+	fs.mkdirp("/config/layouts", function (dirErr) {
+		if (dirErr) return callback(dirErr);
+		fs.write(path, { version: 1, icons: sanitized }, { kind: "config" }, function (writeErr) {
+			if (writeErr) return callback(writeErr);
+			self._notifyLayout(folder, sanitized);
+			callback(null);
+		});
+	});
+};
+
+VulpOS.prototype._mountConfig = function (cb) {
+	var self = this;
+	var done = typeof cb === "function" ? cb : function () {};
+	if (this._configMounted) {
+		setTimeout(function () { done(null); }, 0);
+		return;
+	}
+	this._configMounted = true;
+	function mountReady(err) {
+		if (err) {
+			self._markLayoutReady();
+			done(err);
+			return;
+		}
+		self._migrateDesktopLayout(function () {
+			self._markLayoutReady();
+			done(null);
+		});
+	}
+	if (!this.fs) {
+		self._markLayoutReady();
+		done(new VfsError("ENOSYS", "/config"));
+		return;
+	}
+	var driver = null;
+	try { driver = createIndexedDBDriver("vulpos-config", "nodes", { persistent: true }); } catch (ex) { driver = null; }
+	if (!driver) driver = createMemoryDriver();
+	this.fs.mount("/config", driver, function (err) {
+		if (!err) return mountReady(null);
+		try {
+			self.fs.mount("/config", createMemoryDriver(), function (err2) { mountReady(err2 || null); });
+		} catch (ex2) { mountReady(err || new VfsError("EIO", "/config")); }
+	});
+};
+
+VulpOS.prototype.mountConfig = function (cb) {
+	this._mountConfig(cb);
+};
+
+VulpOS.prototype._migrateDesktopLayout = function (cb) {
+	var self = this;
+	var fs = this.fs;
+	if (!fs) return cb();
+	fs.read("/config/desktop.json", function (readErr, data) {
+		if (readErr) return cb();
+		var oldIcons = self._parseLayoutData(data);
+		var attempt = 0;
+		function convert() {
+			fs.readdir("/home/Desktop", function (dirErr, names) {
+				if (dirErr && attempt < 100) {
+					attempt++;
+					setTimeout(convert, 20);
+					return;
+				}
+				if (dirErr) return cb();
+				var listing = names || [];
+				var converted = {};
+				var key, match, i;
+				for (key in oldIcons) {
+					if (!Object.prototype.hasOwnProperty.call(oldIcons, key)) continue;
+					match = null;
+					for (i = 0; i < listing.length; i++) {
+						if (listing[i] === key || listing[i] === key + ".app") { match = listing[i]; break; }
+					}
+					if (!match) continue;
+					converted[match] = oldIcons[key];
+				}
+				self._readLayoutNow("/home/Desktop", function (layoutErr, currentIcons) {
+					var merged = self._normalizeIcons(currentIcons);
+					for (key in converted) {
+						if (!Object.prototype.hasOwnProperty.call(converted, key)) continue;
+						if (!merged[key]) merged[key] = converted[key];
+					}
+					self._writeLayoutNow("/home/Desktop", merged, function (writeErr) {
+						if (writeErr) return cb();
+						fs.remove("/config/desktop.json", function () { cb(); });
+					});
+				});
+			});
+		}
+		convert();
+	});
+};
+
+VulpOS.prototype._notifyLayout = function (folder, icons) {
+	var key = this._normalizeFolderPath(folder);
+	var list = this._layoutWatchers[key];
+	if (!list || !list.length) return;
+	var copy = list.slice();
+	for (var i = 0; i < copy.length; i++) {
+		try { copy[i](this._normalizeIcons(icons)); } catch (ex) {}
+	}
+};
+
+VulpOS.prototype.watchLayout = function (folder, fn) {
+	var self = this;
+	var key = this._normalizeFolderPath(folder);
+	if (typeof fn !== "function") return function () {};
+	if (!this._layoutWatchers[key]) this._layoutWatchers[key] = [];
+	this._layoutWatchers[key].push(fn);
+	return function () {
+		var list = self._layoutWatchers[key];
+		if (!list) return;
+		var next = [];
+		for (var i = 0; i < list.length; i++) if (list[i] !== fn) next.push(list[i]);
+		if (next.length) self._layoutWatchers[key] = next;
+		else delete self._layoutWatchers[key];
+	};
+};
+
+VulpOS.prototype.loadLayout = function (folder, cb) {
+	var self = this;
+	var callback = typeof cb === "function" ? cb : function () {};
+	this._whenLayoutReady(function () {
+		self._readLayoutNow(folder, function (err, icons) { callback(null, icons || {}); });
+	});
+};
+
+VulpOS.prototype.saveLayout = function (folder, icons, cb) {
+	var self = this;
+	var callback = typeof cb === "function" ? cb : function () {};
+	this._whenLayoutReady(function () {
+		self._writeLayoutNow(folder, icons, function (err) { callback(err || null); });
+	});
+};
+
+VulpOS.prototype.loadIconLayout = function (cb) {
+	this.loadLayout("/home/Desktop", cb);
+};
+
+VulpOS.prototype.saveIconLayout = function (icons, cb) {
+	this.saveLayout("/home/Desktop", icons, cb);
+};
+
+VulpOS.prototype._isConfigPath = function (path) {
+	var p = this.fs && typeof this.fs.normalize === "function" ? this.fs.normalize(path) : String(path || "/");
+	return p === "/config" || p.indexOf("/config/") === 0;
+};
+
+VulpOS.prototype._layoutParent = function (path) {
+	var p = this._normalizeFolderPath(path);
+	if (p === "/") return "/";
+	return p.slice(0, p.lastIndexOf("/")) || "/";
+};
+
+VulpOS.prototype._layoutBase = function (path) {
+	var p = this._normalizeFolderPath(path);
+	return p === "/" ? "" : p.slice(p.lastIndexOf("/") + 1);
+};
+
+VulpOS.prototype._listLayoutFolders = function (cb) {
+	var self = this;
+	var fs = this.fs;
+	if (!fs) return cb([]);
+	fs.readdir("/config/layouts", function (err, names) {
+		var list = [];
+		if (err || !names) return cb(list);
+		for (var i = 0; i < names.length; i++) {
+			var name = String(names[i]);
+			if (name.length <= 5 || name.slice(-5).toLowerCase() !== ".json") continue;
+			var decoded;
+			try { decoded = decodeURIComponent(name.slice(0, -5)); } catch (ex) { continue; }
+			if (!decoded) continue;
+			list.push({ name: name, folder: self._normalizeFolderPath(decoded) });
+		}
+		cb(list);
+	});
+};
+
+VulpOS.prototype._mapLayoutFolder = function (oldPath, newPath, folder) {
+	var oldP = this._normalizeFolderPath(oldPath);
+	var newP = this._normalizeFolderPath(newPath);
+	if (folder === oldP) return newP;
+	if (oldP === "/") return newP === "/" ? folder : newP + folder;
+	if (folder.indexOf(oldP + "/") !== 0) return null;
+	return newP === "/" ? folder.slice(oldP.length) : newP + folder.slice(oldP.length);
+};
+
+VulpOS.prototype._syncFolderLayoutMove = function (oldPath, newPath, cb) {
+	var self = this;
+	var fs = this.fs;
+	var oldP = this._normalizeFolderPath(oldPath);
+	var newP = this._normalizeFolderPath(newPath);
+	if (oldP === newP || !fs) return cb();
+	this._whenLayoutReady(function () {
+		self._listLayoutFolders(function (entries) {
+			var pairs = [];
+			var i, target;
+			for (i = 0; i < entries.length; i++) {
+				target = self._mapLayoutFolder(oldP, newP, entries[i].folder);
+				if (target !== null) pairs.push({ from: entries[i].folder, to: target });
+			}
+			var index = 0;
+			function next() {
+				if (index >= pairs.length) return cb();
+				var pair = pairs[index++];
+				fs.read(self._layoutPath(pair.from), function (err, data) {
+					if (err) return next();
+					var icons = self._parseLayoutData(data);
+					self._writeLayoutNow(pair.to, icons, function (writeErr) {
+						if (writeErr) return next();
+						fs.remove(self._layoutPath(pair.from), function () {
+							self._notifyLayout(pair.from, {});
+							next();
+						});
+					});
+				});
+			}
+			next();
+		});
+	});
+};
+
+VulpOS.prototype._syncFolderLayoutCopy = function (srcPath, destPath, cb) {
+	var self = this;
+	var fs = this.fs;
+	var srcP = this._normalizeFolderPath(srcPath);
+	var destP = this._normalizeFolderPath(destPath);
+	if (srcP === destP || !fs) return cb();
+	this._whenLayoutReady(function () {
+		self._listLayoutFolders(function (entries) {
+			var pairs = [];
+			var i, target;
+			for (i = 0; i < entries.length; i++) {
+				target = self._mapLayoutFolder(srcP, destP, entries[i].folder);
+				if (target !== null) pairs.push({ from: entries[i].folder, to: target });
+			}
+			var index = 0;
+			function next() {
+				if (index >= pairs.length) return cb();
+				var pair = pairs[index++];
+				fs.read(self._layoutPath(pair.from), function (err, data) {
+					if (err) return next();
+					self._writeLayoutNow(pair.to, self._parseLayoutData(data), function () { next(); });
+				});
+			}
+			next();
+		});
+	});
+};
+
+VulpOS.prototype._syncFolderLayoutDelete = function (path, cb) {
+	var self = this;
+	var fs = this.fs;
+	var target = this._normalizeFolderPath(path);
+	if (!fs) return cb();
+	this._whenLayoutReady(function () {
+		self._listLayoutFolders(function (entries) {
+			var matches = [];
+			var i, folder;
+			for (i = 0; i < entries.length; i++) {
+				folder = entries[i].folder;
+				if (folder === target || folder.indexOf(target + "/") === 0) matches.push(folder);
+			}
+			var index = 0;
+			function next() {
+				if (index >= matches.length) return cb();
+				var folder = matches[index++];
+				fs.remove(self._layoutPath(folder), function () {
+					self._notifyLayout(folder, {});
+					next();
+				});
+			}
+			next();
+		});
+	});
+};
+
+VulpOS.prototype._syncEntryRename = function (oldPath, newPath, cb) {
+	var self = this;
+	var fs = this.fs;
+	var oldP = this._normalizeFolderPath(oldPath);
+	var newP = this._normalizeFolderPath(newPath);
+	if (oldP === newP || !fs) return cb();
+	var oldParent = this._layoutParent(oldP);
+	var newParent = this._layoutParent(newP);
+	var oldName = this._layoutBase(oldP);
+	var newName = this._layoutBase(newP);
+	if (!oldName || !newName) return cb();
+	this._whenLayoutReady(function () {
+		function readIfExists(folder, done) {
+			fs.read(self._layoutPath(folder), function (err, data) {
+				if (err) return done(false, {});
+				done(true, self._parseLayoutData(data));
+			});
+		}
+		readIfExists(oldParent, function (exists, oldIcons) {
+			if (!exists || !oldIcons[oldName]) return cb();
+			var position = oldIcons[oldName];
+			if (oldParent === newParent) {
+				delete oldIcons[oldName];
+				oldIcons[newName] = position;
+				self._writeLayoutNow(oldParent, oldIcons, function () { cb(); });
+				return;
+			}
+			delete oldIcons[oldName];
+			self._writeLayoutNow(oldParent, oldIcons, function () {
+				readIfExists(newParent, function (destExists, destIcons) {
+					destIcons[newName] = position;
+					self._writeLayoutNow(newParent, destIcons, function () { cb(); });
+				});
+			});
+		});
+	});
+};
+
+VulpOS.prototype._installLayoutHooks = function () {
+	var self = this;
+	var fs = this.fs;
+	if (!fs || fs._layoutHooksInstalled) return;
+	fs._layoutHooksInstalled = true;
+	var depth = 0;
+
+	function noopCb(cb) { return typeof cb === "function" ? cb : function () {}; }
+
+	function statInfo(path, cb) {
+		if (typeof fs.stat !== "function") return cb(null);
+		fs.stat(path, function (err, info) { cb(err ? null : info); });
+	}
+
+	var origRename = fs.rename;
+	if (typeof origRename === "function") fs.rename = function (oldPath, newPath, cb) {
+		var callback = noopCb(cb);
+		if (depth > 0 || self._isConfigPath(oldPath) || self._isConfigPath(newPath)) {
+			return origRename.call(fs, oldPath, newPath, callback);
+		}
+		var oldP = self._normalizeFolderPath(oldPath);
+		var newP = self._normalizeFolderPath(newPath);
+		statInfo(oldPath, function (info) {
+			var isDir = !!(info && info.type === "dir");
+			depth++;
+			origRename.call(fs, oldPath, newPath, function (err, res) {
+				depth--;
+				if (err) return callback(err, res);
+				function doneEntry() {
+					self._syncEntryRename(oldP, newP, function () { callback(null, res); });
+				}
+				if (isDir) self._syncFolderLayoutMove(oldP, newP, doneEntry);
+				else doneEntry();
+			});
+		});
+	};
+
+	var origCopy = fs.copy;
+	if (typeof origCopy === "function") fs.copy = function (src, dest, cb) {
+		var callback = noopCb(cb);
+		if (depth > 0 || self._isConfigPath(src) || self._isConfigPath(dest)) {
+			return origCopy.call(fs, src, dest, callback);
+		}
+		var srcP = self._normalizeFolderPath(src);
+		var destP = self._normalizeFolderPath(dest);
+		statInfo(src, function (info) {
+			var isDir = !!(info && info.type === "dir");
+			depth++;
+			origCopy.call(fs, src, dest, function (err, res) {
+				depth--;
+				if (err) return callback(err, res);
+				if (!isDir) return callback(null, res);
+				self._syncFolderLayoutCopy(srcP, destP, function () { callback(null, res); });
+			});
+		});
+	};
+
+	var origRemove = fs.remove;
+	if (typeof origRemove === "function") fs.remove = function (path, cb) {
+		var callback = noopCb(cb);
+		if (depth > 0 || self._isConfigPath(path)) return origRemove.call(fs, path, callback);
+		var p = self._normalizeFolderPath(path);
+		statInfo(path, function (info) {
+			var isDir = !!(info && info.type === "dir");
+			depth++;
+			origRemove.call(fs, path, function (err, res) {
+				depth--;
+				if (err) return callback(err, res);
+				if (!isDir) return callback(null, res);
+				self._syncFolderLayoutDelete(p, function () { callback(null, res); });
+			});
+		});
+	};
+
+	var origRm = fs.rm;
+	if (typeof origRm === "function") fs.rm = function (path, cb) {
+		var callback = noopCb(cb);
+		if (depth > 0 || self._isConfigPath(path)) return origRm.call(fs, path, callback);
+		var p = self._normalizeFolderPath(path);
+		statInfo(path, function (info) {
+			var isDir = !!(info && info.type === "dir");
+			depth++;
+			origRm.call(fs, path, function (err, res) {
+				depth--;
+				if (err) return callback(err, res);
+				if (!isDir) return callback(null, res);
+				self._syncFolderLayoutDelete(p, function () { callback(null, res); });
+			});
+		});
+	};
 };
 
 /** @param {HTMLElement | string | null} element */
@@ -748,11 +1230,13 @@ function placeFileElement(element, folder, clientX, clientY) {
 	dockFileElement(element);
 	if (element.parentNode) element.parentNode.removeChild(element);
 	folder.appendChild(element);
+	var position = Helpers.clampIconPosition(folder, clientX - rect.left - (element.offsetWidth || 80) / 2, clientY - rect.top - (element.offsetHeight || 88) / 2);
 	element.style.position = "absolute";
-	element.style.left = Helpers.toPixels(clientX - rect.left - (element.offsetWidth || 80) / 2);
-	element.style.top = Helpers.toPixels(clientY - rect.top - (element.offsetHeight || 88) / 2);
+	element.style.left = Helpers.toPixels(position.x);
+	element.style.top = Helpers.toPixels(position.y);
 	element.style.margin = "0";
 	element.classList.add("placed");
+	Helpers.saveDroppedIconPosition(folder, element, position.x, position.y);
 	Helpers.selectFileItem(element);
 }
 
@@ -963,7 +1447,174 @@ Helpers.prepareFileDropTarget = function (folder) {
 	}, false);
 };
 
-Helpers.prepareFileItem = function (element, item) {
+Helpers.normalizeLayoutIcons = function (icons) {
+	var out = {};
+	if (!icons || typeof icons !== "object") return out;
+	for (var key in icons) {
+		if (!Object.prototype.hasOwnProperty.call(icons, key)) continue;
+		var entry = icons[key];
+		if (!entry || typeof entry !== "object") continue;
+		if (typeof entry.x !== "number" || typeof entry.y !== "number") continue;
+		if (!isFinite(entry.x) || !isFinite(entry.y)) continue;
+		out[String(key)] = { x: entry.x, y: entry.y };
+	}
+	return out;
+};
+
+Helpers.hasScrollableAncestor = function (folder) {
+	var node = folder ? folder.parentElement : null;
+	while (node && node !== document.body && node !== document.documentElement) {
+		try {
+			var view = node.ownerDocument && node.ownerDocument.defaultView ? node.ownerDocument.defaultView : window;
+			var style = view.getComputedStyle(node);
+			var overflow = style.overflowY || style.overflow;
+			if (overflow === "auto" || overflow === "scroll") return true;
+		} catch (ex) {}
+		node = node.parentElement;
+	}
+	return false;
+};
+
+Helpers.clampIconPosition = function (folder, x, y) {
+	var itemW = 80, itemH = 88, pad = 8;
+	var width = folder.clientWidth || (folder.getBoundingClientRect ? folder.getBoundingClientRect().width : 0) || 1024;
+	var scrollable = Helpers.hasScrollableAncestor(folder);
+	var maxX = Math.max(0, width - itemW - pad);
+	var clampedX = Math.max(pad, Math.min(x, maxX + pad));
+	clampedX = Math.max(0, Math.min(clampedX, Math.max(0, width - itemW)));
+	var clampedY = Math.max(0, y);
+	if (!scrollable) {
+		var height = folder.clientHeight || (folder.getBoundingClientRect ? folder.getBoundingClientRect().height : 0) || (window.innerHeight || 768);
+		clampedY = Math.min(clampedY, Math.max(0, height - itemH));
+	}
+	return { x: Math.round(clampedX), y: Math.round(clampedY) };
+};
+
+Helpers.clearFolderLayout = function (folder) {
+	if (!folder) return;
+	if (typeof folder._layoutUnwatch === "function") {
+		try { folder._layoutUnwatch(); } catch (ex) {}
+	}
+	folder._layoutUnwatch = null;
+	folder._layoutFolder = null;
+	folder._layoutIcons = null;
+};
+
+Helpers.installFolderLayout = function (folder, folderPath, icons) {
+	if (!folder || !folderPath) return;
+	Helpers.clearFolderLayout(folder);
+	folder._layoutFolder = folderPath;
+	folder._layoutIcons = Helpers.normalizeLayoutIcons(icons);
+	var os = window.os;
+	if (os && typeof os.watchLayout === "function") {
+		folder._layoutUnwatch = os.watchLayout(folderPath, function (nextIcons) {
+			if (folder._layoutFolder !== folderPath) return;
+			folder._layoutIcons = Helpers.normalizeLayoutIcons(nextIcons);
+			Helpers.repositionFolderIcons(folder);
+		});
+	}
+	var items = folder.querySelectorAll(".file-item");
+	for (var i = 0; i < items.length; i++) {
+		items[i]._layoutFolder = folderPath;
+		if (!items[i]._layoutName) {
+			var label = items[i].querySelector("label");
+			items[i]._layoutName = label ? String(label.textContent || "") : "";
+		}
+	}
+	Helpers.repositionFolderIcons(folder);
+};
+
+Helpers.repositionFolderIcons = function (folder) {
+	if (!folder || !folder._layoutFolder) return;
+	var nodes = folder.querySelectorAll(".file-item");
+	var elements = [];
+	var i;
+	for (i = 0; i < nodes.length; i++) {
+		if (!nodes[i] || !nodes[i]._layoutName) continue;
+		if (nodes[i]._layoutFolder && nodes[i]._layoutFolder !== folder._layoutFolder) continue;
+		elements.push(nodes[i]);
+	}
+	var icons = Helpers.normalizeLayoutIcons(folder._layoutIcons);
+	var itemW = 80, itemH = 88, cellW = 88, cellH = 96, pad = 8;
+	var width = folder.clientWidth || (folder.getBoundingClientRect ? folder.getBoundingClientRect().width : 0) || 1024;
+	var scrollable = Helpers.hasScrollableAncestor(folder);
+	var height = folder.clientHeight || (folder.getBoundingClientRect ? folder.getBoundingClientRect().height : 0) || (window.innerHeight || 768);
+	var maxX = Math.max(0, width - itemW);
+	var maxY = scrollable ? Infinity : Math.max(0, height - itemH);
+	var occupied = [];
+	var pending = [];
+	var maxBottom = 0;
+
+	function overlaps(x, y) {
+		for (var j = 0; j < occupied.length; j++) {
+			var o = occupied[j];
+			if (x < o.x + itemW && x + itemW > o.x && y < o.y + itemH && y + itemH > o.y) return true;
+		}
+		return false;
+	}
+
+	function place(element, x, y) {
+		x = Math.max(0, Math.min(x, maxX));
+		y = Math.max(0, y);
+		if (!scrollable) y = Math.min(y, maxY);
+		x = Math.round(x);
+		y = Math.round(y);
+		element.style.position = "absolute";
+		element.style.left = Helpers.toPixels(x);
+		element.style.top = Helpers.toPixels(y);
+		element.style.margin = "0";
+		occupied.push({ x: x, y: y });
+		if (y + itemH > maxBottom) maxBottom = y + itemH;
+	}
+
+	for (i = 0; i < elements.length; i++) {
+		var icon = icons[elements[i]._layoutName];
+		if (icon) place(elements[i], icon.x, icon.y);
+		else pending.push(elements[i]);
+	}
+
+	var maxCols = Math.max(1, Math.floor((width - pad) / cellW));
+	var maxRows = scrollable ? 1000 : Math.max(1, Math.floor((maxY - pad) / cellH) + 1);
+	function findFree() {
+		for (var row = 0; row < maxRows; row++) {
+			for (var col = 0; col < maxCols; col++) {
+				var x = pad + col * cellW;
+				var y = pad + row * cellH;
+				if (!scrollable && y > maxY) y = maxY;
+				if (!overlaps(x, y)) return { x: x, y: y };
+			}
+		}
+		return { x: pad, y: scrollable ? pad + maxRows * cellH : maxY };
+	}
+
+	for (i = 0; i < pending.length; i++) {
+		var spot = findFree();
+		place(pending[i], spot.x, spot.y);
+	}
+
+	if (scrollable) {
+		var parentHeight = folder.parentElement ? folder.parentElement.clientHeight : 0;
+		var minHeight = Math.max(maxBottom + pad, parentHeight);
+		folder.style.minHeight = Helpers.toPixels(minHeight);
+	}
+};
+
+Helpers.saveDroppedIconPosition = function (folder, element, x, y) {
+	if (!folder || !folder._layoutFolder || !element || !element._layoutName) return;
+	if (element._layoutFolder && element._layoutFolder !== folder._layoutFolder) return;
+	element._layoutFolder = folder._layoutFolder;
+	var icons = Helpers.normalizeLayoutIcons(folder._layoutIcons);
+	icons[element._layoutName] = { x: Math.round(x), y: Math.round(y) };
+	folder._layoutIcons = icons;
+	var parentHeight = folder.parentElement ? folder.parentElement.clientHeight : 0;
+	var needed = y + 88 + 8;
+	var current = parseFloat(folder.style.minHeight) || 0;
+	if (needed > current) folder.style.minHeight = Helpers.toPixels(Math.max(needed, parentHeight));
+	var os = window.os;
+	if (os && typeof os.saveLayout === "function") os.saveLayout(folder._layoutFolder, icons, function () {});
+};
+
+Helpers.prepareFileItem = function(element, item) {
 	var downEvent = capabilities.supportsPointer ? "pointerdown" : "mousedown";
 	element.id = "lv-file-" + (++fileItemCounter);
 	element.draggable = true;
@@ -1101,6 +1752,7 @@ Helpers.createList = function (items) {
 			label.textContent = item.label;
 
 			li.className = "file-item";
+			li._layoutName = item.label;
 			if (item.file && item.file.appId) li.setAttribute("data-app-id", item.file.appId);
 			li.appendChild(image);
 			li.appendChild(label);

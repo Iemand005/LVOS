@@ -611,14 +611,29 @@ DesktopManager.prototype.populateDesktopShortcuts = function () {
 	var folder = document.getElementById("desktop-folder");
 	var os = window.os;
 	if (!folder || !os || !os.fs) return;
+	var self = window.desktopManager;
+	var token = (this._populateToken || 0) + 1;
+	this._populateToken = token;
 	while (folder.firstChild) folder.removeChild(folder.firstChild);
 	var desktopPath = "/home/Desktop";
+	function isCurrent() { return token === self._populateToken; }
+	function render(items) {
+		if (!isCurrent()) return;
+		if (typeof os.loadLayout === "function") {
+			os.loadLayout(desktopPath, function (err, icons) {
+				if (!isCurrent()) return;
+				window.os.to(folder).addFileView(items, undefined, undefined, { folder: desktopPath, icons: err ? {} : (icons || {}) });
+			});
+			return;
+		}
+		window.os.to(folder).addFileView(items);
+	}
 	os.fs.readdir(desktopPath, function (err, names) {
 		var items = [];
 		var pending;
-		var self = window.desktopManager;
+		if (!isCurrent()) return;
 		if (err || !names) {
-			window.os.to(folder).addFileView([{
+			render([{
 				name: "Applications",
 				icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path fill='%23f4c542' d='M3 11h15l4 5h23v25H3z'/></svg>",
 				file: "/home/Desktop/Applications",
@@ -627,10 +642,11 @@ DesktopManager.prototype.populateDesktopShortcuts = function () {
 			return;
 		}
 		pending = names.length;
-		if (!pending) { window.os.to(folder).addFileView([]); return; }
+		if (!pending) { render([]); return; }
 		names.forEach(function (name) {
 			var full = (desktopPath === "/" ? "" : desktopPath) + "/" + name;
 			os.fs.stat(full, function (statErr, info) {
+				if (!isCurrent()) return;
 				var isDir = !statErr && info && info.type === "dir";
 				var icon = isDir
 					? "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path fill='%23f4c542' d='M3 11h15l4 5h23v25H3z'/></svg>"
@@ -649,7 +665,7 @@ DesktopManager.prototype.populateDesktopShortcuts = function () {
 					if (ad !== bd) return ad - bd;
 					return String(a.name).localeCompare(String(b.name));
 				});
-				window.os.to(folder).addFileView(items);
+				render(items);
 			});
 		});
 	});

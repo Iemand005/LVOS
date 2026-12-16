@@ -382,14 +382,24 @@ function createLocalStorageDriver(prefix) {
 	driver.rename = null;
 	return driver;
 }
-function createIndexedDBDriver(dbName, storeName) {
+function createIndexedDBDriver(dbName, storeName, options) {
 	var db = null;
+	var opening = false;
+	var pending = [];
 	var DB_NAME = String(dbName || "VulpOS_FS");
 	var STORE_NAME = String(storeName || "nodes");
+	var persistent = !!(options && options.persistent);
 
-	function openDb(cb) {
-		if (db) return cb(null, db);
-		var idb = window.indexedDB || window.webkitIndexedDB || window.mozIndexedDB || window.msIndexedDB;
+	function finishOpen(err) {
+		opening = false;
+		var callbacks = pending;
+		pending = [];
+		var i;
+		for (i = 0; i < callbacks.length; i++) callbacks[i](err || null, err ? undefined : db);
+	}
+
+	function openWith(factory, cb) {
+		var idb = factory || window.indexedDB || window.webkitIndexedDB || window.mozIndexedDB || window.msIndexedDB;
 		if (!idb) return cb(new VfsError("ENOSYS", "/"));
 		var req;
 		try { req = idb.open(DB_NAME, 1); } catch (ex) { return cb(new VfsError("ENOSYS", "/")); }
@@ -399,6 +409,33 @@ function createIndexedDBDriver(dbName, storeName) {
 		};
 		req.onsuccess = function () { db = req.result; cb(null, db); };
 		req.onerror = function () { cb(new VfsError("EIO", "/")); };
+	}
+
+	function openNormal(cb) {
+		if (typeof navigator !== "undefined" && navigator.storage && typeof navigator.storage.persist === "function") {
+			try {
+				var request = navigator.storage.persist();
+				if (request && typeof request.then === "function") request.then(function () {}, function () {});
+			} catch (ex) {}
+		}
+		openWith(window.indexedDB || window.webkitIndexedDB || window.mozIndexedDB || window.msIndexedDB, cb);
+	}
+
+	function openDb(cb) {
+		if (db) return cb(null, db);
+		if (opening) { pending.push(cb); return; }
+		opening = true;
+		pending.push(cb);
+		if (persistent && typeof navigator !== "undefined" && navigator.storageBuckets && typeof navigator.storageBuckets.open === "function") {
+			try {
+				navigator.storageBuckets.open(DB_NAME, { persisted: true, durability: "strict" }).then(function (bucket) {
+					if (bucket && bucket.indexedDB) openWith(bucket.indexedDB, finishOpen);
+					else openNormal(finishOpen);
+				}, function () { openNormal(finishOpen); });
+				return;
+			} catch (ex) {}
+		}
+		openNormal(finishOpen);
 	}
 	function withStore(mode, cb, fn) {
 		openDb(function (err, database) {

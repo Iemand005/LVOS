@@ -342,6 +342,16 @@ interface VfsFileInfo {
 	meta?: any;
 }
 
+interface LayoutIconPosition {
+	x: number;
+	y: number;
+}
+
+interface DesktopLayout {
+	version: 1;
+	icons: { [filename: string]: LayoutIconPosition };
+}
+
 interface VfsMount {
 	driver?: FSDriver;
 	source?: string;
@@ -446,4 +456,10 @@ interface VulpOS {
 	openFile(path: string, args?: any, cb?: VfsCallback<any>): void;
 	openAppById(appId: string): Dialog | null;
 	pushNotification(notification: Notification): void;
+	mountConfig(cb?: VfsCallback<void>): void;
+	loadLayout(folder: string, cb: VfsCallback<{ [filename: string]: LayoutIconPosition }>): void;
+	saveLayout(folder: string, icons: { [filename: string]: LayoutIconPosition }, cb?: VfsCallback<void>): void;
+	loadIconLayout(cb: VfsCallback<{ [filename: string]: LayoutIconPosition }>): void;
+	saveIconLayout(icons: { [filename: string]: LayoutIconPosition }, cb?: VfsCallback<void>): void;
+	watchLayout(folder: string, fn: (icons: { [filename: string]: LayoutIconPosition }) => void): () => void;
 }

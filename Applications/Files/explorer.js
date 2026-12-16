@@ -15,6 +15,7 @@
 		var history = [];
 		var historyIndex = -1;
 		var currentPath = "/home/Desktop";
+		var navigationToken = 0;
 
 		function setStatus(message) {
 			if (count) count.textContent = message;
@@ -52,17 +53,18 @@
 			});
 		}
 
-		function renderEntries(path, names) {
-			var pending = names.length;
-			var entries = [];
-			if (!pending) {
-				view.replaceChildren();
-				setStatus("0 items");
+		function renderEntries(path, names, token) {
+			if (token !== navigationToken || currentPath !== path) return;
+			if (!names || !names.length) {
+				renderWithLayout(path, [], token);
 				return;
 			}
+			var pending = names.length;
+			var entries = [];
 			names.forEach(function (name) {
 				var full = joinPath(path, name);
 				os.fs.stat(full, function (err, info) {
+					if (token !== navigationToken || currentPath !== path) return;
 					var kind = (!err && info && info.type === "dir") ? "dir" : "file";
 					var icon = FILE_ICON;
 					if (kind === "dir") icon = FOLDER_ICON;
@@ -74,26 +76,45 @@
 						if (a.kind === b.kind) return String(a.name).localeCompare(String(b.name));
 						return a.kind === "dir" ? -1 : 1;
 					});
-					view.replaceChildren();
-					os.to(view).addFileView(entries.map(function (entry) {
-						return {
-							name: entry.name,
-							icon: entry.icon,
-							file: entry.path,
-							onFileDoubleClick: function () {
-								if (entry.kind === "dir") goTo(entry.path, true);
-								else openPath(entry.path);
-							}
-						};
-					}), undefined, undefined);
-					updateCount();
+					renderWithLayout(path, entries, token);
 				});
 			});
+		}
+
+		function renderWithLayout(path, entries, token) {
+			if (token !== navigationToken || currentPath !== path) return;
+			function draw(icons) {
+				if (token !== navigationToken || currentPath !== path) return;
+				view.replaceChildren();
+				os.to(view).addFileView(entries.map(function (entry) {
+					return {
+						name: entry.name,
+						icon: entry.icon,
+						file: entry.path,
+						onFileDoubleClick: function () {
+							if (entry.kind === "dir") goTo(entry.path, true);
+							else openPath(entry.path);
+						}
+					};
+				}), undefined, undefined, { folder: path, icons: icons || {} });
+				if (entries.length) updateCount();
+				else setStatus("0 items");
+			}
+			if (typeof os.loadLayout === "function") {
+				os.loadLayout(path, function (err, icons) {
+					if (token !== navigationToken || currentPath !== path) return;
+					draw(err ? {} : (icons || {}));
+				});
+				return;
+			}
+			draw({});
 		}
 
 		function goTo(path, push) {
 			var p = normalizePath(path);
 			currentPath = p;
+			navigationToken++;
+			var token = navigationToken;
 			if (push) {
 				history = history.slice(0, historyIndex + 1);
 				history.push(p);
@@ -101,12 +122,13 @@
 			}
 			if (address) address.value = p;
 			os.fs.readdir(p, function (err, names) {
+				if (token !== navigationToken || currentPath !== p) return;
 				if (err) {
 					view.replaceChildren();
 					setStatus("Could not read " + p);
 					return;
 				}
-				renderEntries(p, names || []);
+				renderEntries(p, names || [], token);
 			});
 		}
 
