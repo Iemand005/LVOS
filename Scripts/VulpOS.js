@@ -499,7 +499,7 @@ VulpOS.prototype.open = function (path) {
 	var app = appManager.getApp(appId);
 	if (!app) return false;
 
-	var dialog = app.multiple ? this.wm.spawnApp(app) : (this.wm.windows[app.id] || this.wm.loadApp(app));
+	var dialog = app.multiple ? this.wm.spawnApp(app) : (this.wm.windows[app.id] || this.wm.launchApp(app));
 	if (!dialog) return false;
 
 	if (!dialog._pendingFiles) dialog._pendingFiles = [];
@@ -529,7 +529,7 @@ VulpOS.prototype.openFile = function (path, args, cb) {
 		function openAppObject(app) {
 			var dialog;
 			if (!app) return callback(new VfsError("ENOENT", p));
-			dialog = app.multiple ? wm.spawnApp(app) : (wm.windows[app.id] || wm.loadApp(app));
+			dialog = app.multiple ? wm.spawnApp(app) : (wm.windows[app.id] || wm.launchApp(app));
 			if (!dialog) return callback(new VfsError("ENOENT", p));
 			if (typeof dialog.launch === "function") dialog.launch();
 			callback(null, dialog);
@@ -539,7 +539,7 @@ VulpOS.prototype.openFile = function (path, args, cb) {
 			var filesApp = am && typeof am.getApp === "function" ? am.getApp("files") : null;
 			var dialog;
 			if (!filesApp) return callback(new VfsError("ENOHANDLER", p));
-			dialog = filesApp.multiple ? wm.spawnApp(filesApp) : (wm.windows[filesApp.id] || wm.loadApp(filesApp));
+			dialog = filesApp.multiple ? wm.spawnApp(filesApp) : (wm.windows[filesApp.id] || wm.launchApp(filesApp));
 			if (!dialog) return callback(new VfsError("ENOENT", p));
 			if (!dialog._pendingFiles) dialog._pendingFiles = [];
 			dialog._pendingFiles.push({ file: p, path: p, args: args });
@@ -561,7 +561,7 @@ VulpOS.prototype.openFile = function (path, args, cb) {
 		var app = appId && am && typeof am.getApp === "function" ? am.getApp(appId) : null;
 		var dialog;
 		if (!app) return callback(new VfsError("ENOHANDLER", p));
-		dialog = app.multiple ? wm.spawnApp(app) : (wm.windows[app.id] || wm.loadApp(app));
+		dialog = app.multiple ? wm.spawnApp(app) : (wm.windows[app.id] || wm.launchApp(app));
 		if (!dialog) return callback(new VfsError("ENOENT", p));
 		if (!dialog._pendingFiles) dialog._pendingFiles = [];
 		dialog._pendingFiles.push({ file: p, path: p, args: args });

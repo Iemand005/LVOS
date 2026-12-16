@@ -45,7 +45,10 @@
 			var p = normalizePath(path);
 			if (!os || typeof os.openFile !== "function") return;
 			os.openFile(p, null, function (err) {
-				if (err) setStatus("Could not open " + labelFor(p));
+				if (err) {
+					console.error("Could not open " + p, err);
+					setStatus("Could not open " + labelFor(p));
+				}
 			});
 		}
 
