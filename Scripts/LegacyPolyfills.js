@@ -41,6 +41,21 @@ if(typeof MutationObserver == "undefined") window.MutationObserver = function(ca
 
 if (!Object.hasOwn) Object.hasOwn = function(o, v) { return o.hasOwnProperty(v); };
 
+if (typeof Object.create != "function") Object.create = function (proto) {
+	if (proto === null || (typeof proto !== "object" && typeof proto !== "function")) throw new TypeError("Object prototype may only be an Object or null");
+	function F() {}
+	F.prototype = proto;
+	return new F();
+};
+
+if (typeof Object.keys != "function") Object.keys = function (obj) {
+	var keys = [];
+	var key;
+	if (obj === null || (typeof obj !== "object" && typeof obj !== "function")) throw new TypeError("Object.keys called on non-object");
+	for (key in obj) if (Object.prototype.hasOwnProperty.call(obj, key)) keys.push(key);
+	return keys;
+};
+
 if (typeof Object.assign != "function") Object.assign = function (target) {
     if (target == null) throw new TypeError("Cannot convert undefined or null to object");
     var to = Object(target);
@@ -230,6 +245,19 @@ if (!Array.prototype.find) {
 var find = function(callback) {
     for (var index in this) if (this.hasOwnProperty(index) && callback(this[index], index, this)) return this[index];
 };
+
+if (!Array.prototype.indexOf) {
+	Array.prototype.indexOf = function (searchElement, fromIndex) {
+		var len = this.length >>> 0;
+		var n = fromIndex | 0;
+		var k;
+		if (len === 0) return -1;
+		if (n >= len) return -1;
+		k = Math.max(n >= 0 ? n : len - Math.abs(n), 0);
+		for (; k < len; k++) if (k in this && this[k] === searchElement) return k;
+		return -1;
+	};
+}
 
 if (typeof Document != 'undefined' && Document.prototype && !Document.prototype.elementsFromPoint) {
     Document.prototype.elementsFromPoint = Document.prototype.msElementsFromPoint || function(x, y) {

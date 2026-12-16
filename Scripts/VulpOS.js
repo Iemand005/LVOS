@@ -419,13 +419,37 @@ UIBuilder.prototype.addNotificationView = function (n) {
 /** @param {Flags} flags */
 function VulpOS(flags) {
 	this.wm = new WindowManager;
-	this.fs = new OmniFS;
+	this.fs = new OmniFS();
 	this.am = window.appManager;
 	this.flags = flags;
 	this.Helpers = Helpers;
 	/** @class */
 	this.UIBuilder = UIBuilder;
+	this._initFileSystem();
 }
+
+VulpOS.prototype._initFileSystem = function () {
+	var self = this;
+	var fs = this.fs;
+	if (!fs) return;
+	fs.mount("/", createMemoryDriver(), function () {
+		fs.mkdirp("/apps", function () {
+			fs.mount("/apps", createAppFS(function () {
+				return (self.am && self.am.apps) || (window.appManager && window.appManager.apps) || {};
+			}), function () {});
+		});
+		fs.mkdirp("/home", function () {
+			var driver = null;
+			try { if (window.indexedDB) driver = createIndexedDBDriver("VulpOS_FS", "nodes"); } catch (ex) { driver = null; }
+			if (!driver) {
+				try { if (window.localStorage) driver = createLocalStorageDriver("vfs:"); } catch (ex2) { driver = null; }
+			}
+			if (!driver && window.webkitRequestFileSystem) driver = createWebKitFSDriver(fs, "vfs.json");
+			if (!driver) driver = createMemoryDriver();
+			fs.mount("/home", driver, function () {});
+		});
+	});
+};
 
 /** @param {HTMLElement | string | null} element */
 VulpOS.prototype.to = function (element) {
@@ -447,6 +471,11 @@ VulpOS.prototype.open = function (path) {
 	if (typeof path === "string" && path.indexOf("app:") === 0) {
 		return !!this.openAppById(path.substring(4));
 	}
+	if (typeof path === "string" && this.fs && path.charAt(0) === "/") {
+		var ok = false;
+		this.openFile(path, undefined, function (err) { ok = !err; });
+		return ok;
+	}
 
 	var extension = Helpers.getFileExtension(path);
 	var appId = appManager.getAppForFileType(extension);
@@ -461,11 +490,63 @@ VulpOS.prototype.open = function (path) {
 	if (!dialog._pendingFiles) dialog._pendingFiles = [];
 	dialog._pendingFiles.push({
 		file: path,
-		path: typeof path === "string" ? path : (path.name || String(path))
+		path: typeof path === "string" ? path : (path && path.name ? path.name : String(path))
 	});
 	dialog.launch();
 	VulpOS.deliverPendingFiles(dialog);
 	return true;
+};
+
+/** @param {string} path @param {any} [args] @param {VfsCallback<any>} [cb] */
+VulpOS.prototype.openFile = function (path, args, cb) {
+	var self = this;
+	var callback = typeof cb === "function" ? cb : function () {};
+	var p = String(path || "");
+	var wm = this.wm || window.windowManager;
+	var am = this.am || window.appManager;
+	if (!p) return callback(new VfsError("EINVAL", p));
+	if (!this.fs) return callback(new VfsError("ENOSYS", p));
+
+	this.fs.stat(p, function (err, info) {
+		if (err) return callback(err);
+		if (!info) return callback(new VfsError("ENOENT", p));
+
+		function openAppObject(app) {
+			var dialog;
+			if (!app) return callback(new VfsError("ENOENT", p));
+			dialog = app.multiple ? wm.spawnApp(app) : (wm.windows[app.id] || wm.loadApp(app));
+			if (!dialog) return callback(new VfsError("ENOENT", p));
+			if (typeof dialog.launch === "function") dialog.launch();
+			callback(null, dialog);
+		}
+
+		if (info.type === "dir") {
+			var filesApp = am && typeof am.getApp === "function" ? am.getApp("files") : null;
+			if (!filesApp) return callback(new VfsError("ENOHANDLER", p));
+			return openAppObject(filesApp);
+		}
+
+		if (info.kind === "app" || /\.app$/i.test(p)) {
+			return self.fs.read(p, function (readErr, app) {
+				if (readErr) return callback(readErr);
+				openAppObject(app);
+			});
+		}
+
+		var ext = "";
+		if (typeof Helpers !== "undefined" && Helpers.getFileExtension) ext = Helpers.getFileExtension(p);
+		var appId = am && typeof am.getAppForFileType === "function" ? am.getAppForFileType(ext) : null;
+		var app = appId && am && typeof am.getApp === "function" ? am.getApp(appId) : null;
+		var dialog;
+		if (!app) return callback(new VfsError("ENOHANDLER", p));
+		dialog = app.multiple ? wm.spawnApp(app) : (wm.windows[app.id] || wm.loadApp(app));
+		if (!dialog) return callback(new VfsError("ENOENT", p));
+		if (!dialog._pendingFiles) dialog._pendingFiles = [];
+		dialog._pendingFiles.push({ file: p, path: p, args: args });
+		if (typeof dialog.launch === "function") dialog.launch();
+		VulpOS.deliverPendingFiles(dialog);
+		callback(null, dialog);
+	});
 };
 
 /** @param {string} appId */
