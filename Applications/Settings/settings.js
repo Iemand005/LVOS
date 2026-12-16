@@ -166,10 +166,11 @@ Loader.onVulpOS(function (os) {
 		originalActivateTab(index, scrollToTab, updateHash);
 		show(index);
 	};
-	pages.forEach(function (page) {
+	pages.forEach(function (page, index) {
 		var wrapper = document.createElement("div");
 		wrapper.className = "tab-page";
 		tabs.addTab(wrapper, page.label);
+		wrapper.appendChild(pages[index].container)
 	});
 	navButtons = Array.prototype.slice.call(tabs.buttonHeader.querySelectorAll("button"));
 
