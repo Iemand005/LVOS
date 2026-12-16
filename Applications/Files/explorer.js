@@ -71,7 +71,6 @@
 					else if (/.app$/i.test(name)) icon = (info && info.meta && info.meta.iconUrl) || APP_ICON;
 					entries.push({ name: name, path: full, kind: kind, icon: icon });
 					pending--;
-					console.log("explorer stat", name, pending);
 					if (pending > 0) return;
 					entries.sort(function (a, b) {
 						if (a.kind === b.kind) return String(a.name).localeCompare(String(b.name));
@@ -83,10 +82,8 @@
 		}
 
 		function renderWithLayout(path, entries, token) {
-			console.log("explorer renderWithLayout", path, entries.length, token, navigationToken);
 			if (token !== navigationToken || currentPath !== path) return;
 			function draw(icons) {
-				console.log("explorer draw", JSON.stringify(icons));
 				if (token !== navigationToken || currentPath !== path) return;
 				view.replaceChildren();
 				os.to(view).addFileView(entries.map(function (entry) {
@@ -125,7 +122,6 @@
 			}
 			if (address) address.value = p;
 			os.fs.readdir(p, function (err, names) {
-				console.log("explorer readdir", p, err, names && names.length, token, navigationToken);
 				if (token !== navigationToken || currentPath !== p) return;
 				if (err) {
 					view.replaceChildren();
@@ -156,13 +152,30 @@
 		var up = document.querySelector('nav button[aria-label="Up"]');
 		if (up) up.addEventListener("click", function () { goTo(parentPath(currentPath), true); });
 
+		var started = false;
+		function openRequestedPath(file, path) {
+			var target = typeof path === "string" && path ? path : (typeof file === "string" ? file : "");
+			if (!target) return false;
+			if (target.charAt(0) !== "/") return false;
+			var p = normalizePath(target);
+			started = true;
+			goTo(p, true);
+			return true;
+		}
+
 		var start = "/home/Desktop";
 		try {
 			var pending = LVMessenger.callParent("get-mounted-directory");
 			if (typeof pending === "string" && pending) start = pending;
 			else if (pending && typeof pending === "object" && typeof pending.path === "string") start = pending.path;
 		} catch (ex) {}
-		goTo(start, true);
+
+		if (typeof LVMessenger.registerFileOpenHandler === "function")
+			LVMessenger.registerFileOpenHandler(function (file, path) {
+				openRequestedPath(file, path);
+			});
+
+		if (!started) goTo(start, true);
 
 		if (typeof LVMessenger.receive === "function") {
 			LVMessenger.receive(function (type, data) {

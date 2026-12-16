@@ -55,6 +55,51 @@ test('desktop icon positions survive a reload', async ({ vulpOS }) => {
 	expect(restored).toEqual(saved);
 });
 
+test('desktop layout saves and loads after the config store has been idle', async ({ vulpOS }) => {
+	const page = vulpOS.page;
+	await booted(page);
+	await page.waitForTimeout(2000);
+
+	await writeFile(page, '/home/Desktop/late.txt', 'late');
+	await page.evaluate(() => (window as any).desktopManager.populateDesktopShortcuts());
+	await page.waitForFunction(() => Array.from(document.querySelectorAll('#desktop-folder .file-item')).some(item => item.textContent?.includes('late.txt')));
+
+	const item = page.locator('#desktop-folder .file-item').filter({ hasText: 'late.txt' });
+	await item.dragTo(page.locator('#desktop-folder'), { targetPosition: { x: 420, y: 260 } });
+
+	await page.waitForFunction(() => new Promise<boolean>(resolve => {
+		const os = (window as any).os;
+		const timer = setTimeout(() => resolve(false), 2000);
+		os.loadLayout('/home/Desktop', (_err: any, icons: any) => {
+			clearTimeout(timer);
+			resolve(Boolean(icons && icons['late.txt']));
+		});
+	}));
+});
+
+test('Files window shows the requested folder contents each time it opens a folder', async ({ vulpOS }) => {
+	const page = vulpOS.page;
+	await booted(page);
+
+	await writeFile(page, '/home/FirstFolder/alpha.txt', 'alpha');
+	await writeFile(page, '/home/SecondFolder/beta.txt', 'beta');
+
+	await page.evaluate(() => new Promise<void>(resolve => {
+		(window as any).os.openFile('/home/FirstFolder', null, () => resolve());
+	}));
+	const frame = page.frameLocator('iframe[src*="explorer.html"]');
+	await expect(frame.locator('#address')).toHaveValue('/home/FirstFolder');
+	await expect(frame.locator('#file-view .file-item')).toHaveCount(1);
+	await expect(frame.locator('#file-view .file-item')).toContainText('alpha.txt');
+
+	await page.evaluate(() => new Promise<void>(resolve => {
+		(window as any).os.openFile('/home/SecondFolder', null, () => resolve());
+	}));
+	await expect(frame.locator('#address')).toHaveValue('/home/SecondFolder');
+	await expect(frame.locator('#file-view .file-item')).toHaveCount(1);
+	await expect(frame.locator('#file-view .file-item')).toContainText('beta.txt');
+});
+
 test('each folder has its own layout file and the Files app uses it', async ({ vulpOS }) => {
 	const page = vulpOS.page;
 	await booted(page);

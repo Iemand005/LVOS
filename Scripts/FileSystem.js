@@ -384,6 +384,7 @@ function createLocalStorageDriver(prefix) {
 }
 function createIndexedDBDriver(dbName, storeName, options) {
 	var db = null;
+	var storageBucket = null;
 	var opening = false;
 	var pending = [];
 	var activeTransactions = [];
@@ -430,6 +431,7 @@ function createIndexedDBDriver(dbName, storeName, options) {
 		if (persistent && typeof navigator !== "undefined" && navigator.storageBuckets && typeof navigator.storageBuckets.open === "function") {
 			try {
 				navigator.storageBuckets.open(DB_NAME, { persisted: true, durability: "strict" }).then(function (bucket) {
+					storageBucket = bucket;
 					if (bucket && bucket.indexedDB) openWith(bucket.indexedDB, finishOpen);
 					else openNormal(finishOpen);
 				}, function () { openNormal(finishOpen); });
