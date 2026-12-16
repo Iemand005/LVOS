@@ -180,8 +180,8 @@ window.windowManager.registerExtension({
 		var content = dialog.content;
 		if (body && content) {
 			// 3D container: perspective lives on the parent of the rotated element.
-			body.style.perspective = "1000px";
-			body.style.webkitPerspective = "1000px";
+			body.style.perspective = "1000000000000px";
+			body.style.webkitPerspective = "1000000000000px";
 			body.style.overflow = "visible";
 
 			// Flipper is the single element that rotates (matches the working pattern).

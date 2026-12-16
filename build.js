@@ -161,6 +161,7 @@ const BUNDLES = {
 		"CustomPrototypes.js", // shared prototypes + "use strict" prologue
 		"physics.js",          // Vector
 		"Messenger.js",        // LVMessenger
+		"FileSystem.js",
 		"VulpOS.js",
 		"Launchpad.js",
 		"AppRegistry.js",      // appRegistry
@@ -172,18 +173,17 @@ const BUNDLES = {
 		"Settings.js",
 		"ProvisionedApps.js",
 		"Console.js",
-		"FileSystem.js",
 		"index.js"             // boot, last
 	],
 	"mobile.dist.js": [
 		"CustomPrototypes.js",
+		"FileSystem.js",
 		"VulpOS.js",
 		"Launchpad.js",
 		"AppRegistry.js",
 		"Messenger.js",
 		"Settings.js",
 		"ProvisionedApps.js",
-		"FileSystem.js",
 		"Mobile.js",
 		"index.js"             // boot, last
 	]
