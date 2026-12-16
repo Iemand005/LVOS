@@ -262,6 +262,15 @@ function createDesktop() {
     var wallpaper = document.getElementById("wallpaper").cloneNode(true);
     windowSection.appendChild(wallpaper);
 
+    var sourceFolder = document.getElementById("desktop-folder");
+    if (sourceFolder) {
+        var desktopFolder = sourceFolder.cloneNode(false);
+        desktopFolder.removeAttribute("id");
+        desktopFolder.classList.add("desktop-folder");
+        while (desktopFolder.firstChild) desktopFolder.removeChild(desktopFolder.firstChild);
+        windowSection.appendChild(desktopFolder);
+    }
+
     var dockArea = document.getElementById("dock-area").cloneNode(true);
     windowSection.appendChild(dockArea);
 
@@ -523,6 +532,7 @@ DesktopManager.prototype.enableExposé = function() {
     this.addDesktop("Main", windowSection);
     this.addDesktop();
     this.addDesktop();
+	if (window.os && window.os._layoutReady) this.populateDesktopShortcuts();
 };
 
 DesktopManager.prototype.disableExposé = function() {
@@ -607,26 +617,38 @@ DesktopManager.prototype.getApplicationShortcutItems = function () {
 	return items;
 };
 
+DesktopManager.prototype.getDesktopFolders = function () {
+	var nodes = document.querySelectorAll("#desktop-folder, .desktop-folder");
+	var folders = [];
+	for (var i = 0; i < nodes.length; i++) if (nodes[i]) folders.push(nodes[i]);
+	return folders;
+};
+
 DesktopManager.prototype.populateDesktopShortcuts = function () {
-	var folder = document.getElementById("desktop-folder");
+	var folders = this.getDesktopFolders();
 	var os = window.os;
-	if (!folder || !os || !os.fs) return;
+	if (!folders.length || !os || !os.fs) return;
 	var self = window.desktopManager;
 	var token = (this._populateToken || 0) + 1;
 	this._populateToken = token;
-	while (folder.firstChild) folder.removeChild(folder.firstChild);
+	folders.forEach(function (folder) {
+		while (folder.firstChild) folder.removeChild(folder.firstChild);
+	});
 	var desktopPath = "/home/Desktop";
 	function isCurrent() { return token === self._populateToken; }
 	function render(items) {
 		if (!isCurrent()) return;
-		if (typeof os.loadLayout === "function") {
-			os.loadLayout(desktopPath, function (err, icons) {
-				if (!isCurrent()) return;
-				window.os.to(folder).addFileView(items, undefined, undefined, { folder: desktopPath, icons: err ? {} : (icons || {}) });
+		var apply = function (err, icons) {
+			if (!isCurrent()) return;
+			var layout = { folder: desktopPath, icons: err ? {} : (icons || {}) };
+			folders.forEach(function (folder) {
+				if (!folder.parentNode) return;
+				if (typeof os.loadLayout === "function") window.os.to(folder).addFileView(items, undefined, undefined, layout);
+				else window.os.to(folder).addFileView(items);
 			});
-			return;
-		}
-		window.os.to(folder).addFileView(items);
+		};
+		if (typeof os.loadLayout === "function") os.loadLayout(desktopPath, apply);
+		else apply(null, {});
 	}
 	os.fs.readdir(desktopPath, function (err, names) {
 		var items = [];

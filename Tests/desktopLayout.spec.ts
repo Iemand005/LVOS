@@ -163,6 +163,28 @@ test('old desktop.json is migrated to the desktop folder layout once', async ({ 
 	expect(migrated.oldExists).toBe(false);
 });
 
+test('every desktop shows the desktop folder icons', async ({ vulpOS }) => {
+	const page = vulpOS.page;
+	await booted(page);
+
+	await writeFile(page, '/home/Desktop/shared.txt', 'shared');
+	await page.evaluate(() => (window as any).desktopManager.populateDesktopShortcuts());
+	await page.waitForFunction(() => {
+		const folders = Array.from(document.querySelectorAll('#desktop-folder, .desktop-folder'));
+		return folders.length > 1 && folders.every(folder =>
+			Array.from(folder.querySelectorAll('.file-item')).some(item => item.textContent?.includes('shared.txt'))
+		);
+	});
+
+	const snapshots = await page.evaluate(() =>
+		Array.from(document.querySelectorAll('#desktop-folder, .desktop-folder')).map(folder =>
+			Array.from(folder.querySelectorAll('.file-item')).map(item => item.textContent).sort()
+		)
+	);
+	expect(snapshots.length).toBeGreaterThan(1);
+	for (const names of snapshots) expect(names).toEqual(snapshots[0]);
+});
+
 test('an invalid layout file does not block a folder from opening', async ({ vulpOS }) => {
 	const page = vulpOS.page;
 	await booted(page);

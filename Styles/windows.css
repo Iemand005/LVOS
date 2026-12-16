@@ -421,6 +421,7 @@ article, .article {
 	/* height: 100%; */
 	-webkit-box-flex: 1;
 	flex: 1;
+	min-height: 0;
 	overflow: auto;
 	box-sizing: border-box;
 	pointer-events: auto;
