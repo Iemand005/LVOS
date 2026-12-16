@@ -22,6 +22,7 @@ html {
 	view-timeline: --page-scroll y;
 
 	background: black;
+	overscroll-behavior: none;
 }
 
 body {
