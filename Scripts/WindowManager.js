@@ -138,6 +138,8 @@ function WindowManager() {
 	this.topZ = 100;
 	this.loaded = false;
 	this.canSave = true;
+	/** @type {number} Counter of active state restores that must not write state back. */
+	this._suspendSave = 0;
 
 	try {
 		var hasLocalStorage = typeof localStorage !== "undefined";
@@ -250,9 +252,15 @@ Object.defineProperty(WindowManager.prototype, "isWindowUpdatesEnabled", {
 /** @param {number} topZ */
 WindowManager.prototype.setTopZ = function(topZ) { this.topZ = topZ; };
 WindowManager.prototype.saveState = function() {
-	if (!this.loaded || window.top !== window.self) return;
-	try { if (this.canSave && "localStorage" in window) localStorage.setItem("windowState", JSON.stringify(this.state)); }
-	catch (exception) { handleStorageException(exception); }
+	if (!this.loaded || window.top !== window.self || this._suspendSave) return;
+	try {
+		if (!this.canSave || !("localStorage" in window)) return;
+		var state = this.state;
+		var previous = this.windowStates;
+		if (previous) for (var id in previous) if (previous.hasOwnProperty(id) && !Object.prototype.hasOwnProperty.call(state, id)) state[id] = previous[id];
+		this._windowStates = state;
+		localStorage.setItem("windowState", JSON.stringify(state));
+	} catch (exception) { handleStorageException(exception); }
 };
 
 /** @param {Dialog} [dialog] */
@@ -260,28 +268,31 @@ WindowManager.prototype.loadState = function(dialog) {
 	// TODO: cache per-dialog state in memory on creation and restore from there instead of re-parsing localStorage each call
 	if (!this.canSave || !("localStorage" in window)) return;
 	try {
-		var windowStates = this.windowStates;
-		this.loaded = true;
-		if (!windowStates) return;
-		if (dialog && dialog.id) {
-			var state = windowStates[dialog.id];
-			if (state) dialog.loadState(state);
-			this.updateTopZ(dialog.z);
-		} else {
-			for (var id in windowStates) if (windowStates.hasOwnProperty(id)) try {
-				var d = this.windows[id], state = windowStates[id];
-				if (state)
-					if (d) d.loadState(state);
-					else if (state.open) {
-						var app = appManager.getApp(id);
-						if (app) {
-							var d2 = windowManager.launchApp(app);
-							if (d2) d2.loadState(state);
+		this._suspendSave++;
+		try {
+			var windowStates = this.windowStates;
+			this.loaded = true;
+			if (!windowStates) return;
+			if (dialog && dialog.id) {
+				var state = windowStates[dialog.id];
+				if (state) dialog.loadState(state);
+				this.updateTopZ(dialog.z);
+			} else {
+				for (var id in windowStates) if (windowStates.hasOwnProperty(id)) try {
+					var d = this.windows[id], state = windowStates[id];
+					if (state)
+						if (d) d.loadState(state);
+						else if (state.open) {
+							var app = appManager.getApp(id);
+							if (app) {
+								var d2 = windowManager.launchApp(app);
+								if (d2) d2.loadState(state);
+							}
 						}
-					}
-			} catch (ex) { console.warn(ex); }
-			this.updateTopZ();
-		}
+				} catch (ex) { console.warn(ex); }
+				this.updateTopZ();
+			}
+		} finally { this._suspendSave--; }
 	} catch (exception) { handleStorageException(exception); }
 };
 
@@ -350,8 +361,10 @@ WindowManager.prototype.launchApp = function(application) {
  */
 WindowManager.prototype.openApp = function(application) {
 	if (!application) return null;
-	var dialog = application.multiple ? this.spawnApp(application) : (this.windows[application.id] || this.launchApp(application));
+	var existing = !application.multiple && this.windows[application.id];
+	var dialog = application.multiple ? this.spawnApp(application) : (existing || this.launchApp(application));
 	if (!dialog) return null;
+	if (!application.multiple && !existing) this.loadState(dialog);
 
 	if (dialog.isOpen && dialog._stateOpen !== false) {
 		if (typeof dialog.activate === "function") dialog.activate();
@@ -1693,7 +1706,8 @@ function Dialog(application) {
 		fullscreenButton.onclick = function () { self.toggleMaximizeButton(); };
 	}
 
-	this.toggleOpen(false);
+	windowManager._suspendSave++;
+	try { this.toggleOpen(false); } finally { windowManager._suspendSave--; }
 	this.updateMaximizeButton();
 
 	target.ondragstart = function (event) {
@@ -1968,7 +1982,7 @@ Object.defineProperty(Dialog.prototype, "resizable", {
 });
 Object.defineProperty(Dialog.prototype, "src", {
 	get: function() { return this._src || this.application.src; },
-	set: Dialog.prototype.openUrl
+	set: function(value) { this.openUrl(value); }
 });
 Object.defineProperty(Dialog.prototype, "body", {
 	get: function() {
@@ -1995,17 +2009,17 @@ Object.defineProperty(Dialog.prototype, "y", {
 
 Object.defineProperty(Dialog.prototype, "z", {
 	get: function () { return this._z; },
-	set: Dialog.prototype.setZ
+	set: function(z) { this.setZ(z); }
 });
 
 Object.defineProperty(Dialog.prototype, "width", {
 	get: function() { return this._width; },
-	set: Dialog.prototype.setWidth
+	set: function(width) { this.setWidth(width); }
 });
 
 Object.defineProperty(Dialog.prototype, "height", {
 	get: function() { return this._height; },
-	set: Dialog.prototype.setHeight
+	set: function(height) { this.setHeight(height); }
 });
 Object.defineProperty(Dialog.prototype, "minWidth", {
 	get: function() { return this._minWidth; },
@@ -2159,11 +2173,11 @@ Object.defineProperty(Dialog.prototype, "isMinWidth", { get: function () { retur
 Object.defineProperty(Dialog.prototype, "isMinHeight", { get: function () { return this._isMinHeight; } });
 Object.defineProperty(Dialog.prototype, "useTransform", {
 	get: function () { return this._useTransform; },
-	set: Dialog.prototype.updateUseTransform
+	set: function(value) { this.updateUseTransform(value); }
 });
 Object.defineProperty(Dialog.prototype, "useScale", {
 	get: function () { return this._useScale; },
-	set: Dialog.prototype.updateScale
+	set: function(value) { this.updateScale(value); }
 });
 Object.defineProperty(Dialog.prototype, "title", {
 	get: function() {
@@ -2172,11 +2186,11 @@ Object.defineProperty(Dialog.prototype, "title", {
 		var titleElement = this.getTitleElement();
 		return titleElement && titleElement.innerHTML ? titleElement.innerHTML : this.id;
 	},
-	set: Dialog.prototype.setTitle
+	set: function(title) { this.setTitle(title); }
 });
-Object.defineProperty(Dialog.prototype, "maximized", { get: function() { return this.target.classList.contains("maximized"); }, set: Dialog.prototype.toggleMaximized });
-Object.defineProperty(Dialog.prototype, "snapped", { get: function() { return this.target.classList.contains("snapped"); }, set: Dialog.prototype.toggleSnapped });
-Object.defineProperty(Dialog.prototype, "heightSnapped", { get: function() { return this.target.classList.contains("height-snapped"); }, set: Dialog.prototype.toggleHeightSnapped });
+Object.defineProperty(Dialog.prototype, "maximized", { get: function() { return this.target.classList.contains("maximized"); }, set: function(enable) { this.toggleMaximized(enable); } });
+Object.defineProperty(Dialog.prototype, "snapped", { get: function() { return this.target.classList.contains("snapped"); }, set: function(enable) { this.toggleSnapped(enable); } });
+Object.defineProperty(Dialog.prototype, "heightSnapped", { get: function() { return this.target.classList.contains("height-snapped"); }, set: function(enable) { this.toggleHeightSnapped(enable); } });
 Object.defineProperty(Dialog.prototype, "windowTarget", {
 	get: function() {
 		var target = this.target;
@@ -2226,11 +2240,11 @@ Object.defineProperty(Dialog.prototype, "borderSize", {
 
 Object.defineProperty(Dialog.prototype, "killable", { get: function() { return true; }});
 Object.defineProperty(Dialog.prototype, "popup", { get: function() { return this._popupWindow; } });
-Object.defineProperty(Dialog.prototype, "skew", { set: Dialog.prototype.setSkew });
-Object.defineProperty(Dialog.prototype, "scaleY", { set: Dialog.prototype.setScaleY });
-Object.defineProperty(Dialog.prototype, "rotation", { set: Dialog.prototype.setRotation });
+Object.defineProperty(Dialog.prototype, "skew", { set: function(skew) { this.setSkew(skew); } });
+Object.defineProperty(Dialog.prototype, "scaleY", { set: function(scaleY) { this.setScaleY(scaleY); } });
+Object.defineProperty(Dialog.prototype, "rotation", { set: function(rotation) { this.setRotation(rotation); } });
 Object.defineProperty(Dialog.prototype, "icon", { get: function() { return this._appIcon; } });
-Object.defineProperty(Dialog.prototype, "iconUrl", { get: Dialog.prototype.getIconUrl });
+Object.defineProperty(Dialog.prototype, "iconUrl", { get: function() { return this.getIconUrl(); } });
 Object.defineProperty(Dialog.prototype, "opacity", {
 	set: function(/** @type {number} */opacity) { this.target.style.opacity = String(opacity); },
 	get: function() { return this.target.style.opacity !== "" ? Number(this.target.style.opacity) : 1; }
@@ -2238,7 +2252,7 @@ Object.defineProperty(Dialog.prototype, "opacity", {
 
 
 Object.defineProperty(Dialog.prototype, "permissions", {
-	set: Dialog.prototype.setPermissions,
+	set: function(perms) { this.setPermissions(perms); },
 	get: function() {
 		var frame = this.frame;
 		if (!frame) return [];
