@@ -256,6 +256,7 @@ function copyAssets(dist) {
 		{ from: "Scripts/WebMedia", to: "Scripts/WebMedia" },
 		{ from: "Scripts/LegacyPolyfills.js", to: "Scripts/LegacyPolyfills.js" },
 		{ from: "Scripts/LVOSLoader.js", to: "Scripts/LVOSLoader.js" },
+		{ from: "Scripts/Messenger.js", to: "Scripts/Messenger.js" },
 		{ from: "Scripts/Animation.js", to: "Scripts/Animation.js" },
 		{ from: "ScrollTabs", to: "ScrollTabs" },
 		{ from: EXTENSIONS_FOLDER, to: EXTENSIONS_FOLDER }

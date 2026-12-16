@@ -7,19 +7,22 @@
 
 	<link rel="stylesheet" href="settings.css">
 
+	<script src="../../Scripts/Messenger.js"></script>
 	<script src="../../Scripts/LVOSLoader.js" data-theme></script>
-	
+
 	<script src="settings.js" defer></script>
 </head>
 <body>
-	<header><h1>Test</h1></header>
-	<main>
-		<aside id="root">
-	
-		</aside>
-		<article id="content">
-
-		</article>
+	<header class="settings-header">
+		<span class="settings-header__icon" aria-hidden="true">⚙</span>
+		<div class="settings-header__titles">
+			<h1>Settings</h1>
+			<p>Personalize your VulpOS desktop</p>
+		</div>
+	</header>
+	<main class="settings-shell">
+		<aside id="root" class="settings-nav" aria-label="Settings categories"></aside>
+		<article id="content" class="settings-content" aria-live="polite"></article>
 	</main>
 </body>
 </html>
