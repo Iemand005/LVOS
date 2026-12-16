@@ -53,87 +53,6 @@ Loader.onVulpOS(function (os) {
 		return page.addHeader(title).addList(items);
 	}
 
-	function buildPages(state) {
-
-		var appearance = makePage("Make the desktop and its windows feel like yours. Changes apply instantly.");
-		addSection(appearance, "Theme", [
-			selectItem("Theme", state.theme, themeOptions, function (value) {
-				api.setTheme(value);
-				refresh();
-			}),
-			{ label: "Colour debug", state: state.colorDebug, onInput: function (enabled) {
-				api.toggleColorDebug(enabled);
-				refresh();
-			} },
-			{ label: "Squircles", state: state.squircles, onInput: function (enabled) {
-				api.toggleSquircles(enabled);
-				refresh();
-			} }
-		]);
-		addSection(appearance, "Colours and borders", [
-			{ label: "Window colour", value: state.color, type: "color", onInput: function (value) { api.setColor(value); } },
-			{ label: "Reset window colour", onClick: function () { api.resetColor(); refresh(); } },
-			{ label: "Accent colour", value: state.accentColor, type: "color", onInput: function (value) { api.setAccentColor(value); } },
-			{ label: "Reset accent colour", onClick: function () { api.resetAccentColor(); refresh(); } },
-			{ label: "Border size", value: state.borderSize, type: "range", min: 0, max: 50, step: 0.01,
-				onInput: function (value) { api.setBorderSize(value); } }
-		]);
-
-		var wallpaper = makePage("Choose a live background, one of the built-in wallpapers, or your own image.");
-		addSection(wallpaper, "Desktop background", [
-			selectItem("Wallpaper", state.wallpaper, state.wallpaperOptions, function (value) {
-				api.setWallpaper(value);
-				refresh();
-			}),
-			{ label: "Choose image…", fileInput: true, accept: "image/*", onFiles: function (files) {
-				var file = files && files[0];
-				if (!file) return;
-				var reader = new FileReader();
-				reader.onload = function (event) {
-					if (event.target) api.applyWallpaperDataUrl(String(event.target.result));
-					refresh();
-				};
-				reader.readAsDataURL(file);
-			} }
-		]);
-
-		var apps = makePage("Manage the apps that ship with VulpOS and add your own from the web.");
-		addSection(apps, "Extensions", (os.wm.extensions || []).map(function (extension) {
-			return { label: extension.name, state: extension.enabled || false, onInput: function (enabled) {
-				os.wm.toggleExtensionEnabled(extension, enabled);
-			} };
-		}));
-		var installUrl = "";
-		var installSection = addSection(apps, "Install an app", [
-			{ label: "App URL", value: "", type: "url", live: true, placeholder: "https://example.com",
-				onInput: function (value) { installUrl = String(value || ""); } },
-			{ label: "Install", onClick: function () { install(false); } },
-			{ label: "Install proxied", onClick: function () { install(true); } }
-		]);
-		var urlInput = installSection.container.querySelector("input[type=url]");
-		function install(useProxy) {
-			var value = urlInput ? urlInput.value : installUrl;
-			if (!String(value || "").trim()) return;
-			api.installApp(value, useProxy);
-			installUrl = "";
-			if (urlInput) urlInput.value = "";
-		}
-
-		var advanced = makePage("Experimental switches. These are the same flags used by the desktop.");
-		addSection(advanced, "Flags", Object.keys(os.flags).map(function (key) {
-			if (key.charAt(0) === "_") return undefined;
-			return { label: os.Helpers.formatCamelCase(key), state: os.flags[key] || false, onInput: function (enabled) {
-				os.flags[key] = enabled;
-			} };
-		}));
-
-		return [
-			{ label: "🎨 Appearance", container: appearance.container },
-			{ label: "🖼 Wallpaper", container: wallpaper.container },
-			{ label: "🧩 Apps", container: apps.container },
-			{ label: "⚙ Advanced", container: advanced.container }
-		];
-	}
 
 	function show(index) {
 		if (!pages[index]) return;
@@ -166,12 +85,6 @@ Loader.onVulpOS(function (os) {
 		originalActivateTab(index, scrollToTab, updateHash);
 		show(index);
 	};
-	// pages.forEach(function (page, index) {
-	// 	var wrapper = document.createElement("div");
-	// 	wrapper.className = "tab-page";
-	// 	tabs.addTab(wrapper, page.label);
-	// 	wrapper.appendChild(pages[index].container)
-	// });
 
 	var state = os.settings.getState();
 	
