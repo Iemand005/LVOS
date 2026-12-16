@@ -322,11 +322,96 @@ type AnimationState = { timer: number, frame: number, handler: ((this: HTMLEleme
 
 type SnapType = "maximize" | "left" | "right" | "height";
 
+type VfsCallback<T = any> = (err: VfsError | null, result?: T) => void;
+
+interface VfsError {
+	code: string;
+	path?: string;
+	message?: string;
+}
+
+interface VfsFileInfo {
+	type: "file" | "dir";
+	kind?: string;
+	size: number;
+	created: number;
+	modified: number;
+	meta?: any;
+}
+
+interface VfsMount {
+	driver?: FSDriver;
+	source?: string;
+}
+
+interface VfsResolved {
+	driver?: FSDriver;
+	path?: string;
+	err?: VfsError;
+}
+
+interface VfsWatchEvent {
+	type: string;
+	path: string;
+}
+
+type VfsWatchCallback = (event: VfsWatchEvent) => void;
+
+interface FSDriver {
+	readOnly: boolean;
+	init(cb: VfsCallback<void>): void;
+	stat(path: string, cb: VfsCallback<VfsFileInfo>): void;
+	readdir(path: string, cb: VfsCallback<string[]>): void;
+	read(path: string, cb: VfsCallback<any>): void;
+	write(path: string, data: any, meta: any, cb: VfsCallback<void>): void;
+	mkdir(path: string, cb: VfsCallback<void>): void;
+	remove(path: string, cb: VfsCallback<void>): void;
+	rename: ((oldPath: string, newPath: string, cb: VfsCallback<void>) => void) | null;
+}
+
+interface OmniFS {
+	webkitSize: number;
+	webkitFs: any;
+	apis: string[];
+	mounts: { [point: string]: VfsMount };
+	watchers: { [path: string]: VfsWatchCallback[] };
+	init(api: any, cb?: VfsCallback<void>): any;
+	writeToChromeLegacyFS(fileName: string, textData: string): Promise<any>;
+	readFromChromeLegacyFS(fileName: string): Promise<any>;
+	prototypewriteToOPFS(fileName: string, content: any): Promise<any>;
+	mount(point: string, driver: FSDriver, cb: VfsCallback<void>): void;
+	bind(source: string, target: string, cb: VfsCallback<void>): void;
+	normalize(path: string): string;
+	resolve(path: string): VfsResolved;
+	stat(path: string, cb: VfsCallback<VfsFileInfo>): void;
+	readdir(path: string, cb: VfsCallback<string[]>): void;
+	read(path: string, cb: VfsCallback<any>): void;
+	write(path: string, data: any, meta: any, cb: VfsCallback<void>): void;
+	mkdir(path: string, cb: VfsCallback<void>): void;
+	remove(path: string, cb: VfsCallback<void>): void;
+	rename(oldPath: string, newPath: string, cb: VfsCallback<void>): void;
+	exists(path: string, cb: VfsCallback<boolean>): void;
+	mkdirp(path: string, cb: VfsCallback<void>): void;
+	copy(src: string, dest: string, cb: VfsCallback<void>): void;
+	move(src: string, dest: string, cb: VfsCallback<void>): void;
+	rm(path: string, cb: VfsCallback<void>): void;
+	watch(path: string, fn: VfsWatchCallback): void;
+	unwatch(path: string, fn: VfsWatchCallback): void;
+	_notify(path: string, type: string): void;
+}
+
 interface VulpOS {
+	wm: WindowManager;
 	windowManager: WindowManager;
-	desktopManager: DesktopManager;
+	fs: OmniFS;
+	am: AppManager;
 	flags: Flags;
-	Helpers: HelpersStatic;
+	Helpers: typeof Helpers;
+	UIBuilder: typeof UIBuilder;
 	to(element: string | Element): UIBuilder;
-	open(path: string | File): void;
+	newTag(type?: string): UIBuilder;
+	open(path: string | File | URL | { appId?: string; name?: string; path?: string }): boolean;
+	openFile(path: string, args?: any, cb?: VfsCallback<any>): void;
+	openAppById(appId: string): Dialog | null;
+	pushNotification(notification: Notification): void;
 }
