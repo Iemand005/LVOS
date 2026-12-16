@@ -53,38 +53,16 @@ Loader.onVulpOS(function (os) {
 		return page.addHeader(title).addList(items);
 	}
 
-
-		function show(index) {
-			if (!pages[index]) return;
-			activeIndex = index;
-			content.replaceChildren(pages[index].container);
-			navButtons.forEach(function (button, buttonIndex) {
-				button.classList.toggle("active", buttonIndex === index);
-			});
-		}
-
 	function isEditing() {
 		var element = document.activeElement;
 		return !!(element && content.contains(element) &&
 			(element.tagName === "INPUT" || element.tagName === "SELECT"));
 	}
 
-	function refresh(data) {
-		if (isEditing()) return;
-		// pages = buildPages(data || api.getState());
-		show(activeIndex);
-	}
-
 	// pages = buildPages(api.getState());
 	// TabScroller
 	var tabs = new os.ui.TabScroller(root, true);
 	window.t = tabs;
-	// if (tabs.element) tabs.element.style.display = "none";
-	var originalActivateTab = tabs.activateTab.bind(tabs);
-	tabs.activateTab = function (index, scrollToTab, updateHash) {
-		originalActivateTab(index, scrollToTab, updateHash);
-		show(index);
-	};
 
 	var state = os.settings.getState();
 	
@@ -173,8 +151,6 @@ Loader.onVulpOS(function (os) {
 	var elem = tabs.element;
 
 	elem.parentElement?.appendChild(tabs.buttonHeader);
-
-	show(0);
 
 	if (typeof LVMessenger !== "undefined" && LVMessenger.receive) {
 		LVMessenger.receive(function (type, data) {
