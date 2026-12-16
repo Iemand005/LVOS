@@ -169,6 +169,11 @@ Loader.onVulpOS(function (os) {
 
 	document.querySelector("main")?.replaceWith(tabs.element)
 
+	/** @type {HTMLElement} */
+	var elem = tabs.element;
+
+	elem.insertBefore(tabs.buttonHeader);
+
 	show(0);
 
 	if (typeof LVMessenger !== "undefined" && LVMessenger.receive) {
