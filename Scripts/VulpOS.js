@@ -431,6 +431,8 @@ function VulpOS(flags) {
 	this.Helpers = Helpers;
 	/** @class */
 	this.UIBuilder = UIBuilder;
+	/** Shared UI components (TabScroller, Tab, ...) sourced from WebUI. */
+	this.ui = {};
 	this._layoutReady = false;
 	this._layoutQueue = [];
 	this._layoutWatchers = {};

@@ -450,6 +450,11 @@ interface VulpOS {
 	flags: Flags;
 	Helpers: typeof Helpers;
 	UIBuilder: typeof UIBuilder;
+	ui: {
+		UI?: any;
+		Tab?: any;
+		TabScroller?: new (parent?: HTMLElement | null, hasButtons?: boolean) => any;
+	};
 	to(element: string | Element): UIBuilder;
 	newTag(type?: string): UIBuilder;
 	open(path: string | File | URL | { appId?: string; name?: string; path?: string }): boolean;
