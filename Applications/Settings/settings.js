@@ -158,8 +158,6 @@ Loader.onVulpOS(function (os) {
 
 	pages = buildPages(api.getState());
 	// TabScroller
-	var TabScrollerCtor = os.ui && os.ui.TabScroller ? os.ui.TabScroller : null;
-	if (!TabScrollerCtor) throw new Error("TabScroller is not available on os.ui");
 	var tabs = new os.ui.TabScroller(root, true);
 	window.t = tabs;
 	// if (tabs.element) tabs.element.style.display = "none";
