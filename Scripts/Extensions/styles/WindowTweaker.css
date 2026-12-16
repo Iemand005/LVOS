@@ -40,7 +40,7 @@
 	pointer-events: auto;
 }
 
-.window-tweaker-button svg {
+.window header .window-tweaker-button svg {
 	width: 22px;
 	height: 22px;
 	display: block;
