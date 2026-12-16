@@ -13,21 +13,14 @@ function WindowTweaker(dialog) {
 };
 
 WindowTweaker.prototype.syncFaces = function() {
-	var front = this.front;
-	var back = this.back;
-	if (front) front.style.pointerEvents = this.flipped ? "none" : "auto";
-	if (back) back.style.pointerEvents = this.flipped ? "auto" : "none";
+	var flipper = this.flipper;
+	if (flipper) flipper.classList.toggle("flipped", this.flipped === true);
 };
 
 WindowTweaker.prototype.flip = function() {
 	var flipper = this.flipper;
 	if (!flipper) return;
 	this.flipped = !this.flipped;
-	// Keep perspective in the transform (like the working example) so the 3D
-	// projection is always applied to the element that rotates.
-	flipper.style.transform = this.flipped
-		? "perspective(1000px) rotateY(180deg)"
-		: "perspective(1000px) rotateY(0deg)";
 	this.syncFaces();
 };
 
@@ -180,46 +173,21 @@ window.windowManager.registerExtension({
 		var content = dialog.content;
 		if (body && content) {
 			// 3D container: perspective lives on the parent of the rotated element.
-			body.style.perspective = "1000000000000px";
-			body.style.webkitPerspective = "1000000000000px";
-			body.style.overflow = "visible";
+			body.classList.add("window-tweaker-3d-body");
 
 			// Flipper is the single element that rotates (matches the working pattern).
 			var flipper = document.createElement("div");
 			flipper.className = "window-tweaker-flipper";
-			flipper.style.width = "100%";
-			flipper.style.height = "100%";
-			flipper.style.transformStyle = "preserve-3d";
-			flipper.style.webkitTransformStyle = "preserve-3d";
-			flipper.style.transition = "transform 600ms ease";
 
 			// Front face: holds the window's real content. Kept in-flow so the
 			// flipper/body retains its size.
 			var front = document.createElement("div");
 			front.className = "window-tweaker-front";
-			front.style.width = "100%";
-			front.style.height = "100%";
-			front.style.overflow = "auto";
-			front.style.backfaceVisibility = "hidden";
-			front.style.webkitBackfaceVisibility = "hidden";
-			front.style.transform = "rotateY(0deg)";
 			while (body.firstChild) front.appendChild(body.firstChild);
 
 			// Back face: pre-rotated so it faces backward; visible when flipper flips.
 			var back = document.createElement("section");
 			back.className = "window-tweaker-back";
-			back.style.position = "absolute";
-			back.style.top = "0";
-			back.style.left = "0";
-			back.style.width = "100%";
-			back.style.height = "100%";
-			back.style.transform = "rotateY(180deg)";
-			back.style.backfaceVisibility = "hidden";
-			back.style.webkitBackfaceVisibility = "hidden";
-			back.style.pointerEvents = "none";
-			// Prevent the hidden face from stealing clicks in browsers that
-			// still hit-test backface-hidden elements.
-			front.style.pointerEvents = "auto";
 
 			flipper.appendChild(front);
 			flipper.appendChild(back);
