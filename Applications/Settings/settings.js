@@ -172,7 +172,7 @@ Loader.onVulpOS(function (os) {
 	/** @type {HTMLElement} */
 	var elem = tabs.element;
 
-	elem.insertBefore(tabs.buttonHeader);
+	elem.parentElement?.appendChild(tabs.buttonHeader);
 
 	show(0);
 
