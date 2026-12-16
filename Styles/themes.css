@@ -1050,7 +1050,7 @@ body.jeb .window > content svg {
 }
 
 .window-section * {
-	pointer-events: none;
+	/* pointer-events: none; */
 }
 
 @keyframes jeb {
