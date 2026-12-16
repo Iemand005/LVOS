@@ -976,7 +976,7 @@ function loadWallpaperFromLocalStorage() {
  * Handle dropped files and apply image files as wallpaper.
  * @param {DragEvent} ev
  */
-function handleWallpaperDrop(ev) {
+function handleWallpaperDrop(ev, folder) {
 	ev.preventDefault();
 	ev.stopPropagation();
     setDesktopDragOpacity("");
@@ -984,14 +984,16 @@ function handleWallpaperDrop(ev) {
 
     if (!ev.dataTransfer || !ev.dataTransfer.files) return;
 
-    var files = ev.dataTransfer.files;
+    	var files = ev.dataTransfer.files;
+	var folder = arguments.length > 1 ? arguments[1] : null;
+	if (!folder) folder = document.getElementById("desktop-folder") || document.body;
     for (var i = 0; i < files.length; i++) {
-        Helpers.addDesktopFile(files[i], ev.clientX + i * 24, ev.clientY + i * 24);
+        Helpers.addDesktopFile(files[i], ev.clientX + i * 24, ev.clientY + i * 24, undefined, undefined, folder);
     }
     for (var j = 0; j < files.length; j++) {
         var file = files[j];
         // Only process image files
-        if (!file.type.match(/^image\//)) continue;
+        if (!file.type || !file.type.match(/^image\//)) continue;
 
         var reader = new FileReader();
         reader.onload = function(e) {

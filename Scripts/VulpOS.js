@@ -1529,9 +1529,12 @@ Helpers.prepareFileDropTarget = function (folder) {
 		if (isRealFileDrag(ev)) {
 			ev.preventDefault();
 			ev.stopPropagation();
-			var files = ev.dataTransfer.files;
-			for (var i = 0; i < files.length; i++)
-				Helpers.addDesktopFile(files[i], ev.clientX + i * 24, ev.clientY + i * 24, undefined, undefined, folder);
+			if (typeof handleWallpaperDrop === "function") handleWallpaperDrop(ev, folder);
+			else {
+				var files = ev.dataTransfer.files;
+				for (var i = 0; i < files.length; i++)
+					Helpers.addDesktopFile(files[i], ev.clientX + i * 24, ev.clientY + i * 24, undefined, undefined, folder);
+			}
 			return;
 		}
 
