@@ -6,6 +6,7 @@
 
 .window content {
 	border: none !important;
+	overflow: visible !important;
 
 }
 

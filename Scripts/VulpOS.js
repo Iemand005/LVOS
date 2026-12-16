@@ -419,6 +419,7 @@ UIBuilder.prototype.addNotificationView = function (n) {
 /** @param {Flags} flags */
 function VulpOS(flags) {
 	this.wm = new WindowManager;
+	this.fs = new OmniFS;
 	this.flags = flags;
 	this.Helpers = Helpers;
 	/** @class */
