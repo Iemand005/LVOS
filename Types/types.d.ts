@@ -457,7 +457,7 @@ interface VulpOS {
 	ui: {
 		UI: any;
 		Tab: any;
-		TabScroller: new (parent?: HTMLElement | null, hasButtons?: boolean) => any;
+		TabScroller: new (parent?: HTMLElement | null, hasButtons?: boolean) => TabScroller;
 	};
 	to(element: string | Element): UIBuilder;
 	newTag(type?: string): UIBuilder;
