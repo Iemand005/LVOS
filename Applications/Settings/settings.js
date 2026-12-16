@@ -54,6 +54,7 @@ Loader.onVulpOS(function (os) {
 	}
 
 	function buildPages(state) {
+
 		var appearance = makePage("Make the desktop and its windows feel like yours. Changes apply instantly.");
 		addSection(appearance, "Theme", [
 			selectItem("Theme", state.theme, themeOptions, function (value) {
@@ -166,12 +167,37 @@ Loader.onVulpOS(function (os) {
 		originalActivateTab(index, scrollToTab, updateHash);
 		show(index);
 	};
-	pages.forEach(function (page, index) {
-		var wrapper = document.createElement("div");
-		wrapper.className = "tab-page";
-		tabs.addTab(wrapper, page.label);
-		wrapper.appendChild(pages[index].container)
-	});
+	// pages.forEach(function (page, index) {
+	// 	var wrapper = document.createElement("div");
+	// 	wrapper.className = "tab-page";
+	// 	tabs.addTab(wrapper, page.label);
+	// 	wrapper.appendChild(pages[index].container)
+	// });
+	
+	var appearance = makePage("Make the desktop and its windows feel like yours. Changes apply instantly.");
+	addSection(appearance, "Theme", [
+		selectItem("Theme", state.theme, themeOptions, function (value) {
+			api.setTheme(value);
+			refresh();
+		}),
+		{ label: "Colour debug", state: state.colorDebug, onInput: function (enabled) {
+			api.toggleColorDebug(enabled);
+			refresh();
+		} },
+		{ label: "Squircles", state: state.squircles, onInput: function (enabled) {
+			api.toggleSquircles(enabled);
+			refresh();
+		} }
+	]);
+	addSection(appearance, "Colours and borders", [
+		{ label: "Window colour", value: state.color, type: "color", onInput: function (value) { api.setColor(value); } },
+		{ label: "Reset window colour", onClick: function () { api.resetColor(); refresh(); } },
+		{ label: "Accent colour", value: state.accentColor, type: "color", onInput: function (value) { api.setAccentColor(value); } },
+		{ label: "Reset accent colour", onClick: function () { api.resetAccentColor(); refresh(); } },
+		{ label: "Border size", value: state.borderSize, type: "range", min: 0, max: 50, step: 0.01,
+			onInput: function (value) { api.setBorderSize(value); } }
+	]);
+	tabs.addTab(appearance.container, "Appearance");
 	navButtons = Array.prototype.slice.call(tabs.buttonHeader.querySelectorAll("button"));
 
 	document.querySelector("main")?.replaceWith(tabs.element)
