@@ -238,8 +238,18 @@ function messageReceived(type, data, source) {
 			}
 			return dialog && dialog._mountedDirectory || null;
 		case "get-application-shortcuts":
+			if (dialog && dialog._applicationShortcuts && dialog._applicationShortcuts.length) return dialog._applicationShortcuts;
 			if (typeof window.desktopManager !== "undefined" && window.desktopManager && typeof window.desktopManager.getApplicationShortcutItems === "function")
 				return window.desktopManager.getApplicationShortcutItems();
+			if (typeof appManager !== "undefined" && appManager && typeof appManager.forEachApp === "function") {
+				var list = [];
+				appManager.forEachApp(function (app) {
+					if (!app || app.hidden) return;
+					list.push({ name: app.title || app.id, icon: (app.iconUrl || (typeof Helpers !== "undefined" && Helpers.getDomain ? ("https://" + Helpers.getDomain(app.distSrc || app.src || "") + "/favicon.ico") : "")) || "Assets/icon-192.png", appId: app.id });
+				});
+				list.sort(function (a, b) { return String(a.name || "").localeCompare(String(b.name || "")); });
+				return list;
+			}
 			return [];
 		case "launchOverlay":
 			if (dialog) {

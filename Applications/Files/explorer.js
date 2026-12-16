@@ -68,10 +68,41 @@
 			updateCount();
 		};
 
+		function getApplications() {
+			var apps = [];
+			try {
+				var fromParent = (typeof LVMessenger.callParent === "function") && LVMessenger.callParent("get-application-shortcuts");
+				if (fromParent && fromParent.length) apps = fromParent;
+			} catch (ex) {}
+			if (!apps.length) try {
+				var parentWindow = window.parent && window.parent !== window ? window.parent : window.top;
+				var dm = parentWindow && parentWindow.desktopManager;
+				if (dm && typeof dm.getApplicationShortcutItems === "function") apps = dm.getApplicationShortcutItems() || [];
+			} catch (ex) {}
+			if (!apps.length) try {
+				var parentWindow2 = window.parent && window.parent !== window ? window.parent : window.top;
+				var am = parentWindow2 && parentWindow2.appManager;
+				if (am && typeof am.forEachApp === "function") {
+					am.forEachApp(function (app) {
+						if (!app || app.hidden) return;
+						var domain = "";
+						try { domain = (parentWindow2.Helpers && parentWindow2.Helpers.getDomain) ? parentWindow2.Helpers.getDomain(app.distSrc || app.src || "") : ""; } catch (ex2) {}
+						apps.push({
+							name: app.title || app.id,
+							icon: app.iconUrl || (domain ? "https://" + domain + "/favicon.ico" : FILE_ICON),
+							appId: app.id
+						});
+					});
+					apps.sort(function (a, b) { return String(a.name || "").localeCompare(String(b.name || "")); });
+				}
+			} catch (ex) {}
+			return apps;
+		}
+
 		function renderApplications() {
 			if (address) address.value = "Applications";
 			try {
-				var apps = LVMessenger.callParent("get-application-shortcuts") || [];
+				var apps = getApplications();
 				render(apps.map(function (app) {
 					return {
 						name: app.name || app.id,
@@ -80,6 +111,7 @@
 						kind: "file"
 					};
 				}));
+				if (!apps.length) setStatus("No applications");
 			} catch (ex) {
 				setStatus("Could not load applications");
 				render([]);
@@ -158,6 +190,12 @@
 			goTo(handle, true);
 		} else {
 			renderApplications();
+		}
+
+		if (typeof LVMessenger.receive === "function") {
+			LVMessenger.receive(function (type) {
+				if (type === "show-applications") renderApplications();
+			});
 		}
 
 		view.addEventListener("drop", function () { setTimeout(updateCount, 0); });

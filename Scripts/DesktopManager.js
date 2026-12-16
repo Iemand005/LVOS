@@ -592,9 +592,13 @@ DesktopManager.prototype.openApplicationsFolder = function () {
 	if (!app) return null;
 	var dialog = wm.windows[app.id] || wm.launchApp(app);
 	if (!dialog) return null;
+	dialog._mountedDirectory = { kind: "applications", name: "Applications" };
 	dialog._pendingFiles = [{ file: "applications:///", path: "applications:///" }];
 	dialog.launch();
-	if (typeof VulpOS !== "undefined" && VulpOS.deliverPendingFiles) VulpOS.deliverPendingFiles(dialog);
+	try {
+		if (dialog.frame && typeof LVMessenger !== "undefined" && typeof LVMessenger.broadcastToChild === "function")
+			LVMessenger.broadcastToChild("show-applications", dialog.frame, {});
+	} catch (ex) {}
 	return dialog;
 };
 
