@@ -1045,6 +1045,10 @@ body.jeb .window > content svg {
 	border-radius: 0 !important;
 }
 
+.unfocus-blur .window:not([focus]) > content {
+	filter: saturate(0.8) blur(1px);
+}
+
 @keyframes jeb {
 	0%, 100%  { background: orange; }
 	10% { background: yellow; }
