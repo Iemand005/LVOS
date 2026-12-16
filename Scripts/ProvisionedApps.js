@@ -49,7 +49,7 @@ var applications = [
 	provisionedApp("OPC", "opc", "https://bypass-online.netlify.app/", { iconUrl: "https://iemand005.github.io/OPC/files/apps/me.flexan.terminal/terminal.png", accentColor: "rgb(37, 104, 245)" }),
 	provisionedApp("daedalOS", "daedal", "https://dustinbrett.com/"),
 	provisionedApp("Fenix Engine Demo", "fenix.web", "https://iemand005.github.io/FenixWeb/"),
-	provisionedApp("ShaderSaver", "fenix.web", "https://iemand005.github.io/FenixWeb/ShaderSaver/"),
+	provisionedApp("ShaderSaver", "fenix.web", "https://shadersaver.pages.dev"),
 	provisionedApp("FoxCraft", "fenix.foxcraft", "https://iemand005.github.io/FenixWeb/FoxCraft/index.html"),
 	provisionedApp("Cake", "fenix.cake", "https://iemand005.github.io/FenixWeb/Cake/index.html", { audioVisualizer: true }),
 	provisionedApp("My Web Archive", "foxyz.archive", "https://iemand005.github.io/Archive-2023/index.html"),
