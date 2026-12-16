@@ -895,6 +895,25 @@ Helpers.createList = function (items) {
 			button.textContent = item.label;
 
 			li.appendChild(button);
+		} else if ("value" in item && "onInput" in item) { // Text/number input
+			var label = document.createElement("label");
+			label.appendChild(document.createTextNode(item.label));
+
+			var input = document.createElement("input");
+			input.type = item.type || "text";
+			if (item.type === "number") {
+				if (typeof item.min === "number") input.min = String(item.min);
+				if (typeof item.max === "number") input.max = String(item.max);
+				if (typeof item.step === "number") input.step = String(item.step);
+			}
+			input.value = item.value == null ? "" : String(item.value);
+			input.onchange = function () {
+				var v = item.type === "number" ? Number(input.value) : input.value;
+				item.onInput(v);
+			};
+
+			label.appendChild(input);
+			li.appendChild(label);
 		} else if ("icon" in item) { // File!
 			var image = document.createElement("img");
 			image.src = item.icon;
