@@ -1,5 +1,6 @@
 (function () {
-	var FILE_ICON = "../../Assets/icon-192.png";
+	var FILE_ICON = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path fill='%23ffffff' stroke='%23999999' stroke-width='2' stroke-linejoin='round' d='M12 4h17l9 9v31H12z'/><path fill='none' stroke='%23999999' stroke-width='2' stroke-linejoin='round' d='M29 4v9h9'/></svg>";
+	var APP_ICON = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='6' y='6' width='36' height='36' rx='7' fill='%236b7280'/><rect x='15' y='15' width='8' height='8' rx='1.5' fill='%23ffffff'/><rect x='25' y='15' width='8' height='8' rx='1.5' fill='%23ffffff'/><rect x='15' y='25' width='8' height='8' rx='1.5' fill='%23ffffff'/><rect x='25' y='25' width='8' height='8' rx='1.5' fill='%23ffffff'/></svg>";
 	var FOLDER_ICON = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path fill='%23f4c542' d='M3 11h15l4 5h23v25H3z'/></svg>";
 
 	LVMessenger.get("os", function (os) {
@@ -62,9 +63,7 @@
 					var kind = (!err && info && info.type === "dir") ? "dir" : "file";
 					var icon = FILE_ICON;
 					if (kind === "dir") icon = FOLDER_ICON;
-					if (kind !== "dir" && /.app$/i.test(name)) {
-						icon = (info && info.meta && info.meta.iconUrl) ? info.meta.iconUrl : FILE_ICON;
-					}
+					else if (/.app$/i.test(name)) icon = (info && info.meta && info.meta.iconUrl) || APP_ICON;
 					entries.push({ name: name, path: full, kind: kind, icon: icon });
 					pending--;
 					if (pending > 0) return;
