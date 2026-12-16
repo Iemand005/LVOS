@@ -450,7 +450,7 @@ interface VulpOS {
 	flags: Flags;
 	Helpers: typeof Helpers;
 	UIBuilder: typeof UIBuilder;
-	ui?: {
+	ui: {
 		UI: any;
 		Tab: any;
 		TabScroller: new (parent?: HTMLElement | null, hasButtons?: boolean) => any;
