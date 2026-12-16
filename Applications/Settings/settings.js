@@ -57,18 +57,9 @@ Loader.onVulpOS(function (os) {
 	
 	var appearance = makePage("Make the desktop and its windows feel like yours. Changes apply instantly.");
 	addSection(appearance, "Theme", [
-		selectItem("Theme", state.theme, themeOptions, function (value) {
-			api.setTheme(value);
-			refresh();
-		}),
-		{ label: "Colour debug", state: state.colorDebug, onInput: function (enabled) {
-			api.toggleColorDebug(enabled);
-			refresh();
-		} },
-		{ label: "Squircles", state: state.squircles, onInput: function (enabled) {
-			api.toggleSquircles(enabled);
-			refresh();
-		} }
+		selectItem("Theme", state.theme, themeOptions, api.setTheme),
+		{ label: "Colour debug", state: state.colorDebug, onInput: api.toggleColorDebug },
+		{ label: "Squircles", state: state.squircles, onInput: api.toggleSquircles }
 	]);
 	addSection(appearance, "Colours and borders", [
 		{ label: "Window colour", value: state.color, type: "color", onInput: function (value) { api.setColor(value); } },
