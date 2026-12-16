@@ -327,6 +327,6 @@ interface VulpOS {
 	desktopManager: DesktopManager;
 	flags: Flags;
 	Helpers: HelpersStatic;
-	to(element: string | Element): { addFileView(files: unknown[], onFileClick?: () => void, onFileDoubleClick?: () => void): void };
+	to(element: string | Element): UIBuilder;
 	open(path: string | File): void;
 }
