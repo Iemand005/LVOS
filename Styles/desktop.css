@@ -809,6 +809,8 @@ aside#charms form {
 
 	bottom: 0;
 
+	pointer-events: none;
+
 	
 	/* padding: 10px 0; */
 }
@@ -823,6 +825,7 @@ desktop #launchpad {
 	display: block;
 
 	opacity: 1;
+	pointer-events: all;
 }
 
 #launchpad.blur,
