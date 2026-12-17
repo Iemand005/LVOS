@@ -194,6 +194,8 @@
 		});
 		var up = document.querySelector('nav button[aria-label="Up"]');
 		if (up) up.addEventListener("click", function () { goTo(parentPath(currentPath), true); });
+		var refresh = document.querySelector('nav button[aria-label="Refresh"]');
+		if (refresh) refresh.addEventListener("click", function () { goTo(currentPath, false); });
 
 		if (searchInput) {
 			searchInput.addEventListener("input", function () {
