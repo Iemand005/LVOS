@@ -547,7 +547,13 @@ VulpOS.prototype._initFileSystem = function () {
 	var self = this;
 	var fs = this.fs;
 	if (!fs) return;
-	fs.mount("/", createMemoryDriver(), function () {
+	var rootDriver = null;
+	try { if (window.indexedDB) rootDriver = createIndexedDBDriver("VulpOS_RootFS", "nodes", { persistent: true }); } catch (ex) { rootDriver = null; }
+	if (!rootDriver) {
+		try { if (window.localStorage) rootDriver = createLocalStorageDriver("rootvfs:"); } catch (ex2) { rootDriver = null; }
+	}
+	if (!rootDriver) rootDriver = createMemoryDriver();
+	fs.mount("/", rootDriver, function () {
 		fs.mkdirp("/apps", function () {
 			fs.mount("/apps", createAppFS(function () {
 				return (self.am && self.am.apps) || (window.appManager && window.appManager.apps) || {};

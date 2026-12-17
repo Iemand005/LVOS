@@ -16,7 +16,7 @@ test('explorer shows the navigation shell, file view and status count', async ({
 
 	const frame = vulpOS.page.frameLocator('iframe[src*="explorer.html"]');
 	await expect(frame.locator('script[src*="Messenger.js"]')).toHaveCount(1);
-	await expect(frame.locator('header nav button')).toHaveCount(4);
+	await expect(frame.locator('header nav button')).toHaveCount(5);
 	await expect(frame.locator('#address')).toBeVisible();
 	await expect(frame.locator('#search')).toBeVisible();
 	await expect(frame.locator('#file-view .file-item')).toHaveCount(4);
