@@ -204,6 +204,15 @@
 			});
 		}
 
+		if (address) {
+			address.addEventListener("keydown", function (ev) {
+				if (ev.key === "Enter") {
+					ev.preventDefault();
+					goTo(address.value, true);
+				}
+			});
+		}
+
 		if (viewSelect) {
 			viewSelect.addEventListener("change", function () {
 				viewMode = viewSelect.value || "grid";
