@@ -9,9 +9,16 @@ test('debug ctx new file', async ({ vulpOS }) => {
 	const frame = vulpOS.page.frameLocator('iframe[src*="explorer.html"]');
 	await vulpOS.page.waitForTimeout(1000);
 
+	const parentCM = await vulpOS.page.evaluate(() => typeof (window as any).os?.ContextMenu);
+	console.log('PARENT OS ContextMenu type:', parentCM);
+	const same = await vulpOS.page.evaluate(() => {
+		const f = document.querySelector('iframe[src*="explorer.html"]') as HTMLIFrameElement;
+		return f && f.contentWindow ? (f.contentWindow as any).os === window.os : 'no';
+	});
+	console.log('SAME OS REF:', same);
 	const f = vulpOS.page.frames().find(x => x.url().includes('explorer.html'))!;
 	const hasCM = await f.evaluate(() => typeof (window as any).os?.ContextMenu);
-	console.log('OS ContextMenu type:', hasCM);
+	console.log('FRAME OS ContextMenu type:', hasCM);
 
 	// navigate to root
 	await frame.locator('#address').fill('/');
