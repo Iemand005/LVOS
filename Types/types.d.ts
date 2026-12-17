@@ -29,6 +29,7 @@ interface Application {
 	screensaver?: boolean;
 	wallpaper?: boolean;
 	iconUrl?: string;
+	iconPixelated?: boolean;
 	accentColor?: string;
 	distSrc?: string;
 	altUrls?: string[];
