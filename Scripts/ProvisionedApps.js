@@ -77,7 +77,8 @@ var applications = [
 	provisionedApp("Tepartive.NET", "tepartive", "https://tepartive.net/"),
 	provisionedApp("ColourTool", "color-tool", "Applications/ColorTool/colors.html"),
 	provisionedApp("AIOne", "aione-web", "https://aione-web.pages.dev/"),
-	provisionedApp("Google", "google", "https://www.google.com/webhp?igu=1", { iconUrl: "https://www.google.com/favicon.ico" })
+	provisionedApp("Google", "google", "https://www.google.com/webhp?igu=1", { iconUrl: "https://www.google.com/favicon.ico" }),
+	provisionedApp("Wikipedia", "wikipedia", "https://wikipedia.org/", { iconUrl: "https://wikipedia.org/static/images/icons/wikipedia.png" })
 ];
 
 /** @type {Application[]} */
