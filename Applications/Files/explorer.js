@@ -246,15 +246,28 @@
 		}
 
 		var contextMenu = null;
-		if (os && typeof os.ContextMenu === "function") contextMenu = new os.ContextMenu();
-		if (contextMenu) {
-			document.addEventListener("contextmenu", function (ev) {
-				ev.preventDefault();
-				contextMenu.setItems([{ label: "New file", onClick: createNewFile }]);
-				contextMenu.open(ev.clientX, ev.clientY);
-			});
-			document.addEventListener("mousedown", function () { contextMenu.close(); });
+		function getContextMenu() {
+			if (contextMenu) return contextMenu;
+			if (os && typeof os.ContextMenu === "function") {
+				contextMenu = new os.ContextMenu();
+				if (contextMenu && contextMenu.element && !contextMenu.element.parentNode) {
+				console.log("appending context menu", contextMenu.element.tagName);
+				document.body.appendChild(contextMenu.element);
+			}
+			console.log("cm element:", contextMenu && contextMenu.element && contextMenu.element.outerHTML);
+			console.log("cm element classes:", contextMenu && contextMenu.element && contextMenu.element.className);
+			console.log("cm element parent:", contextMenu && contextMenu.element && contextMenu.element.parentNode && contextMenu.element.parentNode.nodeName);
+			}
+			return contextMenu;
 		}
+		document.addEventListener("contextmenu", function (ev) {
+			var cm = getContextMenu();
+			if (!cm) return;
+			ev.preventDefault();
+			cm.setItems([{ label: "New file", onClick: createNewFile }]);
+			cm.open(ev.clientX, ev.clientY);
+		});
+		document.addEventListener("mousedown", function () { if (contextMenu) contextMenu.close(); });
 
 		applyViewMode();
 

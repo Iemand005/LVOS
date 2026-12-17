@@ -1,4 +1,4 @@
-import { test, expect } from './VulpOSTester';
+import { test } from './VulpOSTester';
 
 test.use({ headless: true, channel: 'chrome' });
 
@@ -7,18 +7,9 @@ test('debug ctx new file', async ({ vulpOS }) => {
 	await vulpOS.launchWindow(dialog);
 	await vulpOS.assertWindowOpen(dialog);
 	const frame = vulpOS.page.frameLocator('iframe[src*="explorer.html"]');
-	await vulpOS.page.waitForTimeout(1000);
-
-	const parentCM = await vulpOS.page.evaluate(() => typeof (window as any).os?.ContextMenu);
-	console.log('PARENT OS ContextMenu type:', parentCM);
-	const same = await vulpOS.page.evaluate(() => {
-		const f = document.querySelector('iframe[src*="explorer.html"]') as HTMLIFrameElement;
-		return f && f.contentWindow ? (f.contentWindow as any).os === window.os : 'no';
-	});
-	console.log('SAME OS REF:', same);
 	const f = vulpOS.page.frames().find(x => x.url().includes('explorer.html'))!;
-	const hasCM = await f.evaluate(() => typeof (window as any).os?.ContextMenu);
-	console.log('FRAME OS ContextMenu type:', hasCM);
+	await vulpOS.page.waitForTimeout(1000);
+	vulpOS.page.on('console', msg => console.log('PAGE:', msg.text()));
 
 	// navigate to root
 	await frame.locator('#address').fill('/');
@@ -29,8 +20,12 @@ test('debug ctx new file', async ({ vulpOS }) => {
 
 	await frame.locator('#file-view').click({ button: 'right' });
 	await vulpOS.page.waitForTimeout(500);
-	const menuVisible = await frame.locator('.context-menu.open').count();
-	console.log('MENU OPEN:', menuVisible);
+	const jsCount = await f.evaluate(() => document.querySelectorAll('.context-menu').length);
+	console.log('JS .context-menu count:', jsCount);
+	const openCount = await f.evaluate(() => document.querySelectorAll('.context-menu.open').length);
+	console.log('JS .context-menu.open count:', openCount);
+	const html = await frame.locator('body').innerHTML();
+	console.log('BODY HAS CONTEXT-MENU:', html.includes('context-menu'));
 	await frame.locator('.context-menu button').first().click();
 	await vulpOS.page.waitForTimeout(1000);
 	const after = await frame.locator('#file-count').textContent();
