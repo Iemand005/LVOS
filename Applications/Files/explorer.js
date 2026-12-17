@@ -233,7 +233,6 @@
 						return;
 					}
 					os.fs.write(full, "", {}, function (writeErr) {
-						console.log("write result", writeErr, full);
 						if (writeErr) {
 							console.error("Could not create file", writeErr);
 							setStatus("Could not create file");
@@ -264,7 +263,10 @@
 			cm.setItems([{ label: "New file", onClick: createNewFile }]);
 			cm.open(ev.clientX, ev.clientY);
 		});
-		document.addEventListener("mousedown", function () { if (contextMenu) contextMenu.close(); });
+					document.addEventListener("mousedown", function (ev) {
+				if (contextMenu && contextMenu.element && contextMenu.element.contains(ev.target)) return;
+				if (contextMenu) contextMenu.close();
+			});
 
 		applyViewMode();
 
