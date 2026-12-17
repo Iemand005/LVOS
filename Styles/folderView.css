@@ -39,8 +39,8 @@
 	max-width: 100%;
     text-overflow: ellipsis;
     overflow: hidden;
-    /* overflow-y: visible; */
-    height: fit-content;
+	
+	line-height: 16px;
 }
 
 .folder-content li img {
