@@ -454,6 +454,8 @@ interface VulpOS {
 	flags: Flags;
 	Helpers: typeof Helpers;
 	UIBuilder: typeof UIBuilder;
+	graphics: GraphicsAPI;
+	requestGraphics(cb?: (api: GraphicsAPI) => void): GraphicsAPI;
 	ui: {
 		UI: any;
 		Tab: any;

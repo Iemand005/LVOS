@@ -58,12 +58,15 @@
 	<script src="./Scripts/Extensions/Jelly.js" defer></script>
 	<script src="./Scripts/Extensions/WindowReaper.js" defer></script>
 	<script src="./Scripts/Extensions/WindowTweaker.js" defer></script>
-	<!-- For screenshotting -->
+	<!-- For screenshotting: the graphics libraries are shared via `os.graphics`,
+	     and the screenshot tool itself is a deferred OS extension. -->
 	<script src="Scripts/ElementPicker.js" defer></script>
 	<script src="Scripts/WebGraphics/Graphics.js" defer></script>
+	<script src="Scripts/WebGraphics/Graphics2D.js" defer></script>
 	<script src="Scripts/WebGraphics/Graphics3D.js" defer></script>
+	<script src="Scripts/WebGraphics/OSGraphics.js" defer></script>
 	<script src="Scripts/WebGraphics/HTMLInCanvas.js" defer></script>
-	<script src="Scripts/WebGraphics/ScreenShooter.js" defer></script>
+	<script src="./Scripts/Extensions/ScreenShooter.js" defer></script>
 	<!--  -->
 
 	<!-- Open Graph / Social embed info (Discord, Facebook, WhatsApp...) -->

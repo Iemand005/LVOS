@@ -8,8 +8,8 @@ test.use({ headless: true, channel: 'chrome' });
 /**
  * Boots the built Dist bundle straight from disk and checks that the scripts that
  * used to live in index.html are available: ScrollTabs and ElementPicker are part
- * of the bundle, while WebGraphics (only needed for the screenshot tool) is loaded
- * as separate deferred scripts.
+ * of the bundle, while WebGraphics is compiled into deferred library bundles and
+ * the screenshot tool is a deferred extension that uses `os.graphics`.
  */
 test('dist bundle boots with all index.html-only scripts available', async ({ page }) => {
 	const pageErrors: string[] = [];
@@ -19,6 +19,12 @@ test('dist bundle boots with all index.html-only scripts available', async ({ pa
 
 	await page.waitForFunction(() => Boolean((window as any).desktopManager), null, { timeout: 15000 })
 		.catch(() => {});
+	await page.waitForFunction(() => (window as any).os?.graphics?.ready === true, null, { timeout: 15000 })
+		.catch(() => {});
+	await page.waitForFunction(() => Boolean((window as any).windowManager?.getExtension?.('screen-shooter')), null, { timeout: 15000 })
+		.catch(() => {});
+	await page.waitForFunction(() => (window as any).os?.graphics?.screenshotReady === true, null, { timeout: 15000 })
+		.catch(() => {});
 
 	const names = [
 		'windowManager',
@@ -27,6 +33,7 @@ test('dist bundle boots with all index.html-only scripts available', async ({ pa
 		'Tab',
 		'ScreenShooter',
 		'CanvasMaker',
+		'Graphics2D',
 		'Graphics3D',
 		'GraphicsBase',
 		'ElementPicker',
@@ -46,6 +53,7 @@ test('dist bundle boots with all index.html-only scripts available', async ({ pa
 	expect(globals.Tab, 'Tab was not available').toBe('function');
 	expect(globals.ScreenShooter, 'ScreenShooter was not available').toBe('function');
 	expect(globals.CanvasMaker, 'CanvasMaker was not available').toBe('function');
+	expect(globals.Graphics2D, 'Graphics2D was not available').toBe('function');
 	expect(globals.Graphics3D, 'Graphics3D was not available').toBe('function');
 	expect(globals.GraphicsBase, 'GraphicsBase was not available').toBe('function');
 	expect(globals.ElementPicker, 'ElementPicker was not available').toBe('function');
@@ -54,6 +62,62 @@ test('dist bundle boots with all index.html-only scripts available', async ({ pa
 		/TabScroller|ScreenShooter|CanvasMaker|Graphics3D|ElementPicker|is not defined/.test(message)
 	);
 	expect(fatal, 'bundle threw for a script that should be embedded:\n' + fatal.join('\n')).toEqual([]);
+
+	const api = await page.evaluate(() => {
+		const graphics = (window as any).os.graphics;
+		return {
+			ready: graphics.ready,
+			canvasReady: graphics.canvasReady,
+			screenshotReady: graphics.screenshotReady,
+			Graphics: typeof graphics.Graphics,
+			Graphics2D: typeof graphics.Graphics2D,
+			Graphics3D: typeof graphics.Graphics3D,
+			CanvasMaker: typeof graphics.CanvasMaker,
+			ScreenShooter: typeof graphics.ScreenShooter,
+			screenShooterExtension: Boolean((window as any).windowManager.getExtension('screen-shooter')),
+		};
+	});
+
+	expect(api.ready, 'os.graphics was not published').toBe(true);
+	expect(api.canvasReady, 'CanvasMaker was not published').toBe(true);
+	expect(api.screenshotReady, 'ScreenShooter was not published').toBe(true);
+	expect(api.Graphics, 'os.graphics.Graphics missing').toBe('function');
+	expect(api.Graphics2D, 'os.graphics.Graphics2D missing').toBe('function');
+	expect(api.Graphics3D, 'os.graphics.Graphics3D missing').toBe('function');
+	expect(api.CanvasMaker, 'os.graphics.CanvasMaker missing').toBe('function');
+	expect(api.ScreenShooter, 'os.graphics.ScreenShooter missing').toBe('function');
+	expect(api.screenShooterExtension, 'screen-shooter extension did not register').toBe(true);
+});
+
+test('the graphics libraries are compiled into separate deferred bundles', () => {
+	const pageHtml = readFileSync(resolve('Dist/index.html'), 'utf8');
+	const extension = readFileSync(resolve('Dist/Scripts/Extensions/ScreenShooter.js'), 'utf8');
+	const graphics = resolve('Dist/Scripts/WebGraphics/graphics.dist.js');
+	const htmlInCanvas = resolve('Dist/Scripts/WebGraphics/html-in-canvas.dist.js');
+	const screenShooter = resolve('Dist/Scripts/WebGraphics/screen-shooter.dist.js');
+
+	expect(existsSync(graphics), 'graphics bundle is missing from the dist folder').toBe(true);
+	expect(existsSync(htmlInCanvas), 'html-in-canvas bundle is missing from the dist folder').toBe(true);
+	expect(existsSync(screenShooter), 'screen-shooter bundle is missing from the dist folder').toBe(true);
+	expect(pageHtml).toContain('<script src="./Scripts/WebGraphics/graphics.dist.js" defer></script>');
+	expect(pageHtml).toContain('<script src="./Scripts/WebGraphics/html-in-canvas.dist.js" defer></script>');
+	expect(pageHtml).toContain('<script src="./Scripts/Extensions/ScreenShooter.js" defer></script>');
+
+	// The screenshot class is a library file requested by the extension, not a
+	// script that the page loads on its own.
+	expect(pageHtml).not.toContain('screen-shooter.dist.js');
+	expect(extension).toContain('screen-shooter.dist.js');
+
+	const graphicsCode = readFileSync(graphics, 'utf8');
+	const canvasCode = readFileSync(htmlInCanvas, 'utf8');
+	const shooterCode = readFileSync(screenShooter, 'utf8');
+	expect(graphicsCode).toContain('GraphicsBase');
+	expect(graphicsCode).toContain('Graphics2D');
+	expect(graphicsCode).toContain('Graphics3D');
+	expect(canvasCode).toContain('CanvasMaker');
+	expect(shooterCode).toContain('class ScreenShooter');
+	expect(graphicsCode + canvasCode).not.toContain('class ScreenShooter');
+	expect(extension).not.toContain('class ScreenShooter');
 });
 
 /**
@@ -99,6 +163,19 @@ test('the dist loads the extensions as separate deferred scripts', async ({ page
  * The type declarations are only needed to type check the sources. The dist
  * folder runs in a browser, so it should not carry them.
  */
+test('the screenshot extension installs the Shift+S picker', async ({ page }) => {
+	await page.goto(pathToFileURL(resolve('Dist/index.html')).href);
+	await page.waitForFunction(() => (window as any).os?.graphics?.ready === true, null, { timeout: 15000 });
+	await page.waitForFunction(() => Boolean((window as any).windowManager?.getExtension?.('screen-shooter')), null, { timeout: 15000 });
+	await page.waitForFunction(() => (window as any).os?.graphics?.screenshotReady === true, null, { timeout: 15000 });
+
+	await page.keyboard.press('Shift+S');
+	await page.waitForFunction(() => document.body.classList.contains('picking'), null, { timeout: 5000 });
+
+	await page.keyboard.press('Escape');
+	await page.waitForFunction(() => !document.body.classList.contains('picking'), null, { timeout: 5000 });
+});
+
 test('the dist folder holds no type declarations', () => {
 	/** @param {string} folder */
 	const typeDeclarations = (folder: string): string[] => {

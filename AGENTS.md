@@ -62,6 +62,8 @@ Guidance for agents working in this repository (LVOS / VulpOS).
 
 ## Notes
 
+- WebGraphics is built into deferred libraries: `Dist/Scripts/WebGraphics/graphics.dist.js` (`GraphicsBase`/`Graphics`, `Graphics2D`, `Graphics3D`), `html-in-canvas.dist.js` (`CanvasMaker`) and `screen-shooter.dist.js` (`ScreenShooter`). They publish their constructors on `os.graphics`; apps can wait with `os.graphics.whenReady(cb)` / `whenCanvasReady(cb)` / `whenScreenshotReady(cb)` or `os.requestGraphics(cb)`.
+- The screenshot tool is a deferred LVOS extension (`Scripts/Extensions/ScreenShooter.js`): it registers `Shift+S` and injects the WebGraphics `ScreenShooter` library on request; the class itself stays in `Scripts/WebGraphics/ScreenShooter.js` and is never baked into a bundle.
 - Multi-instance apps: set `multiple: true` on an app in `ProvisionedApps.js`.
   Icon clicks and drops then spawn extra windows (`WindowManager.spawnApp`) with
   unique ids (`app#2`, `app#3`, ...); plain apps keep reusing their one window.

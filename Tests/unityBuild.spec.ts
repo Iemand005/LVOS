@@ -36,18 +36,30 @@ test('unity build boots from one HTML file with no script or stylesheet requests
 		await page.goto(pathToFileURL(join(out, 'index.html')).href);
 		await page.waitForFunction(() => Boolean((window as any).windowManager), null, { timeout: 15000 })
 			.catch(() => {});
+		await page.waitForFunction(() => (window as any).os?.graphics?.ready === true, null, { timeout: 15000 })
+			.catch(() => {});
+		await page.waitForFunction(() => Boolean((window as any).windowManager?.getExtension?.('screen-shooter')), null, { timeout: 15000 })
+			.catch(() => {});
+		await page.waitForFunction(() => (window as any).os?.graphics?.screenshotReady === true, null, { timeout: 15000 })
+			.catch(() => {});
 
 		const state = await page.evaluate(() => ({
 			windowManager: typeof (window as any).windowManager,
 			desktopManager: typeof (window as any).desktopManager,
 			mica: (window as any).windowManager?.extensions?.some((extension: any) => extension.id === 'mica'),
+			graphicsReady: (window as any).os?.graphics?.ready,
+			canvasReady: (window as any).os?.graphics?.canvasReady,
+			screenshotReady: (window as any).os?.graphics?.screenshotReady,
 			screenShooter: typeof (0, eval)('ScreenShooter')
 		}));
 
 		expect(state.windowManager, 'the inlined bundle did not boot').not.toBe('undefined');
 		expect(state.desktopManager, 'the inlined bundle did not boot the desktop').not.toBe('undefined');
 		expect(state.mica, 'the inlined extension did not register').toBe(true);
-		expect(state.screenShooter, 'the inlined WebGraphics script is missing').toBe('function');
+		expect(state.graphicsReady, 'the inlined graphics library is missing').toBe(true);
+		expect(state.canvasReady, 'the inlined html-in-canvas library is missing').toBe(true);
+		expect(state.screenshotReady, 'the inlined screenshot library is missing').toBe(true);
+		expect(state.screenShooter, 'the inlined ScreenShooter class is missing').toBe('function');
 		expect(errors.filter((message) => /is not defined|TabScroller|ScreenShooter|Graphics3D/.test(message)))
 			.toEqual([]);
 

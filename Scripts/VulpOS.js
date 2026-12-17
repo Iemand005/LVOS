@@ -422,17 +422,94 @@ UIBuilder.prototype.addNotificationView = function (n) {
 
 //#region VulpOS
 
+/**
+ * Shared handle for the optional WebGraphics libraries. The libraries are
+ * loaded deferred, after the OS object exists, and publish their constructors
+ * here so apps can request them without depending on load order.
+ * @constructor
+ */
+function GraphicsAPIBridge() {
+	/** @type {boolean} */
+	this.ready = false;
+	/** @type {boolean} */
+	this.canvasReady = false;
+	/** @type {boolean} */
+	this.screenshotReady = false;
+	/** @type {Function | null} */
+	this.Graphics = null;
+	/** @type {Function | null} */
+	this.GraphicsBase = null;
+	/** @type {Function | null} */
+	this.Graphics2D = null;
+	/** @type {Function | null} */
+	this.Graphics3D = null;
+	/** @type {Function | null} */
+	this.CanvasMaker = null;
+	/** @type {Function | null} */
+	this.ScreenShooter = null;
+	/** @type {((api: GraphicsAPI)=>void)[]} */
+	this._readyCallbacks = [];
+	/** @type {((api: GraphicsAPI)=>void)[]} */
+	this._canvasCallbacks = [];
+	/** @type {((api: GraphicsAPI)=>void)[]} */
+	this._screenshotCallbacks = [];
+}
+
+GraphicsAPIBridge.prototype.whenReady = function (cb) {
+	if (typeof cb !== "function") return;
+	if (this.ready) cb(this);
+	else this._readyCallbacks.push(cb);
+};
+
+GraphicsAPIBridge.prototype.whenCanvasReady = function (cb) {
+	if (typeof cb !== "function") return;
+	if (this.canvasReady) cb(this);
+	else this._canvasCallbacks.push(cb);
+};
+
+GraphicsAPIBridge.prototype._resolve = function () {
+	if (this.ready) return;
+	this.ready = true;
+	var callbacks = this._readyCallbacks;
+	this._readyCallbacks = [];
+	for (var i = 0; i < callbacks.length; i++) callbacks[i](this);
+};
+
+GraphicsAPIBridge.prototype._resolveCanvas = function () {
+	if (this.canvasReady) return;
+	this.canvasReady = true;
+	var callbacks = this._canvasCallbacks;
+	this._canvasCallbacks = [];
+	for (var i = 0; i < callbacks.length; i++) callbacks[i](this);
+};
+
+GraphicsAPIBridge.prototype.whenScreenshotReady = function (cb) {
+	if (typeof cb !== "function") return;
+	if (this.screenshotReady) cb(this);
+	else this._screenshotCallbacks.push(cb);
+};
+
+GraphicsAPIBridge.prototype._resolveScreenshot = function () {
+	if (this.screenshotReady) return;
+	this.screenshotReady = true;
+	var callbacks = this._screenshotCallbacks;
+	this._screenshotCallbacks = [];
+	for (var i = 0; i < callbacks.length; i++) callbacks[i](this);
+};
+
 /** @param {Flags} flags */
 function VulpOS(flags) {
 	this.wm = new WindowManager;
 	this.fs = new OmniFS();
 	this.am = window.appManager;
-	this.flags = flags;
+	this.flags = typeof flags !== "undefined" ? flags : {};
 	this.Helpers = Helpers;
 	/** @class */
 	this.UIBuilder = UIBuilder;
 	/** Shared UI components (TabScroller, Tab, ...) sourced from WebUI. */
 	this.ui = {};
+	/** Shared WebGraphics constructors, published by the deferred libraries. */
+	this.graphics = new GraphicsAPIBridge;
 	this._layoutReady = false;
 	this._layoutQueue = [];
 	this._layoutWatchers = {};
@@ -441,6 +518,16 @@ function VulpOS(flags) {
 	this._mountConfig();
 	this._initFileSystem();
 }
+
+/**
+ * Convenience for apps: request the shared graphics API, optionally with a
+ * callback that runs as soon as the deferred graphics bundle is ready.
+ * @param {(api: GraphicsAPI)=>void} [cb]
+ */
+VulpOS.prototype.requestGraphics = function (cb) {
+	this.graphics.whenReady(cb);
+	return this.graphics;
+};
 
 VulpOS.prototype._initFileSystem = function () {
 	var self = this;

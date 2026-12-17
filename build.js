@@ -130,14 +130,12 @@ const PAGES = {
 	"index.html": {
 		source: "index.html",
 		script: "desktop.dist.js",
-		// Optional feature scripts loaded separately (deferred) instead of being
-		// bundled. WebGraphics is only needed for the screenshot tool, so it stays
-		// out of the main bundle and its 3D/GLSL code is never parsed on boot.
+		// Optional libraries loaded separately (deferred) instead of being baked
+		// into the main bundle. They publish their constructors on `os.graphics`
+		// so apps and extensions can request them after the OS has booted.
 		extras: [
-			"Scripts/WebGraphics/Graphics.js",
-			"Scripts/WebGraphics/Graphics3D.js",
-			"Scripts/WebGraphics/HTMLInCanvas.js",
-			"Scripts/WebGraphics/ScreenShooter.js"
+			"Scripts/WebGraphics/graphics.dist.js",
+			"Scripts/WebGraphics/html-in-canvas.dist.js"
 		]
 	},
 	"mobile.html": { source: "mobile.html", script: "mobile.dist.js" }
@@ -156,6 +154,28 @@ const EXTENSIONS_FOLDER = "Scripts/Extensions";
  * without checking the dependency graph (e.g. Reflector must precede
  * DesktopManager, index.js must be last).
  */
+/**
+ * Optional library bundles. These are compiled from the same globals-based
+ * sources as the main bundles, but loaded deferred after the OS object exists.
+ * They are never part of the IE8 build: WebGraphics needs classes/canvas APIs
+ * that the legacy bundle deliberately leaves out.
+ */
+const LIBRARIES = {
+	"Scripts/WebGraphics/graphics.dist.js": [
+		"WebGraphics/Graphics.js",     // GraphicsBase
+		"WebGraphics/Graphics2D.js",
+		"WebGraphics/Graphics3D.js",
+		"WebGraphics/OSGraphics.js"    // publish on os.graphics
+	],
+	"Scripts/WebGraphics/html-in-canvas.dist.js": [
+		"WebGraphics/HTMLInCanvas.js"  // CanvasMaker, published on os.graphics
+	],
+	// Loaded on demand by the screenshot extension, not by the page itself.
+	"Scripts/WebGraphics/screen-shooter.dist.js": [
+		"WebGraphics/ScreenShooter.js" // ScreenShooter class from the library
+	]
+};
+
 const BUNDLES = {
 	"desktop.dist.js": [
 		"CustomPrototypes.js", // shared prototypes + "use strict" prologue
@@ -172,8 +192,7 @@ const BUNDLES = {
 		"DesktopManager.js",
 		"Settings.js",
 		"ProvisionedApps.js",
-		"Console.js",
-		"index.js"             // boot, last
+		"Console.js"
 	],
 	"mobile.dist.js": [
 		"CustomPrototypes.js",
@@ -184,8 +203,7 @@ const BUNDLES = {
 		"Messenger.js",
 		"Settings.js",
 		"ProvisionedApps.js",
-		"Mobile.js",
-		"index.js"             // boot, last
+		"Mobile.js"
 	]
 };
 
@@ -358,6 +376,9 @@ function writeServiceWorker(dist) {
 }
 
 const UNITY_NOMODULE_SCRIPTS = ["Scripts/LegacyPolyfills.js", "Scripts/Animation.js"];
+// The unity page has no external files to request, so the screenshot class that
+// the extension would otherwise inject must be inlined with the other extras.
+const UNITY_EXTRA_LIBRARIES = ["Scripts/WebGraphics/screen-shooter.dist.js"];
 
 /** @param {string} code */
 function escapeInlineScript(code) {
@@ -458,10 +479,13 @@ async function writeUnityPage(dist) {
 	scripts.push({ code: escapeInlineScript(readFileSync(bundlePath, "utf8")), nomodule: false });
 
 	const extraScripts = (config.extras || [])
+		.concat(UNITY_EXTRA_LIBRARIES)
 		.concat(getExtensionScripts(src))
 		.concat(UNITY_NOMODULE_SCRIPTS);
 	for (const extra of extraScripts) {
-		const full = join(ROOT, extra);
+		// Source extras live in the repo; compiled library bundles live in dist.
+		const sourcePath = join(ROOT, extra);
+		const full = existsSync(sourcePath) ? sourcePath : join(dist, extra);
 		if (!existsSync(full)) {
 			console.warn("Script not found, skipping: " + extra);
 			continue;
@@ -799,6 +823,25 @@ export default async function build(options) {
 		);
 	}
 
+	for (const [outfile, files] of Object.entries(LIBRARIES)) {
+		const group = readGroup(files, mergeProps, false);
+		const result = await esbuild.transform(group.code, {
+			minify: !noMinify,
+			target: "esnext",
+			legalComments: "none"
+		});
+		const outPath = join(dist, outfile);
+		mkdirSync(dirname(outPath), { recursive: true });
+		writeFileSync(outPath, result.code);
+		const bytes = Buffer.byteLength(result.code);
+		console.log(
+			(noMinify ? "[dev ] " : "[dist] ") +
+			outfile.padEnd(42) +
+			" -> " +
+			(bytes / 1024).toFixed(1) + " KB (" + files.length + " files)"
+		);
+	}
+
 	if (withAssets) copyAssets(dist);
 	writePages(dist, ie8);
 	writeServiceWorker(dist);
@@ -809,6 +852,8 @@ export default async function build(options) {
 
 export {
 	BUNDLES,
+	LIBRARIES,
+	UNITY_EXTRA_LIBRARIES,
 	PAGES,
 	ROOT,
 	UNITY_NOMODULE_SCRIPTS,

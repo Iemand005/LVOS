@@ -1057,40 +1057,8 @@ if (wallpaper) {
 	wallpaper.ondrop = function(ev) { ev.preventDefault(); };
 }
 
-// WebGraphics is loaded separately (deferred) and may be absent on some pages, so the
-// screenshot helper is created on first use instead of at boot.
-/** @type {ScreenShooter | null} */
-var screenShooter = null;
-function getScreenShooter() {
-	if (screenShooter) return screenShooter;
-	if (typeof ScreenShooter === "undefined") return null;
-	return screenShooter = new ScreenShooter;
-}
-
-
-function initScreenShooterPicker() {
-	if (!("ElementPicker" in window)) return;
-	var picker = new ElementPicker({
-		onSelect: function (el) {
-			var shooter = getScreenShooter();
-			if (shooter) shooter.screenshotElement(el);
-		},
-		onMove: function(el) {
-			if (el.nodeName === "ARTICLE") {
-				var dialog = windowManager.getWindowOwningElement(el);
-				if (dialog && dialog.target) this.highlight(dialog.target);
-			}
-			else this.highlight(el);
-			// console.log(el)
-			return true;
-		}
-	});
-	picker.register();
-}
-
-if (document.readyState === "loading")
-	document.addEventListener("DOMContentLoaded", initScreenShooterPicker, false);
-else
-	initScreenShooterPicker();
+// The screenshot tool lives in Scripts/Extensions/ScreenShooter.js. It is
+// deferred-loaded by the page and registers its own Shift+S picker once the
+// shared `os.graphics` libraries are ready.
 
 
