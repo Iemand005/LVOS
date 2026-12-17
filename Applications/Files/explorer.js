@@ -15,6 +15,10 @@
 		var searchInput = /** @type {HTMLInputElement | null} */ (document.getElementById("search"));
 		/** @type {string} */
 		var searchQuery = "";
+		/** @type {HTMLSelectElement | null} */
+		var viewSelect = /** @type {HTMLSelectElement | null} */ (document.getElementById("view"));
+		/** @type {string} */
+		var viewMode = "grid";
 		/** @type {string[]} */
 		var history = [];
 		var historyIndex = -1;
@@ -38,6 +42,21 @@
 				item.classList.toggle("search-hidden", !match);
 				item.classList.toggle("hidden", !match);
 			});
+		}
+		var VIEW_CLASSES = ["list", "list-view", "view-list", "listview", "grid", "grid-view", "view-grid", "gridview", "icons"];
+		function viewClassesFor(mode) {
+			if (mode === "list") return ["list", "list-view", "view-list", "listview"];
+			return ["grid", "grid-view", "view-grid", "gridview", "icons"];
+		}
+		function applyViewMode() {
+			var toAdd = viewClassesFor(viewMode);
+			function applyTo(el) {
+				if (!el || !el.classList) return;
+				VIEW_CLASSES.forEach(function (c) { el.classList.remove(c); });
+				toAdd.forEach(function (c) { el.classList.add(c); });
+			}
+			applyTo(view);
+			view.querySelectorAll("ul").forEach(applyTo);
 		}
 		function normalizePath(path) {
 			if (!os || !os.fs || typeof os.fs.normalize !== "function") return path || "/";
@@ -118,6 +137,7 @@
 					};
 				}), undefined, undefined, { folder: path, icons: icons || {} });
 				applySearchFilter();
+				applyViewMode();
 				if (entries.length) updateCount();
 				else setStatus("0 items");
 			}
@@ -179,6 +199,15 @@
 				applySearchFilter();
 			});
 		}
+
+		if (viewSelect) {
+			viewSelect.addEventListener("change", function () {
+				viewMode = viewSelect.value || "grid";
+				applyViewMode();
+			});
+		}
+
+		applyViewMode();
 
 		var started = false;
 		function openRequestedPath(file, path) {

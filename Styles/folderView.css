@@ -82,3 +82,41 @@
 	background-color: #007cff30;
 	pointer-events: none;
 }
+
+/* List view: override the inline absolute positioning with relative. */
+.list .file-item,
+.list-view .file-item,
+.view-list .file-item,
+.listview .file-item,
+.list .file-item.placed,
+.list-view .file-item.placed,
+.view-list .file-item.placed,
+.listview .file-item.placed {
+	position: relative !important;
+	top: auto !important;
+	left: auto !important;
+	margin: 0 !important;
+}
+
+.list .file-item,
+.list-view .file-item,
+.view-list .file-item,
+.listview .file-item {
+	width: 100%;
+	height: auto;
+	flex-direction: row;
+	justify-content: flex-start;
+	align-items: center;
+	text-align: left;
+}
+
+.list ul,
+.list-view ul,
+.view-list ul,
+.listview ul,
+ul.list,
+ul.list-view,
+ul.view-list,
+ul.listview {
+	flex-direction: column;
+}
