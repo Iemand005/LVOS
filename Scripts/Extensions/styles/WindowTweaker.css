@@ -80,6 +80,16 @@
 	margin: 0;
 }
 
+/* When captured by the ScreenShooter, the 3D transform can be flattened and
+   backface-visibility stops hiding the inactive face. Hide it explicitly. */
+.screenshooter-capture .window-tweaker-flipper:not(.flipped) .window-tweaker-back {
+	visibility: hidden;
+}
+
+.screenshooter-capture .window-tweaker-flipper.flipped .window-tweaker-front {
+	visibility: hidden;
+}
+
 .window-tweaker-back p {
 	margin: 0;
 	opacity: 0.8;
