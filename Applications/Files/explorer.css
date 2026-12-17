@@ -73,16 +73,13 @@ main {
 	min-height: 100%;
 }
 
-.folder-content li {
+.file-item {
 	border-bottom: 0;
-}
-
-.folder-content .file-item {
 	overflow: visible;
 }
 
-.folder-content .file-item.search-hidden,
-.folder-content .file-item.hidden {
+.file-item.search-hidden,
+.file-item.hidden {
 	display: none;
 }
 

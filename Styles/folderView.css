@@ -18,8 +18,8 @@
 	list-style: none;
 }
 
-.folder-content li,
-.folder-content li:not(:last-of-type) {
+.file-item,
+.file-item:not(:last-of-type) {
 	display: flex;
 	flex: 0 0 auto;
 	flex-direction: column;
@@ -35,7 +35,7 @@
 	text-align: center;
 }
 
-.folder-content li label {
+.file-item label {
 	max-width: 100%;
     text-overflow: ellipsis;
     overflow: hidden;
@@ -45,33 +45,33 @@
 	font-size: smaller;
 }
 
-.folder-content li img {
+.file-item img {
 	width: 48px;
 	height: 48px;
 	object-fit: contain;
 }
 
-.folder-content .file-item {
+.file-item {
 	cursor: grab;
 	user-select: none;
 	-webkit-user-select: none;
 	overflow: hidden;
 }
 
-.folder-content .file-item:active {
+.file-item:active {
 	cursor: grabbing;
 }
 
-.folder-content .file-item.selected {
+.file-item.selected {
 	background: rgba(0, 120, 255, 0.35);
 	border-color: #0078ff;
 }
 
-.folder-content .file-item.dragging {
+.file-item.dragging {
 	opacity: 0.6;
 }
 
-.folder-content > .file-item.placed {
+.file-item.placed {
 	position: absolute;
 	margin: 0;
 }
