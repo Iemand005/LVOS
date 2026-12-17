@@ -42,7 +42,7 @@
 				if (file && typeof file.size === "number" && typeof URL.createObjectURL === "function") {
 					objectUrl = URL.createObjectURL(file);
 					image.src = objectUrl;
-					image.alt = file.name || "Opened image";
+					image.alt = (file && file.name) ? file.name : "Opened image";
 					return;
 				}
 
@@ -53,7 +53,17 @@
 				}
 			}
 
-			LVMessenger.registerFileOpenHandler(show);
+			function register() {
+				if (LVMessenger.registerFileOpenHandler(show)) return true;
+				return false;
+			}
+			if (!register()) {
+				var attempts = 0;
+				var timer = setInterval(function () {
+					attempts++;
+					if (register() || attempts > 20) clearInterval(timer);
+				}, 50);
+			}
 		})();
 	</script>
 </body>

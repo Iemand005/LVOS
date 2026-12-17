@@ -109,7 +109,7 @@ var applications = [
 	provisionedApp("Awolnation", "foxyz.awolnation", "https://open.spotify.com/embed/artist/4njdEjTnLfcGImKZu1iSrz", { iconUrl: "https://image-cdn-fa.spotifycdn.com/image/ab6761610000f17845ec07bbcf1fed2a4747e780" }),
 	provisionedApp("Yonkagor", "foxyz.yonka", "https://open.spotify.com/embed/artist/2M1EOE4J6tnaLCfMhE3eFq?utm_source=generator&si=49848b088d564beb", { iconUrl: "https://image-cdn-fa.spotifycdn.com/image/ab6761610000f1784b65d45e0dd9278e7520f880" }),
 	provisionedApp("Papa Roach", "foxyz.papa-roach", "https://open.spotify.com/embed/artist/4RddZ3iHvSpGV4dvATac9X", { iconUrl: "https://image-cdn-fa.spotifycdn.com/image/ab6761610000f17845ec07bbcf1fed2a4747e780" }),
-	provisionedApp("Monaco", "monaco", "./Applications/Monaco/monaco.html", { iconUrl: "https://code.visualstudio.com/favicon.ico", fileTypes: ["json", "js", "html", "css"] }),
+	provisionedApp("Monaco", "monaco", "./Applications/Monaco/monaco.html", { iconUrl: "https://code.visualstudio.com/favicon.ico", fileTypes: ["json", "js", "html", "css", "txt"] }),
 	provisionedApp("Furzona Lite", "furzona", "https://iemand005.github.io/FurzonaWeb", { iconUrl: "https://iemand005.github.io/FurzonaWeb/Logo.png" }),
 	provisionedApp("The Useless Web", "theuselessweb", "https://theuselessweb.com/"),
 	provisionedApp("Windows 95", "win95", "https://98.js.org/"),

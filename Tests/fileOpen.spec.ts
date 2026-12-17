@@ -78,6 +78,7 @@ test('photos is provisioned as the image handler and renders opened images', asy
 	);
 	expect(mappings).toEqual(['photos', 'photos', 'photos', 'photos', 'photos']);
 
+	await vulpOS.page.evaluate(() => window.windowManager.launchApp(window.appManager.getApp('photos')));
 	const dialog = await vulpOS.getWindow('photos');
 	await vulpOS.launchWindow(dialog);
 	await vulpOS.assertWindowOpen(dialog);
