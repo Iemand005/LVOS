@@ -548,7 +548,7 @@ if (window.os) window.os.settings = SettingsService;
 function loadElements() {
 	if (typeof flags !== "undefined") settings.loadFlags(flags);
 
-	if (!flags.bootAnimation) {
+	if (typeof flags === "undefined" || !flags.bootAnimation) {
 		var logo = document.getElementById("overlay");
 		// DesktopManager.
 		// desktopManager.

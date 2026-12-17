@@ -152,7 +152,7 @@ const EXTENSIONS_FOLDER = "Scripts/Extensions";
 /**
  * Ordered source lists per bundle. Order is load-critical; do not reorder
  * without checking the dependency graph (e.g. Reflector must precede
- * DesktopManager, index.js must be last).
+ * DesktopManager).
  */
 /**
  * Optional library bundles. These are compiled from the same globals-based
@@ -192,8 +192,7 @@ const BUNDLES = {
 		"DesktopManager.js",
 		"Settings.js",
 		"ProvisionedApps.js",
-		"Console.js",
-		"index.js"             // boot, last
+		"Console.js"
 	],
 	"mobile.dist.js": [
 		"CustomPrototypes.js",
@@ -204,8 +203,7 @@ const BUNDLES = {
 		"Messenger.js",
 		"Settings.js",
 		"ProvisionedApps.js",
-		"Mobile.js",
-		"index.js"             // boot, last
+		"Mobile.js"
 	]
 };
 

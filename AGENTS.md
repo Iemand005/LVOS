@@ -70,4 +70,4 @@ Guidance for agents working in this repository (LVOS / VulpOS).
 - Windows / PowerShell: `head`, `tail`, `grep`, `sed`, `wc` are not available as
   commands. Use `rg`, `Get-Content`, `Select-Object`, and the dedicated file tools.
 - Desktop source order matters: `Reflector.js` must precede `DesktopManager.js`
-  (it does `new Reflector` at load), and `index.js` boots last.
+  (it does `new Reflector` at load).
