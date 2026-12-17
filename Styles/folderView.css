@@ -41,6 +41,8 @@
     overflow: hidden;
 	
 	line-height: 16px;
+
+	font-size: smaller;
 }
 
 .folder-content li img {
