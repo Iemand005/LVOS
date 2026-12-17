@@ -7,6 +7,7 @@
 var frequencies = 1024;
 
 var micButton = document.getElementById("mic");
+var audioInputSelect = document.getElementById("audio-input");
 var dispAudioBtn = document.getElementById("display-audio");
 var auraButton = document.getElementById("aura-button");
 var virtualAudio = document.createElement("audio");
@@ -29,6 +30,33 @@ var circular = true;
 var clear = true;
 
 const media = new Media;
+
+function refreshAudioInputs() {
+	if (!audioInputSelect) return;
+	media.enumerateAudioInputs(function(inputs) {
+		var current = audioInputSelect.value;
+		audioInputSelect.innerHTML = "";
+		if (!inputs || !inputs.length) {
+			var opt = document.createElement("option");
+			opt.value = "";
+			opt.textContent = "Default microphone";
+			audioInputSelect.appendChild(opt);
+			return;
+		}
+		inputs.forEach(function(device, index) {
+			var opt = document.createElement("option");
+			opt.value = device.deviceId;
+			opt.textContent = device.label || ("Microphone " + (index + 1));
+			audioInputSelect.appendChild(opt);
+		});
+		if (current) audioInputSelect.value = current;
+	});
+}
+
+refreshAudioInputs();
+if (navigator.mediaDevices && navigator.mediaDevices.ondevicechange !== undefined) {
+	navigator.mediaDevices.ondevicechange = refreshAudioInputs;
+}
 /** @type {Aura | null} */
 let aura = null;
 
@@ -526,10 +554,12 @@ if (visualiser instanceof HTMLCanvasElement) {
 
 if (micButton)
 micButton.onclick = function(ev){
+	var deviceId = audioInputSelect ? audioInputSelect.value : "";
 	media.getMicrophoneStream(function(stream) {
 		audioVisualiser.initializeWithMediaStream(stream);
 		startAnimation();
-	});
+		refreshAudioInputs();
+	}, undefined, deviceId);
 }
 
 if (dispAudioBtn) dispAudioBtn.onclick = function() {
