@@ -7,6 +7,52 @@
 
 var dockAppList = document.getElementById("dockapplist");
 
+/** @param {string} id @returns {Application|null} */
+function findAppById(id) {
+	for (var i = 0; i < applications.length; i++) if (applications[i] && applications[i].id === id) return applications[i];
+	for (var i = 0; i < games.length; i++) if (games[i] && games[i].id === id) return games[i];
+	return null;
+}
+
+/** @param {Dialog} dialog @param {boolean} [pinned] */
+function dockDialog(dialog, pinned) {
+	if (!dockAppList || !dialog) return;
+	if (dialog._taskbarButton && dialog._taskbarButton.parentNode === dockAppList) {
+		if (pinned) dialog._pinnedTaskbar = true;
+		return;
+	}
+	var btn = dialog.createOpenButton();
+	dialog._taskbarButton = btn;
+	if (pinned) dialog._pinnedTaskbar = true;
+	dockAppList.appendChild(btn);
+}
+
+/** @param {Dialog} dialog */
+function undockDialog(dialog) {
+	if (!dialog || dialog._pinnedTaskbar) return;
+	if (dialog._taskbarButton && dialog._taskbarButton.parentNode) {
+		dialog._taskbarButton.parentNode.removeChild(dialog._taskbarButton);
+	}
+	dialog._taskbarButton = null;
+}
+
+// Keep the taskbar in sync with open windows: dock on launch/open, undock on close.
+if (typeof Dialog !== "undefined") {
+	var _originalDialogLaunch = Dialog.prototype.launch;
+	Dialog.prototype.launch = function() {
+		var result = _originalDialogLaunch.apply(this, arguments);
+		dockDialog(this);
+		return result;
+	};
+	var _originalDialogToggleOpen = Dialog.prototype.toggleOpen;
+	Dialog.prototype.toggleOpen = function(forceOpen, kill) {
+		var result = _originalDialogToggleOpen.apply(this, arguments);
+		if (forceOpen) dockDialog(this);
+		else undockDialog(this);
+		return result;
+	};
+}
+
 /**
  * Compact factory for the provisioned app tables below.
  * @param {string} title
@@ -104,7 +150,7 @@ if (typeof windowManager !== "undefined" && "Window" in window)
 
 /** @param {Dialog?} dialog */
 function dockApp(dialog) {
-	if (dockAppList && dialog) dockAppList.appendChild(dialog.createOpenButton());
+	dockDialog(dialog, true);
 }
 
 function initApps() {
@@ -115,11 +161,14 @@ function initApps() {
 		windowManager.loadInstalledApps();
 		windowManager.loadState();
 
-		var windows = windowManager.windows;
 		if (dockAppList) {
-			if (windows.browser) dockApp(windows.browser);
-			if (windows.console) dockApp(windows.console);
-			if (windows.music) dockApp(windows.music);
+			['browser', 'console', 'music'].forEach(function (id) {
+				var app = findAppById(id);
+				if (!app) return;
+				if (!windowManager.windows[id]) windowManager.launchApp(app);
+				var dialog = windowManager.windows[id];
+				if (dialog) { dialog._pinnedTaskbar = true; dockDialog(dialog, true); }
+			});
 		}
 	}
 	finishAppInstall();
