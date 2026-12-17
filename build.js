@@ -10,13 +10,12 @@
  * order rather than letting esbuild bundle/resolve modules.
  *
  * Usage:
- *   node build.js            -> write minified bundles into the dist folder
+ *   node build.js            -> minified bundles; index.html is the unity build
+ *                               (all JS/CSS inlined) plus .gz/.br sidecars
+ *   node build.js --no-unity -> keep index.html as the normal multi-file page
  *   node build.js --no-minify-> write unminified (readable) bundles
  *   node build.js --no-merge-props -> keep individual Object.defineProperty calls
  *   node build.js --ie8      -> also emit accessor-free *.ie8.dist.js bundles
- *   node build.js --unity    -> additionally inline every script and stylesheet
- *                               into index.html, plus .gz/.br copies and a
- *                               self-decompressing unity.packed.html
  *   node build.js --out=DIR  -> write the output into DIR instead of Dist
  *   node build.js --no-assets-> skip copying static assets (used by tests)
  *   node build.js --help     -> show this message
@@ -25,7 +24,7 @@
  * otherwise a local "./dist" folder.
  */
 
-import { readFileSync, existsSync, mkdirSync, writeFileSync, cpSync, readdirSync } from "fs";
+import { readFileSync, existsSync, mkdirSync, writeFileSync, cpSync, readdirSync, rmSync } from "fs";
 import { basename, dirname, join, resolve } from "path";
 import { fileURLToPath } from "url";
 import { gzipSync, brotliCompressSync, constants as zlibConstants } from "zlib";
@@ -422,25 +421,19 @@ function minifyHtml(html) {
 		.trim();
 }
 
-/**
- * Wrap the gzipped unity page in a tiny HTML bootstrap that inflates it in the
- * browser. document.write keeps the page on the original URL, so relative
- * asset paths (Assets/, Applications/) still resolve normally.
- * @param {Buffer} gzip
- */
-function buildPackedHtml(compressed, type) {
-	type = type || "gzip";
-	const payload = compressed.toString("base64");
-	return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>VulpOS</title></head><body>' +
-		'<script>(async()=>{try{' +
-		'if(typeof DecompressionStream==="undefined")throw new Error("DecompressionStream is unavailable");' +
-		'var bin=atob("' + payload + '"),bytes=new Uint8Array(bin.length);' +
-		'for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);' +
-		'var stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("' + type + '"));' +
-		'var html=await new Response(stream).text();' +
-		'document.open();document.write(html);document.close();' +
-		'}catch(error){document.body.textContent="Unable to unpack VulpOS: "+error.message;}})();' +
-		'</script></body></html>';
+/** Old self-decompressing pages are no longer emitted; clean up stale copies. */
+const LEGACY_PACKED_FILES = [
+	"index.packed.html",
+	"index.packed.br",
+	"unity.packed.html",
+	"unity.packed.br"
+];
+
+function removeLegacyPackedFiles(dist) {
+	for (const name of LEGACY_PACKED_FILES) {
+		const path = join(dist, name);
+		if (existsSync(path)) rmSync(path);
+	}
 }
 
 /**
@@ -528,25 +521,15 @@ let html = minifyHtml(stripped);
 	const brotli = brotliCompressSync(htmlBytes, {
 		params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 11 }
 	});
-	// Build packed versions with both compression formats
-	const packedGzip = buildPackedHtml(gzip, "gzip");
-	const packedBrotli = buildPackedHtml(brotli, "brotli");
 	writeFileSync(join(dist, "index.html"), htmlBytes);
 	writeFileSync(join(dist, "index.html.gz"), gzip);
 	writeFileSync(join(dist, "index.html.br"), brotli);
-	writeFileSync(join(dist, "index.packed.html"), packedGzip);
-	writeFileSync(join(dist, "index.packed.br"), packedBrotli);
-	// Documented/test-facing names for the same self-decompressing page.
-	writeFileSync(join(dist, "unity.packed.html"), packedGzip);
-	writeFileSync(join(dist, "unity.packed.br"), packedBrotli);
 	const kb = (bytes) => (bytes / 1024).toFixed(1) + " KB";
 	console.log(
-		"[unity] index.html       -> " + kb(htmlBytes.length) + " (" +
+		"[unity] index.html    -> " + kb(htmlBytes.length) + " (" +
 		cssParts.length + " stylesheets, " + scripts.length + " scripts)\n" +
-		"        index.html.gz    -> " + kb(gzip.length) + "\n" +
-		"        index.html.br    -> " + kb(brotli.length) + "\n" +
-		"        index.packed.html-> " + kb(Buffer.byteLength(packedGzip)) + "\n" +
-		"        index.packed.br -> " + kb(Buffer.byteLength(packedBrotli))
+		"        index.html.gz -> " + kb(gzip.length) + "\n" +
+		"        index.html.br -> " + kb(brotli.length)
 	);
 }
 
@@ -781,6 +764,7 @@ export default async function build(options) {
 	console.log("Dist folder: " + dist);
 
 	if (!existsSync(dist)) mkdirSync(dist, { recursive: true });
+	removeLegacyPackedFiles(dist);
 
 	for (const [outfile, files] of Object.entries(BUNDLES)) {
 		const group = readGroup(files, mergeProps, false);
@@ -870,7 +854,7 @@ export {
 const isMain = Boolean(process.argv[1]) && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isMain && (process.argv.includes("--help") || process.argv.includes("-h"))) {
-	console.log("VulpOS build script.\n\nOptions:\n  --no-minify       emit readable (unminified) bundles\n  --no-merge-props  keep individual Object.defineProperty calls\n  --ie8             also emit accessor-free *.ie8.dist.js bundles\n  --unity           inline all JS/CSS into index.html (+ .gz/.br and packed)\n  --out=DIR         write output into DIR instead of Dist\n  --no-assets       skip copying static assets (used by tests)\n  --help            show this help");
+	console.log("VulpOS build script.\n\nOptions:\n  --no-unity        keep index.html as the normal multi-file page\n  --no-minify       emit readable (unminified) bundles\n  --no-merge-props  keep individual Object.defineProperty calls\n  --ie8             also emit accessor-free *.ie8.dist.js bundles\n  --out=DIR         write output into DIR instead of Dist\n  --no-assets       skip copying static assets (used by tests)\n  --help            show this help");
 } else if (isMain) {
 	build().catch(function (err) {
 		console.error(err);

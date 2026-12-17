@@ -1,9 +1,32 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, beforeAll, afterAll } from '@playwright/test';
 import { pathToFileURL } from 'url';
 import { resolve, join } from 'path';
-import { readFileSync, existsSync, readdirSync } from 'fs';
+import { readFileSync, existsSync, readdirSync, mkdtempSync, rmSync } from 'fs';
+import { execFileSync } from 'child_process';
+import { tmpdir } from 'os';
 
 test.use({ headless: true, channel: 'chrome' });
+
+// The default build makes index.html the unity page. These specs cover the
+// normal multi-file page, so build that variant into a temporary folder.
+let dist: string;
+let indexUrl: string;
+let mobileUrl: string;
+const distPath = (...parts: string[]) => join(dist, ...parts);
+
+beforeAll(() => {
+	dist = mkdtempSync(join(tmpdir(), 'lvos-dist-'));
+	execFileSync(process.execPath, [resolve('build.js'), '--no-unity', '--out=' + dist], {
+		cwd: resolve('.'),
+		stdio: 'pipe'
+	});
+	indexUrl = pathToFileURL(distPath('index.html')).href;
+	mobileUrl = pathToFileURL(distPath('mobile.html')).href;
+});
+
+afterAll(() => {
+	if (dist) rmSync(dist, { recursive: true, force: true });
+});
 
 /**
  * Boots the built Dist bundle straight from disk and checks that the scripts that
@@ -15,7 +38,7 @@ test('dist bundle boots with all index.html-only scripts available', async ({ pa
 	const pageErrors: string[] = [];
 	page.on('pageerror', (exception) => pageErrors.push(exception.message));
 
-	await page.goto(pathToFileURL(resolve('Dist/index.html')).href);
+	await page.goto(indexUrl);
 
 	await page.waitForFunction(() => Boolean((window as any).desktopManager), null, { timeout: 15000 })
 		.catch(() => {});
@@ -145,7 +168,7 @@ test('the dist loads the extensions as separate deferred scripts', async ({ page
 	const pageErrors: string[] = [];
 	page.on('pageerror', (exception) => pageErrors.push(exception.message));
 
-	await page.goto(pathToFileURL(resolve('Dist/index.html')).href);
+	await page.goto(indexUrl);
 
 	await page.waitForFunction(() => Boolean((window as any).windowManager), null, { timeout: 15000 })
 		.catch(() => {});
@@ -164,7 +187,7 @@ test('the dist loads the extensions as separate deferred scripts', async ({ page
  * folder runs in a browser, so it should not carry them.
  */
 test('the screenshot extension installs the Shift+S picker', async ({ page }) => {
-	await page.goto(pathToFileURL(resolve('Dist/index.html')).href);
+	await page.goto(indexUrl);
 	await page.waitForFunction(() => (window as any).os?.graphics?.ready === true, null, { timeout: 15000 });
 	await page.waitForFunction(() => Boolean((window as any).windowManager?.getExtension?.('screen-shooter')), null, { timeout: 15000 });
 	await page.waitForFunction(() => (window as any).os?.graphics?.screenshotReady === true, null, { timeout: 15000 });
@@ -202,7 +225,7 @@ test('mobile bundle boots without errors', async ({ page }) => {
 	const pageErrors: string[] = [];
 	page.on('pageerror', (exception) => pageErrors.push(exception.message));
 
-	await page.goto(pathToFileURL(resolve('Dist/mobile.html')).href);
+	await page.goto(mobileUrl);
 
 	await page.waitForFunction(() => typeof (0, eval)('appManager') !== 'undefined', null, { timeout: 15000 })
 		.catch(() => {});

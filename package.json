@@ -8,7 +8,7 @@
 		"build": "node build.js",
 		"build:dev": "node build.js --no-minify",
 		"build:ie8": "node build.js --ie8",
-		"build:unity": "node build.js --unity",
+		"build:unity": "node build.js",
 		"analyze": "node analyze.js",
 		"analyze:json": "node analyze.js --json"
 	},
