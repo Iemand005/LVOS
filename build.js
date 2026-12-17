@@ -192,7 +192,8 @@ const BUNDLES = {
 		"DesktopManager.js",
 		"Settings.js",
 		"ProvisionedApps.js",
-		"Console.js"
+		"Console.js",
+		"index.js"             // boot, last
 	],
 	"mobile.dist.js": [
 		"CustomPrototypes.js",
@@ -203,7 +204,8 @@ const BUNDLES = {
 		"Messenger.js",
 		"Settings.js",
 		"ProvisionedApps.js",
-		"Mobile.js"
+		"Mobile.js",
+		"index.js"             // boot, last
 	]
 };
 
@@ -536,6 +538,9 @@ let html = minifyHtml(stripped);
 	writeFileSync(join(dist, "index.html.br"), brotli);
 	writeFileSync(join(dist, "index.packed.html"), packedGzip);
 	writeFileSync(join(dist, "index.packed.br"), packedBrotli);
+	// Documented/test-facing names for the same self-decompressing page.
+	writeFileSync(join(dist, "unity.packed.html"), packedGzip);
+	writeFileSync(join(dist, "unity.packed.br"), packedBrotli);
 	const kb = (bytes) => (bytes / 1024).toFixed(1) + " KB";
 	console.log(
 		"[unity] index.html       -> " + kb(htmlBytes.length) + " (" +

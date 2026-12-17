@@ -392,7 +392,8 @@ UIBuilder.prototype.addNavList = function (items, container) {
 	UIBuilder.prototype.addFileView = function (files, onFileClick, onFileDoubleClick, layout) {
 	var builder = this.addList(files.map(function (file) {
 		return {
-			label: file.name,
+			label: file.label || file.displayName || file.name,
+			layoutName: file.layoutName || file.fileName || file.name,
 			icon: file.icon,
 			file: file,
 			onFileClick: file.onFileClick || onFileClick,
@@ -455,12 +456,14 @@ function GraphicsAPIBridge() {
 	this._screenshotCallbacks = [];
 }
 
+/** @param {(api: GraphicsAPI)=>void} cb */
 GraphicsAPIBridge.prototype.whenReady = function (cb) {
 	if (typeof cb !== "function") return;
 	if (this.ready) cb(this);
 	else this._readyCallbacks.push(cb);
 };
 
+/** @param {(api: GraphicsAPI)=>void} cb */
 GraphicsAPIBridge.prototype.whenCanvasReady = function (cb) {
 	if (typeof cb !== "function") return;
 	if (this.canvasReady) cb(this);
@@ -472,7 +475,10 @@ GraphicsAPIBridge.prototype._resolve = function () {
 	this.ready = true;
 	var callbacks = this._readyCallbacks;
 	this._readyCallbacks = [];
-	for (var i = 0; i < callbacks.length; i++) callbacks[i](this);
+	for (var i = 0; i < callbacks.length; i++) {
+		var callback = callbacks[i];
+		if (callback) callback(this);
+	}
 };
 
 GraphicsAPIBridge.prototype._resolveCanvas = function () {
@@ -480,9 +486,13 @@ GraphicsAPIBridge.prototype._resolveCanvas = function () {
 	this.canvasReady = true;
 	var callbacks = this._canvasCallbacks;
 	this._canvasCallbacks = [];
-	for (var i = 0; i < callbacks.length; i++) callbacks[i](this);
+	for (var i = 0; i < callbacks.length; i++) {
+		var callback = callbacks[i];
+		if (callback) callback(this);
+	}
 };
 
+/** @param {(api: GraphicsAPI)=>void} cb */
 GraphicsAPIBridge.prototype.whenScreenshotReady = function (cb) {
 	if (typeof cb !== "function") return;
 	if (this.screenshotReady) cb(this);
@@ -494,7 +504,10 @@ GraphicsAPIBridge.prototype._resolveScreenshot = function () {
 	this.screenshotReady = true;
 	var callbacks = this._screenshotCallbacks;
 	this._screenshotCallbacks = [];
-	for (var i = 0; i < callbacks.length; i++) callbacks[i](this);
+	for (var i = 0; i < callbacks.length; i++) {
+		var callback = callbacks[i];
+		if (callback) callback(this);
+	}
 };
 
 /** @param {Flags} flags */
@@ -502,7 +515,7 @@ function VulpOS(flags) {
 	this.wm = new WindowManager;
 	this.fs = new OmniFS();
 	this.am = window.appManager;
-	this.flags = typeof flags !== "undefined" ? flags : {};
+	this.flags = flags;
 	this.Helpers = Helpers;
 	/** @class */
 	this.UIBuilder = UIBuilder;
@@ -525,7 +538,7 @@ function VulpOS(flags) {
  * @param {(api: GraphicsAPI)=>void} [cb]
  */
 VulpOS.prototype.requestGraphics = function (cb) {
-	this.graphics.whenReady(cb);
+	if (typeof cb === "function") this.graphics.whenReady(cb);
 	return this.graphics;
 };
 
@@ -1523,6 +1536,7 @@ function persistDroppedFile(payload, folder, ev) {
 						id: app.id || "",
 						name: app.title || app.id || name,
 						title: app.title || app.id || name,
+						displayName: app.title || app.id || name,
 						iconUrl: app.iconUrl || ""
 					};
 					fs.mkdirp(destNorm, function (mkErr) {
@@ -1985,7 +1999,7 @@ Helpers.createList = function (items) {
 			label.textContent = item.label;
 
 			li.className = "file-item";
-			li._layoutName = item.label;
+			li._layoutName = item.layoutName || item.label;
 			if (item.file && item.file.appId) li.setAttribute("data-app-id", item.file.appId);
 			li.appendChild(image);
 			li.appendChild(label);

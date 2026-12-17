@@ -673,8 +673,14 @@ DesktopManager.prototype.populateDesktopShortcuts = function () {
 				var icon = isDir
 					? "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path fill='%23f4c542' d='M3 11h15l4 5h23v25H3z'/></svg>"
 					: ((info && info.meta && info.meta.iconUrl) ? info.meta.iconUrl : "Assets/icon-192.png");
+				var displayName = name;
+				if (!statErr && info && info.meta) {
+					displayName = info.meta.displayName || info.meta.name || info.meta.title || displayName;
+				}
+				if (displayName === name && /\.app$/i.test(name)) displayName = name.replace(/\.app$/i, "");
 				items.push({
-					name: name,
+					name: displayName,
+					layoutName: name,
 					icon: icon,
 					file: full,
 					onFileDoubleClick: function () { os.openFile(full, null, function () {}); }
