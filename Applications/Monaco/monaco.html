@@ -111,7 +111,7 @@
       scrollBeyondLastLine: false
     });
 
-    const languages = { js: 'javascript', json: 'json', html: 'html', css: 'css' };
+    const languages = { js: 'javascript', json: 'json', html: 'html', css: 'css', txt: 'plaintext', md: 'markdown' };
     function openText(text, path) {
       editor.setValue(text);
       const cleanPath = String(path || '').split(/[?#]/, 1)[0];
@@ -124,10 +124,24 @@
     }
 
     LVMessenger.registerFileOpenHandler(function (file, path) {
+      var targetPath = (typeof file === 'string') ? file : path;
       if (file && typeof file.text === 'function') {
-        file.text().then(function (text) { openText(text, path); });
-      } else if (typeof file === 'string') {
-        fetch(file).then(function (response) { return response.text(); }).then(function (text) { openText(text, file); });
+        file.text().then(function (text) { openText(text, targetPath); });
+        return;
+      }
+      if (typeof file === 'string') {
+        var os = window.parent && window.parent.os;
+        if (os && os.fs && typeof os.fs.read === 'function') {
+          os.fs.read(file, function (err, data) {
+            if (err) { console.warn('Monaco read failed', err); return; }
+            var text = data;
+            if (data instanceof ArrayBuffer) text = new TextDecoder().decode(data);
+            else if (data && typeof data !== 'string') text = String(data);
+            openText(text, targetPath);
+          });
+          return;
+        }
+        fetch(file).then(function (response) { return response.text(); }).then(function (text) { openText(text, targetPath); }).catch(function (err) { console.warn('Monaco fetch failed', err); });
       }
     });
 
