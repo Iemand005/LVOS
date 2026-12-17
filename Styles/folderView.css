@@ -30,7 +30,7 @@
 	box-sizing: border-box;
 	width: 80px;
 	height: 88px;
-	padding: 8px;
+	padding: 8px 0;
 	border: 1px solid transparent;
 	text-align: center;
 }
