@@ -1463,6 +1463,24 @@ function isRealFileDrag(ev) {
 Helpers.hasLvosFilePayload = hasFilePayload;
 Helpers.isRealFileDrag = isRealFileDrag;
 
+Helpers.logDroppedData = function (ev, label) {
+	try {
+		var dt = ev && ev.dataTransfer;
+		console.log("[drop debug]", label || "unknown drop", {
+			types: dt && dt.types ? Array.prototype.slice.call(dt.types) : null,
+			files: dt && dt.files ? Array.prototype.map.call(dt.files, function (f) { return { name: f.name, type: f.type, size: f.size }; }) : null,
+			items: dt && dt.items ? Array.prototype.map.call(dt.items, function (it) { return { kind: it.kind, type: it.type }; }) : null
+		});
+		if (dt && dt.types) {
+			for (var i = 0; i < dt.types.length; i++) {
+				var t = dt.types[i];
+				try { console.log("[drop debug] getData(" + t + "):", dt.getData(t)); }
+				catch (e) { console.log("[drop debug] getData(" + t + ") failed:", e); }
+			}
+		}
+	} catch (e) { console.warn("[drop debug] failed:", e); }
+};
+
 window.addEventListener("dragover", function (ev) {
 	if (!hasFilePayload(ev)) return;
 	ev.preventDefault();
@@ -1585,12 +1603,12 @@ function persistDroppedFile(payload, folder, ev) {
 window.addEventListener("drop", function (ev) {
 	if (!hasFilePayload(ev)) return;
 	var raw = ev.dataTransfer.getData("application/x-lvos-file");
-	if (!raw) return;
+	if (!raw) { Helpers.logDroppedData(ev, "window: no lvos payload"); return; }
 	ev.preventDefault();
 	ev.stopPropagation();
 
 	var payload;
-	try { payload = JSON.parse(raw); } catch (ex) { return; }
+	try { payload = JSON.parse(raw); } catch (ex) { Helpers.logDroppedData(ev, "window: bad json"); return; }
 
 	var folder = closestFolderContent(ev.target) || document.getElementById("desktop-folder") || document.body;
 	var fromThisDocument = !payload.origin || payload.origin === Helpers.dragOrigin;
@@ -1650,12 +1668,12 @@ Helpers.prepareFileDropTarget = function (folder) {
 		}
 
 		var raw = ev.dataTransfer.getData("application/x-lvos-file");
-		if (!raw) return;
+		if (!raw) { Helpers.logDroppedData(ev, "folder: no lvos payload"); return; }
 		ev.preventDefault();
 		ev.stopPropagation();
 
 		var payload;
-		try { payload = JSON.parse(raw); } catch (ex) { return; }
+		try { payload = JSON.parse(raw); } catch (ex) { Helpers.logDroppedData(ev, "folder: bad json"); return; }
 		var source = findDropSource(payload, ev, folder);
 
 		var node = ev.target;

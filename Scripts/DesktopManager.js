@@ -194,7 +194,11 @@ var onLoad = function () {
             droppedUrl = plain.trim();
         }
 
-        if (!droppedUrl) return;
+        if (!droppedUrl) {
+            if (window.Helpers && typeof window.Helpers.logDroppedData === "function") window.Helpers.logDroppedData(ev, "desktop: no droppedUrl");
+            else console.log("[drop debug] desktop: no droppedUrl", ev && ev.dataTransfer ? ev.dataTransfer.types : null, ev && ev.dataTransfer);
+            return;
+        }
 
         var url;
         try { url = new URL(droppedUrl, location.href).href; } catch (exception) { return; }
