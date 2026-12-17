@@ -20,8 +20,8 @@ env:
     Scripts/WebAura
     Scripts/WebAudioVisualizer
     Scripts/WebMedia
+    Scripts/WebUI
     Applications/FrostedColours
-    ScrollTabs
 
 jobs:
   deploy:
