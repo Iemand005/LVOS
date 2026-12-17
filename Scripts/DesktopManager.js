@@ -52,6 +52,7 @@ ready(init);
 var eventPrevent = function (/** @type {Event} */event) { event.preventDefault(); };
 
 var onLoad = function () {
+	window.__onLoadCalled = true;
 
 	var desktop = document.getElementById("desktop");
 	if (desktop) desktop.onmousedown = function () {
@@ -415,6 +416,7 @@ DesktopManager.prototype.getDesktopIndexAt = function(x, y) {
 };
 
 DesktopManager.prototype.init = function() {
+	window.__dmInitCalled = true;
 	if (flags.bootAnimation) this.playBootAnimation();
 
     var windowSection = document.getElementById("window-section");
@@ -426,6 +428,7 @@ DesktopManager.prototype.init = function() {
     this.setExposéEnabled(!(typeof flags !== "undefined" && flags.exposeAndDesktops === false));
 
 
+	console.log('calling initApps, typeof', typeof initApps);
 	initApps();
 
 	if (document.documentMode === 9) {

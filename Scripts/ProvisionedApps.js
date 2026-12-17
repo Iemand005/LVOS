@@ -16,6 +16,7 @@ function findAppById(id) {
 
 /** @param {Dialog} dialog @param {boolean} [pinned] */
 function dockDialog(dialog, pinned) {
+	if (!dockAppList) dockAppList = document.getElementById("dockapplist");
 	if (!dockAppList || !dialog) return;
 	if (dialog._taskbarButton && dialog._taskbarButton.parentNode === dockAppList) {
 		if (pinned) dialog._pinnedTaskbar = true;
@@ -29,6 +30,7 @@ function dockDialog(dialog, pinned) {
 
 /** @param {Dialog} dialog */
 function undockDialog(dialog) {
+	if (!dockAppList) dockAppList = document.getElementById("dockapplist");
 	if (!dialog || dialog._pinnedTaskbar) return;
 	if (dialog._taskbarButton && dialog._taskbarButton.parentNode) {
 		dialog._taskbarButton.parentNode.removeChild(dialog._taskbarButton);
@@ -155,6 +157,8 @@ function dockApp(dialog) {
 
 function initApps() {
 	// alert("Injecting ur mom")
+	console.log('initApps called, dockAppList', !!dockAppList, 'wm', typeof windowManager);
+	if (!dockAppList) dockAppList = document.getElementById("dockapplist");
 	if (typeof windowManager !== "undefined") {
 		windowManager.injectApplications(applications);
 		windowManager.injectApplications(games);
