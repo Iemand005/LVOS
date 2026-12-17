@@ -233,6 +233,7 @@
 						return;
 					}
 					os.fs.write(full, "", {}, function (writeErr) {
+						console.log("write result", writeErr, full);
 						if (writeErr) {
 							console.error("Could not create file", writeErr);
 							setStatus("Could not create file");
@@ -248,15 +249,11 @@
 		var contextMenu = null;
 		function getContextMenu() {
 			if (contextMenu) return contextMenu;
-			if (os && typeof os.ContextMenu === "function") {
+			if (os && typeof os.createContextMenu === "function") contextMenu = os.createContextMenu(document);
+			else if (os && typeof os.ContextMenu === "function") {
 				contextMenu = new os.ContextMenu();
-				if (contextMenu && contextMenu.element && !contextMenu.element.parentNode) {
-				console.log("appending context menu", contextMenu.element.tagName);
-				document.body.appendChild(contextMenu.element);
-			}
-			console.log("cm element:", contextMenu && contextMenu.element && contextMenu.element.outerHTML);
-			console.log("cm element classes:", contextMenu && contextMenu.element && contextMenu.element.className);
-			console.log("cm element parent:", contextMenu && contextMenu.element && contextMenu.element.parentNode && contextMenu.element.parentNode.nodeName);
+				if (contextMenu && contextMenu.element && !contextMenu.element.parentNode && document.body)
+					document.body.appendChild(contextMenu.element);
 			}
 			return contextMenu;
 		}

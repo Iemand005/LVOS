@@ -20,12 +20,15 @@ test('debug ctx new file', async ({ vulpOS }) => {
 
 	await frame.locator('#file-view').click({ button: 'right' });
 	await vulpOS.page.waitForTimeout(500);
-	const idCount = await frame.locator('#context-menu').count();
-	console.log('ID context-menu count:', idCount);
-	const clsCount = await frame.locator('.context-menu').count();
-	console.log('CLS context-menu count:', clsCount);
+	const menuVisible = await frame.locator('.context-menu.open').count();
+	console.log('MENU OPEN:', menuVisible);
 	const html = await frame.locator('body').innerHTML();
 	console.log('BODY HAS CONTEXT-MENU:', html.includes('context-menu'));
+	const hasOnClick = await f.evaluate(() => {
+		const b = document.querySelector('.context-menu button') as HTMLButtonElement | null;
+		return b ? typeof b.onclick : 'no-button';
+	});
+	console.log('BUTTON ONCLICK:', hasOnClick);
 	await frame.locator('.context-menu button').first().click();
 	await vulpOS.page.waitForTimeout(1000);
 	const after = await frame.locator('#file-count').textContent();

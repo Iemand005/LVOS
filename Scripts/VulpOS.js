@@ -539,6 +539,30 @@ function VulpOS(flags) {
  * callback that runs as soon as the deferred graphics bundle is ready.
  * @param {(api: GraphicsAPI)=>void} [cb]
  */
+VulpOS.prototype.createContextMenu = function (doc) {
+	doc = doc || document;
+	var el = null;
+	try { el = doc.getElementById("context-menu"); } catch (ex) { el = null; }
+	if (!el) {
+		el = doc.createElement("div");
+		el.className = "context-menu";
+		el.id = "context-menu";
+		if (doc.body) doc.body.appendChild(el);
+	}
+	return {
+		element: el,
+		open: function (x, y) {
+			el.style.left = (typeof x === "number" ? x : 0) + "px";
+			el.style.top = (typeof y === "number" ? y : 0) + "px";
+			el.classList.add("open");
+		},
+		close: function () { el.classList.remove("open"); },
+		setItems: function (items) {
+			if (typeof UIBuilder === "function") new UIBuilder(el, true).addList(items);
+		}
+	};
+};
+
 VulpOS.prototype.requestGraphics = function (cb) {
 	if (typeof cb === "function") this.graphics.whenReady(cb);
 	return this.graphics;
