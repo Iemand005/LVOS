@@ -145,6 +145,10 @@ Launchpad.prototype._createMobileButton = function(app) {
 		};
 		icon.src = iconUrl;
 		icon.alt = app.title + " Logo";
+		if (app && app.iconPixelated) {
+			icon.classList.add("pixelated", "icon-pixelated", "pixelated-icon");
+			icon.style.imageRendering = "pixelated";
+		}
 	}
 
 	return openButton;

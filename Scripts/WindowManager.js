@@ -401,10 +401,11 @@ WindowManager.prototype.spawnApp = function(application) {
  * @param {string} [id]
  * @param {string} [iconUrl]
  */
-WindowManager.prototype.installApp = function (url, title, id, iconUrl) {
+WindowManager.prototype.installApp = function (url, title, id, iconUrl, iconPixelated) {
 	/** @type {Application} */
 	var application = { src: url, id: id || "custom." + Helpers.getDomain(url), title: title || Helpers.getSiteName(url) || "unkle" };
 	if (iconUrl) application.iconUrl = iconUrl;
+	if (iconPixelated) application.iconPixelated = !!iconPixelated;
 	this.loadApp(application);
 	if (!this.windows[application.id]) this.launchApp(application);
 	this.saveInstalledApp(application);
@@ -2295,14 +2296,22 @@ Dialog.prototype.setIcon = function(iconUrl, onError) {
 
 	var self = this;
 	this._appIcon.onload = function () {
-		if (self._appIcon) self._appIcon.className = "loaded";
+		if (self._appIcon) self._appIcon.classList.add("loaded");
 	};
 
 	this._appIcon.onerror = function (e) {
-		if (self._appIcon) self._appIcon.className = "";
+		if (self._appIcon) self._appIcon.classList.remove("loaded");
 		console.warn(e);
 		if (onError) onError();
 	};
+
+	if (this.application && this.application.iconPixelated) {
+		this._appIcon.classList.add("pixelated", "icon-pixelated", "pixelated-icon");
+		this._appIcon.style.imageRendering = "pixelated";
+	} else {
+		this._appIcon.classList.remove("pixelated", "icon-pixelated", "pixelated-icon");
+		this._appIcon.style.imageRendering = "";
+	}
 
 	this._appIcon.src = iconUrl;
 };

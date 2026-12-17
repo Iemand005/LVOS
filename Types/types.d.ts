@@ -176,7 +176,7 @@ interface WindowManager {
 	loaded: boolean;
 	isDragging: boolean;
 	windowSnap: WindowSnap;
-	installApp(url: string, title?: string, id?: string, iconUrl?: string): Dialog;
+	installApp(url: string, title?: string, id?: string, iconUrl?: string, iconPixelated?: boolean): Dialog;
 	loadApp(application: Application): Dialog;
 	launchApp(application: Application): Dialog | null;
 	spawnApp(application: Application): Dialog | null;

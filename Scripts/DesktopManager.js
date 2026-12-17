@@ -610,6 +610,7 @@ DesktopManager.prototype.getApplicationShortcutItems = function () {
 		items.push({
 			name: app.title || app.id,
 			icon: self.getAppShortcutIcon(app),
+			iconPixelated: !!(app && app.iconPixelated),
 			appId: app.id
 		});
 	});
@@ -682,6 +683,7 @@ DesktopManager.prototype.populateDesktopShortcuts = function () {
 					name: displayName,
 					layoutName: name,
 					icon: icon,
+					iconPixelated: !!(info && info.meta && info.meta.iconPixelated),
 					file: full,
 					onFileDoubleClick: function () { os.openFile(full, null, function () {}); }
 				});

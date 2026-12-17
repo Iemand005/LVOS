@@ -44,3 +44,5 @@ stop the audio playing when app is closed
 fix the lanchpad better. 
 
 make minimize alctually work
+
+.DS_Store support for macos drives support the icon arragmenetn!!! and maybe also exporting as a zip file or so that is macos supportive and I need timestamps in my filesystems!!

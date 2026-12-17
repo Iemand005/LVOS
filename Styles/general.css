@@ -188,3 +188,9 @@ input[type="checkbox"]:focus-visible {
 	outline: 2px solid #2563eb;
 	outline-offset: 2px;
 }
+img.pixelated,
+img.icon-pixelated,
+img.pixelated-icon,
+.pixelated img {
+	image-rendering: pixelated;
+}

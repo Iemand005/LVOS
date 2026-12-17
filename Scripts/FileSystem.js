@@ -255,7 +255,7 @@ function createAppFS(getApps) {
 		if (p === "/") return cb(null, vfsFileInfo("dir", "dir", 0, {}));
 		var app = find(p);
 		if (!app) return vfsFail("ENOENT", p, cb);
-		cb(null, vfsFileInfo("file", "app", vfsSize(app), { id: app.id, name: app.title || app.id, title: app.title || app.id, displayName: app.title || app.id, iconUrl: app.iconUrl || "" }));
+		cb(null, vfsFileInfo("file", "app", vfsSize(app), { id: app.id, name: app.title || app.id, title: app.title || app.id, displayName: app.title || app.id, iconUrl: app.iconUrl || "", iconPixelated: !!app.iconPixelated }));
 	};
 	driver.readdir = function (path, cb) {
 		var p = vfsNormalize(path);

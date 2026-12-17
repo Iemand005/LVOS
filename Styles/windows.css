@@ -922,3 +922,8 @@ button {
     height: 100%;
     border: none;
 }
+.window header > img.pixelated,
+.window header > img.icon-pixelated,
+.window header > img.pixelated-icon {
+	image-rendering: pixelated;
+}

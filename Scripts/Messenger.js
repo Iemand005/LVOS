@@ -245,7 +245,7 @@ function messageReceived(type, data, source) {
 				var list = [];
 				appManager.forEachApp(function (app) {
 					if (!app || app.hidden) return;
-					list.push({ name: app.title || app.id, icon: (app.iconUrl || (typeof Helpers !== "undefined" && Helpers.getDomain ? ("https://" + Helpers.getDomain(app.distSrc || app.src || "") + "/favicon.ico") : "")) || "Assets/icon-192.png", appId: app.id });
+					list.push({ name: app.title || app.id, icon: (app.iconUrl || (typeof Helpers !== "undefined" && Helpers.getDomain ? ("https://" + Helpers.getDomain(app.distSrc || app.src || "") + "/favicon.ico") : "")) || "Assets/icon-192.png", iconPixelated: !!(app && app.iconPixelated), appId: app.id });
 				});
 				list.sort(function (a, b) { return String(a.name || "").localeCompare(String(b.name || "")); });
 				return list;

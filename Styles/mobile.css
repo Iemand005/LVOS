@@ -152,3 +152,6 @@ footer svg {
 .mobile #launchpad.open {
 	z-index: 0;
 }
+#launchpad ul button img.pixelated {
+	image-rendering: pixelated;
+}

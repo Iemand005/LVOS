@@ -102,12 +102,13 @@
 					var icon = FILE_ICON;
 					if (kind === "dir") icon = FOLDER_ICON;
 					else if (/.app$/i.test(name)) icon = (info && info.meta && info.meta.iconUrl) || APP_ICON;
+					var iconPixelated = !!(info && info.meta && info.meta.iconPixelated);
 					var displayName = name;
 					if (!err && info && info.meta) {
 						displayName = info.meta.displayName || info.meta.name || info.meta.title || displayName;
 					}
 					if (displayName === name && /.app$/i.test(name)) displayName = name.replace(/\.app$/i, "");
-					entries.push({ name: displayName, layoutName: name, path: full, file: full, kind: kind, icon: icon });
+					entries.push({ name: displayName, layoutName: name, path: full, file: full, kind: kind, icon: icon, iconPixelated: iconPixelated });
 					pending--;
 					if (pending > 0) return;
 					entries.sort(function (a, b) {
@@ -129,6 +130,7 @@
 						name: entry.name,
 						layoutName: entry.layoutName,
 						icon: entry.icon,
+						iconPixelated: !!entry.iconPixelated,
 						file: entry.path,
 						onFileDoubleClick: function () {
 							if (entry.kind === "dir") goTo(entry.path, true);

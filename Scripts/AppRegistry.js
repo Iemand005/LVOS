@@ -172,8 +172,9 @@ AppManager.prototype.loadApps = function() {
  * @param {string} title
  * @param {string} id
  * @param {string} [iconUrl]
+ * @param {boolean} [iconPixelated]
  */
-AppManager.prototype.createApp = function(url, title, id, iconUrl) {
+AppManager.prototype.createApp = function(url, title, id, iconUrl, iconPixelated) {
 	/** @type {Application} */
 	var app = {
 		src: url,
@@ -181,6 +182,7 @@ AppManager.prototype.createApp = function(url, title, id, iconUrl) {
 		title: title || getSiteName(url)
 	};
 	if (iconUrl) app.iconUrl = iconUrl;
+	if (iconPixelated) app.iconPixelated = !!iconPixelated;
 	return app;
 };
 

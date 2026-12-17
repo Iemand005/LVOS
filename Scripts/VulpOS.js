@@ -395,6 +395,7 @@ UIBuilder.prototype.addNavList = function (items, container) {
 			label: file.label || file.displayName || file.name,
 			layoutName: file.layoutName || file.fileName || file.name,
 			icon: file.icon,
+			iconPixelated: !!(file.iconPixelated || file.pixelated || file.pixelatedIcon || file.isPixelated || (file.meta && (file.meta.iconPixelated || file.meta.pixelated))),
 			file: file,
 			onFileClick: file.onFileClick || onFileClick,
 			onFileDoubleClick: file.onFileDoubleClick || onFileDoubleClick
@@ -1318,7 +1319,7 @@ function fileNameFromSource(source) {
 }
 
 function createFileElement(payload) {
-	return Helpers.createList([{ label: payload.name, icon: payload.icon }]).firstChild;
+	return Helpers.createList([{ label: payload.name, icon: payload.icon, iconPixelated: !!(payload && (payload.iconPixelated || payload.pixelated || (payload.file && payload.file.iconPixelated) || (payload.meta && payload.meta.iconPixelated))) }]).firstChild;
 }
 
 function findDropSource(payload, ev, folder) {
@@ -1537,7 +1538,8 @@ function persistDroppedFile(payload, folder, ev) {
 						name: app.title || app.id || name,
 						title: app.title || app.id || name,
 						displayName: app.title || app.id || name,
-						iconUrl: app.iconUrl || ""
+						iconUrl: app.iconUrl || "",
+						iconPixelated: !!app.iconPixelated
 					};
 					fs.mkdirp(destNorm, function (mkErr) {
 						if (mkErr) return;
@@ -1995,6 +1997,11 @@ Helpers.createList = function (items) {
 			var image = document.createElement("img");
 			image.src = item.icon;
 			image.draggable = false;
+			var isPixelatedIcon = !!(item && (item.iconPixelated || item.pixelated || item.pixelatedIcon || item.isPixelated || (item.file && typeof item.file === "object" && (item.file.iconPixelated || item.file.pixelated || item.file.pixelatedIcon || item.file.isPixelated || (item.file.meta && (item.file.meta.iconPixelated || item.file.meta.pixelated))))));
+			if (isPixelatedIcon) {
+				image.classList.add("pixelated", "icon-pixelated", "pixelated-icon");
+				image.style.imageRendering = "pixelated";
+			}
 			var label = document.createElement("label");
 			label.textContent = item.label;
 
