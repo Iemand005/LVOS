@@ -331,6 +331,9 @@ ContextMenu.prototype.setItems = function(items) { // ODOO I dont want it alwas 
 	new window.os.UIBuilder(this.element, true).addList(items);
 };
 
+if (window.os) window.os.ContextMenu = ContextMenu;
+window.ContextMenu = ContextMenu;
+
 /** @type {ContextMenu | null} */
 var contextMenu;
 

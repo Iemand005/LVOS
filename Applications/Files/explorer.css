@@ -88,6 +88,38 @@ main {
 	display: none;
 }
 
+.context-menu {
+	position: absolute;
+	min-width: 10px;
+	min-height: 10px;
+	display: none;
+	z-index: 9999;
+}
+
+.context-menu.open {
+	display: block !important;
+}
+
+.context-menu ul {
+	border: 1px solid gray;
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+.context-menu button {
+	padding: 8px 12px;
+	width: 100%;
+	text-align: start;
+	border: none;
+	background-color: rgba(0, 0, 0, 0.19);
+	backdrop-filter: blur(10px);
+}
+
+.context-menu button:hover {
+	background-color: rgba(0, 0, 0, 0.296);
+}
+
 footer {
 	flex: 0 0 23px;
 	height: 23px;

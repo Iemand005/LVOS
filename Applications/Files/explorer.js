@@ -220,6 +220,42 @@
 			});
 		}
 
+		function createNewFile() {
+			var name = "new file.txt";
+			var index = 1;
+			function attempt() {
+				var full = joinPath(currentPath, name);
+				os.fs.exists(full, function (err, exists) {
+					if (exists) {
+						name = "new file (" + index + ").txt";
+						index++;
+						attempt();
+						return;
+					}
+					os.fs.write(full, "", {}, function (writeErr) {
+						if (writeErr) {
+							console.error("Could not create file", writeErr);
+							setStatus("Could not create file");
+							return;
+						}
+						goTo(currentPath, false);
+					});
+				});
+			}
+			attempt();
+		}
+
+		var contextMenu = null;
+		if (os && typeof os.ContextMenu === "function") contextMenu = new os.ContextMenu();
+		if (contextMenu) {
+			document.addEventListener("contextmenu", function (ev) {
+				ev.preventDefault();
+				contextMenu.setItems([{ label: "New file", onClick: createNewFile }]);
+				contextMenu.open(ev.clientX, ev.clientY);
+			});
+			document.addEventListener("mousedown", function () { contextMenu.close(); });
+		}
+
 		applyViewMode();
 
 		var started = false;
