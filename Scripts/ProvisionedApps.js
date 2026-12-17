@@ -126,11 +126,8 @@ var applications = [
 	provisionedApp("ColourTool", "color-tool", "Applications/ColorTool/colors.html"),
 	provisionedApp("AIOne", "aione-web", "https://aione-web.pages.dev/"),
 	provisionedApp("Google", "google", "https://www.google.com/webhp?igu=1", { iconUrl: "https://www.google.com/favicon.ico" }),
-	provisionedApp("Wikipedia", "wikipedia", "https://wikipedia.org/", { iconUrl: "https://wikipedia.org/static/images/icons/wikipedia.png" })
-];
+	provisionedApp("Wikipedia", "wikipedia", "https://wikipedia.org/", { iconUrl: "https://wikipedia.org/static/images/icons/wikipedia.png" }),
 
-/** @type {Application[]} */
-var games = [
 	provisionedApp("Conway", "conway", "./Games/Conway/index.html", { classes: ["rounded-corners"] }),
 	provisionedApp("Velocities", "velocities", "./Applications/Velocities/index.html", { moveEvents: true }),
 	provisionedApp("Minesweeper", "minesweeper", "./Games/Minesweeper/index.html", { resizable: false, scroll: false }),
