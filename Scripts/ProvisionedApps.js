@@ -168,6 +168,11 @@ function initApps() {
 		if (dockAppList) {
 			['browser', 'console', 'music'].forEach(function (id) {
 				var app = findAppById(id);
+				if (!app && typeof appManager !== 'undefined' && appManager.getApp) app = appManager.getApp(id);
+				if (!app && id === 'console') {
+					var consoleElement = document.getElementById('console');
+					if (consoleElement && windowManager.createAppFromElement) app = windowManager.createAppFromElement(consoleElement);
+				}
 				if (!app) return;
 				if (!windowManager.windows[id]) windowManager.launchApp(app);
 				var dialog = windowManager.windows[id];
