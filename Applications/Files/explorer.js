@@ -11,6 +11,10 @@
 		var address = /** @type {HTMLInputElement | null} */ (document.getElementById("address"));
 		/** @type {HTMLElement | null} */
 		var count = document.getElementById("file-count");
+		/** @type {HTMLInputElement | null} */
+		var searchInput = /** @type {HTMLInputElement | null} */ (document.getElementById("search"));
+		/** @type {string} */
+		var searchQuery = "";
 		/** @type {string[]} */
 		var history = [];
 		var historyIndex = -1;
@@ -24,6 +28,16 @@
 			if (!count) return;
 			var total = view.querySelectorAll(".file-item").length;
 			count.textContent = total + (total === 1 ? " item" : " items");
+		}
+		function applySearchFilter() {
+			var q = String(searchQuery || "").trim().toLowerCase();
+			view.querySelectorAll(".file-item").forEach(function (item) {
+				var labelEl = item.querySelector("label");
+				var label = labelEl ? (labelEl.textContent || "") : (item.textContent || "");
+				var match = !q || String(label).toLowerCase().indexOf(q) !== -1;
+				item.classList.toggle("search-hidden", !match);
+				item.classList.toggle("hidden", !match);
+			});
 		}
 		function normalizePath(path) {
 			if (!os || !os.fs || typeof os.fs.normalize !== "function") return path || "/";
@@ -103,6 +117,7 @@
 						}
 					};
 				}), undefined, undefined, { folder: path, icons: icons || {} });
+				applySearchFilter();
 				if (entries.length) updateCount();
 				else setStatus("0 items");
 			}
@@ -157,6 +172,13 @@
 		});
 		var up = document.querySelector('nav button[aria-label="Up"]');
 		if (up) up.addEventListener("click", function () { goTo(parentPath(currentPath), true); });
+
+		if (searchInput) {
+			searchInput.addEventListener("input", function () {
+				searchQuery = searchInput.value || "";
+				applySearchFilter();
+			});
+		}
 
 		var started = false;
 		function openRequestedPath(file, path) {

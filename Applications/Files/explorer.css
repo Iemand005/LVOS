@@ -26,9 +26,20 @@ header nav button {
 	height: 22px;
 	padding: 0;
 	line-height: 1;
-	
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--fg, #000000);
+
     border: none;
     background-color: transparent !important;
+}
+
+header nav button svg {
+	width: 14px;
+	height: 14px;
+	stroke: currentColor;
+	fill: none;
 }
 
 #mount {
@@ -68,6 +79,11 @@ main {
 
 .folder-content .file-item {
 	overflow: visible;
+}
+
+.folder-content .file-item.search-hidden,
+.folder-content .file-item.hidden {
+	display: none;
 }
 
 footer {
