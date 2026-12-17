@@ -26,6 +26,17 @@ header nav button {
 	height: 22px;
 	padding: 0;
 	line-height: 1;
+
+	background
+Shorthand property for setting most background properties at the same place in the style sheet.
+
+Widely available across major browsers (Baseline since January 2018)
+Learn more
+
+Don’t show
+: none;
+    border: none;
+    background-color: transparent !important;
 }
 
 #mount {
