@@ -20,10 +20,10 @@ test('debug ctx new file', async ({ vulpOS }) => {
 
 	await frame.locator('#file-view').click({ button: 'right' });
 	await vulpOS.page.waitForTimeout(500);
-	const jsCount = await f.evaluate(() => document.querySelectorAll('.context-menu').length);
-	console.log('JS .context-menu count:', jsCount);
-	const openCount = await f.evaluate(() => document.querySelectorAll('.context-menu.open').length);
-	console.log('JS .context-menu.open count:', openCount);
+	const idCount = await frame.locator('#context-menu').count();
+	console.log('ID context-menu count:', idCount);
+	const clsCount = await frame.locator('.context-menu').count();
+	console.log('CLS context-menu count:', clsCount);
 	const html = await frame.locator('body').innerHTML();
 	console.log('BODY HAS CONTEXT-MENU:', html.includes('context-menu'));
 	await frame.locator('.context-menu button').first().click();
