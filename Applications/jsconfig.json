@@ -1,0 +1,23 @@
+{
+	"extends": "../jsconfig.json",
+	"compilerOptions": {
+		"baseUrl": "../",
+		"paths": {
+			"@/*": ["src/*"]
+		}
+	},
+	"include": [
+		"../Types/types.d.ts",
+		"../Types/overrides.d.ts",
+		"../Scripts/**/*.js",
+		"../Scripts/**/*.d.ts",
+		"./**/*.js",
+		"../node_modules/com-types/lib.com.web.d.ts"
+	],
+	"exclude": [
+		"node_modules",
+		"../Tests",
+		"../LVOS-dist",
+		".git"
+	]
+}

@@ -520,7 +520,7 @@ function VulpOS(flags) {
 	/** @class */
 	this.UIBuilder = UIBuilder;
 	/** Shared UI components (TabScroller, Tab, ...) sourced from WebUI. */
-	this.ui = {};
+	this.ui = /** @type {VulpOS["ui"]} */ ({});
 	/** Shared WebGraphics constructors, published by the deferred libraries. */
 	this.graphics = new GraphicsAPIBridge;
 	this._layoutReady = false;

@@ -3,6 +3,12 @@ interface Array<T> {
 	forEach<U>(callbackfn: (this: U, value: T, index: number, array: T[]) => void, thisArg?: U): void;
 }
 
+// Auto-infer the TabScroller constructor and its instance members from the
+// actual implementation in Scripts/WebUI/UI.js instead of maintaining them by hand.
+type TabScrollerInstance = InstanceType<typeof import("../Scripts/WebUI/UI.js")["TabScroller"]>;
+type TabScroller = TabScrollerInstance;
+declare const TabScroller: new (parent: HTMLElement, hasButtons?: boolean) => TabScrollerInstance;
+
 type PermissionMap = "camera" | "microphone" | "fullscreen";
 
 interface Application {
@@ -265,9 +271,6 @@ declare function Helpers(): {
 	toPixels(value: number): string;
 }
 
-declare function TabScroller(): {
-	new (): TabScroller;
-}
 
 interface WindowTile {
 	// Absent on a gap tile, which only reserves space in the group.
