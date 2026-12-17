@@ -1068,21 +1068,29 @@ function getScreenShooter() {
 }
 
 
-var picker = "ElementPicker" in window ? new ElementPicker({
-	onSelect: function (el) {
-		var shooter = getScreenShooter();
-		if (shooter) shooter.screenshotElement(el);
-	},
-    onMove: function(el) {
-        if (el.nodeName === "ARTICLE") {
-             var dialog = windowManager.getWindowOwningElement(el);
-             if (dialog && dialog.target) this.highlight(dialog.target);
-        }
-        else this.highlight(el);
-        // console.log(el)
-        return true;
-    }
-}) : null;
-if (picker) picker.register();
+function initScreenShooterPicker() {
+	if (!("ElementPicker" in window)) return;
+	var picker = new ElementPicker({
+		onSelect: function (el) {
+			var shooter = getScreenShooter();
+			if (shooter) shooter.screenshotElement(el);
+		},
+		onMove: function(el) {
+			if (el.nodeName === "ARTICLE") {
+				var dialog = windowManager.getWindowOwningElement(el);
+				if (dialog && dialog.target) this.highlight(dialog.target);
+			}
+			else this.highlight(el);
+			// console.log(el)
+			return true;
+		}
+	});
+	picker.register();
+}
+
+if (document.readyState === "loading")
+	document.addEventListener("DOMContentLoaded", initScreenShooterPicker, false);
+else
+	initScreenShooterPicker();
 
 
