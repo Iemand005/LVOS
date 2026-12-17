@@ -138,6 +138,11 @@
 						}
 					};
 				}), undefined, undefined, { folder: path, icons: icons || {} });
+				var __items = view.querySelectorAll(".file-item");
+				entries.forEach(function (entry, i) {
+					var __item = __items[i];
+					if (__item) { __item.dataset.path = entry.path; __item.dataset.name = entry.layoutName; }
+				});
 				applySearchFilter();
 				applyViewMode();
 				if (entries.length) updateCount();
@@ -256,11 +261,30 @@
 			}
 			return contextMenu;
 		}
+		function renameItem(oldPath) {
+			var oldName = labelFor(oldPath);
+			var newName = window.prompt("Rename to:", oldName);
+			if (!newName || newName === oldName) return;
+			var newPath = joinPath(parentPath(oldPath), newName);
+			os.fs.rename(oldPath, newPath, function (err) {
+				if (err) {
+					console.error("Could not rename " + oldPath, err);
+					setStatus("Could not rename");
+					return;
+				}
+				goTo(currentPath, false);
+			});
+		}
+
 		document.addEventListener("contextmenu", function (ev) {
 			var cm = getContextMenu();
 			if (!cm) return;
 			ev.preventDefault();
-			cm.setItems([{ label: "New file", onClick: createNewFile }]);
+			var targetItem = ev.target && typeof ev.target.closest === "function" ? ev.target.closest(".file-item") : null;
+			var targetPath = targetItem && targetItem.dataset ? targetItem.dataset.path : null;
+			var items = [{ label: "New file", onClick: createNewFile }];
+			if (targetPath) items.push({ label: "Rename", onClick: function () { renameItem(targetPath); } });
+			cm.setItems(items);
 			cm.open(ev.clientX, ev.clientY);
 		});
 					document.addEventListener("mousedown", function (ev) {

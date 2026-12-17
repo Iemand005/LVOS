@@ -10,7 +10,7 @@ var dockAppList = document.getElementById("dockapplist");
 /** @param {string} id @returns {Application|null} */
 function findAppById(id) {
 	for (var i = 0; i < applications.length; i++) if (applications[i] && applications[i].id === id) return applications[i];
-	for (var i = 0; i < games.length; i++) if (games[i] && games[i].id === id) return games[i];
+
 	return null;
 }
 
@@ -157,7 +157,6 @@ function initApps() {
 	if (!dockAppList) dockAppList = document.getElementById("dockapplist");
 	if (typeof windowManager !== "undefined") {
 		windowManager.injectApplications(applications);
-		windowManager.injectApplications(games);
 		windowManager.loadInstalledApps();
 		windowManager.loadState();
 
@@ -187,7 +186,7 @@ function initApps() {
  */
 function finishAppInstall() {
 	if (typeof appManager !== "undefined") {
-		appManager.addApps(applications, games);
+		appManager.addApps(applications);
 		appManager.loadApps();
 	}
 	if (typeof restoreWallpaperSetting === "function") restoreWallpaperSetting();

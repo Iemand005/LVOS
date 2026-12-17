@@ -78,6 +78,7 @@
   </select>
   <button id="format-btn">Format</button>
   <button id="copy-btn">Copy</button>
+  <button id="save-btn">Save</button>
 </div>
 
 <div id="editor"><div id="loading">Loading editor…</div></div>
@@ -112,7 +113,9 @@
     });
 
     const languages = { js: 'javascript', json: 'json', html: 'html', css: 'css', txt: 'plaintext', md: 'markdown' };
+    var currentPath = null;
     function openText(text, path) {
+      currentPath = path || currentPath;
       editor.setValue(text);
       const cleanPath = String(path || '').split(/[?#]/, 1)[0];
       const dot = cleanPath.lastIndexOf('.');
@@ -122,6 +125,23 @@
         monaco.editor.setModelLanguage(editor.getModel(), languages[extension]);
       }
     }
+
+    document.getElementById('save-btn').addEventListener('click', function () {
+      if (!currentPath) { alert('No file open'); return; }
+      var os = window.parent && window.parent.os;
+      var value = editor.getValue();
+      if (os && os.fs && typeof os.fs.write === 'function') {
+        os.fs.write(currentPath, value, {}, function (err) {
+          if (err) { console.error('Save failed', err); alert('Save failed'); return; }
+          var btn = document.getElementById('save-btn');
+          var original = btn.textContent;
+          btn.textContent = 'Saved';
+          setTimeout(function () { btn.textContent = original; }, 1200);
+        });
+      } else {
+        alert('No file system');
+      }
+    });
 
     LVMessenger.registerFileOpenHandler(function (file, path) {
       var targetPath = (typeof file === 'string') ? file : path;
