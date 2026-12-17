@@ -157,7 +157,6 @@ function dockApp(dialog) {
 
 function initApps() {
 	// alert("Injecting ur mom")
-	console.log('initApps called, dockAppList', !!dockAppList, 'wm', typeof windowManager);
 	if (!dockAppList) dockAppList = document.getElementById("dockapplist");
 	if (typeof windowManager !== "undefined") {
 		windowManager.injectApplications(applications);
