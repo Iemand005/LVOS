@@ -76,7 +76,8 @@ var applications = [
 	provisionedApp("Speak", "speak", "Applications/Speak/speak.html"),
 	provisionedApp("Tepartive.NET", "tepartive", "https://tepartive.net/"),
 	provisionedApp("ColourTool", "color-tool", "Applications/ColorTool/colors.html"),
-	provisionedApp("AIOne", "aione-web", "https://aione-web.pages.dev/")
+	provisionedApp("AIOne", "aione-web", "https://aione-web.pages.dev/"),
+	provisionedApp("Google", "google", "https://www.google.com/webhp?igu=1")
 ];
 
 /** @type {Application[]} */
