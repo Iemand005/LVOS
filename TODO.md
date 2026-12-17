@@ -42,4 +42,5 @@ stop the webhHID promptin every music app launch
 stop the audio playing when app is closed
 
 fix the lanchpad better. 
-fix dropping iamge on desktop
+
+make minimize alctually work
