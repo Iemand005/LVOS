@@ -1075,8 +1075,7 @@ WindowManager.prototype.broadcast = function(type, data, id) {
 };
 
 WindowManager.prototype.broadcastTheme = function() {
-	if (!document.hasFocus()) return;
-	this.broadcast("theme", { className: document.body.className });
+	if (document.hasFocus()) this.broadcast("theme", { className: document.body.className });
 };
 
 /**
