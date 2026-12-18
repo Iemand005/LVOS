@@ -355,7 +355,7 @@ Transformable.prototype.rotate = function(x, y, z, animate) {
 function UIBuilder(container, clearChildren) {	
 	this.container = container;
 	this.UI = UI;
-	if (clearChildren) container.childNodes.forEach(container.removeChild);
+	if (clearChildren) { while (container.firstChild) container.removeChild(container.firstChild); }
 }
 
 /** @param {string} text */

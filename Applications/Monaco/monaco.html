@@ -59,7 +59,6 @@
 </style>
 </head>
 <body>
-
 <div id="toolbar">
   <span class="title">Monaco Editor</span>
   <select id="language">
@@ -80,52 +79,67 @@
   <button id="copy-btn">Copy</button>
   <button id="save-btn">Save</button>
 </div>
-
 <div id="editor"><div id="loading">Loading editor…</div></div>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.48.0/min/vs/loader.min.js"></script>
 <script src="../../Scripts/Messenger.js"></script>
 <script>
   require.config({
     paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.48.0/min/vs' }
   });
-
   require(['vs/editor/editor.main'], function () {
     document.getElementById('loading').remove();
-
     const editor = monaco.editor.create(document.getElementById('editor'), {
-      value: [
-        '// Monaco Editor running in plain HTML + JavaScript.',
-        '// No build step, no framework — just the CDN loader above.',
-        '',
-        'function greet(name) {',
-        '  return `Hello, ${name}!`;',
-        '}',
-        '',
-        'console.log(greet("world"));'
-      ].join('\n'),
-      language: 'javascript',
+      value: '',
+      language: 'plaintext',
       theme: 'vs-dark',
       automaticLayout: true,
       fontSize: 14,
       minimap: { enabled: true },
-      scrollBeyondLastLine: false
+            scrollBeyondLastLine: false
     });
-
-    const languages = { js: 'javascript', json: 'json', html: 'html', css: 'css', txt: 'plaintext', md: 'markdown' };
+    window.monacoEditor = editor;
+    const languages = {
+      js: 'javascript', mjs: 'javascript', cjs: 'javascript',
+      ts: 'typescript', tsx: 'typescript',
+      html: 'html', htm: 'html', xml: 'xml',
+      css: 'css', scss: 'scss', less: 'less',
+      json: 'json',
+      py: 'python',
+      md: 'markdown', markdown: 'markdown',
+      txt: 'plaintext', log: 'plaintext',
+      c: 'c', cpp: 'cpp', cc: 'cpp', h: 'cpp', hpp: 'cpp',
+      java: 'java',
+      go: 'go',
+      rs: 'rust',
+      sh: 'shell', bash: 'shell',
+      yaml: 'yaml', yml: 'yaml',
+      sql: 'sql',
+      php: 'php'
+    };
     var currentPath = null;
+    function ensureLanguageOption(language) {
+      var select = document.getElementById('language');
+      if (!select) return;
+      for (var i = 0; i < select.options.length; i++) {
+        if (select.options[i].value === language) return;
+      }
+      var option = document.createElement('option');
+      option.value = language;
+      option.textContent = language;
+      select.appendChild(option);
+    }
     function openText(text, path) {
       currentPath = path || currentPath;
       editor.setValue(text);
       const cleanPath = String(path || '').split(/[?#]/, 1)[0];
       const dot = cleanPath.lastIndexOf('.');
       const extension = dot > 0 ? cleanPath.substring(dot + 1).toLowerCase() : '';
-      if (languages[extension]) {
-        document.getElementById('language').value = languages[extension];
-        monaco.editor.setModelLanguage(editor.getModel(), languages[extension]);
-      }
+      const language = languages[extension] || 'plaintext';
+      ensureLanguageOption(language);
+      var select = document.getElementById('language');
+      if (select) select.value = language;
+      monaco.editor.setModelLanguage(editor.getModel(), language);
     }
-
     document.getElementById('save-btn').addEventListener('click', function () {
       if (!currentPath) { alert('No file open'); return; }
       var os = window.parent && window.parent.os;
@@ -142,7 +156,6 @@
         alert('No file system');
       }
     });
-
     LVMessenger.registerFileOpenHandler(function (file, path) {
       var targetPath = (typeof file === 'string') ? file : path;
       if (file && typeof file.text === 'function') {
@@ -164,19 +177,15 @@
         fetch(file).then(function (response) { return response.text(); }).then(function (text) { openText(text, targetPath); }).catch(function (err) { console.warn('Monaco fetch failed', err); });
       }
     });
-
     document.getElementById('language').addEventListener('change', (e) => {
       monaco.editor.setModelLanguage(editor.getModel(), e.target.value);
     });
-
     document.getElementById('theme').addEventListener('change', (e) => {
       monaco.editor.setTheme(e.target.value);
     });
-
     document.getElementById('format-btn').addEventListener('click', () => {
       editor.getAction('editor.action.formatDocument').run();
     });
-
     document.getElementById('copy-btn').addEventListener('click', () => {
       navigator.clipboard.writeText(editor.getValue()).then(() => {
         const btn = document.getElementById('copy-btn');
@@ -187,6 +196,5 @@
     });
   });
 </script>
-
 </body>
 </html>
