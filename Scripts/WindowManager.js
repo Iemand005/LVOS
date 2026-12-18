@@ -1484,6 +1484,11 @@ function Dialog(application) {
 	/** @type {HTMLButtonElement[]} */
 	this.buttons = [];
 	this.clickOffset = new ClickOffset;
+	this._popupPositionInterval = 0;
+	this._ctrlDrag = false;
+	this.dragging = false;
+	/** @type {HTMLImageElement| null} */
+	this._appIcon = null;
 
 	/** @type {HTMLElement | WindowElement} */
 	var target;
@@ -1495,15 +1500,10 @@ function Dialog(application) {
 	} else target = createDialogElement();
 
 	this.target = target;
+
 	this.setWidth(this._width);
 	this.setHeight(this._height);
 
-	this._popupPositionInterval = 0;
-	this._ctrlDrag = false;
-	this.dragging = false;
-
-	/** @type {HTMLImageElement| null} */
-	this._appIcon = null;
 
 	var self = this;
 	/**
