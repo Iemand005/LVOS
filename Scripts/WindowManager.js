@@ -1946,7 +1946,7 @@ Dialog.prototype.toggleOpen = function (forceOpen, kill) {
 	this.toggleClassAnimated("open", forceOpen, function(a) {
 		return a === "opacity";
 	}, function (opened) {
-		if (kill && !opened) self.kill();
+		// if (kill && !opened) self.kill();
 		if (opened) {
 			self.reportState();
 			windowManager.notifyExtensions("onWindowOpen", self);
