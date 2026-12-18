@@ -238,7 +238,7 @@ Helpers.animateElement = function(element, onToggled, onTransitionEnd, onEnd, th
 		if (state.handler) element.removeEventListener(transitionEndEvent, state.handler, false);
 		if (element._animationState === state) element._animationState = null;
 
-		element.classList.remove("animating");
+		element.classList.remove("animating", "animating-inset", "animating-transform");
 		if (flip) Helpers.clearFlip(element);
 		if (!cancelled && onEnd) onEnd.call(boundContext);
 	};
