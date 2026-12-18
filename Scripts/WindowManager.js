@@ -1288,10 +1288,7 @@ WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimat
 	outset = outset || 0;
 	var el = this.element;
 
-	// FIRST (part 1): where is it on screen now? Read before anything changes.
 	var wasHidden = this.hidden;
-	var first = wasHidden ? null : el.getBoundingClientRect();
-	if (this._anim) this._anim.cancel();
 
 	this.attachTo(dialog);
 	this.hidden = !outset;
@@ -1308,25 +1305,21 @@ WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimat
 	this.hidden = false;
 	if (isTouch && !direction) dialog.setDragScale(0.9);
 
-	// FIRST (part 2): if it was hidden, start from directly behind the window
-	if (!noAnimation && !first) {
-		Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
-		first = el.getBoundingClientRect();
+	var self = this;
+	var apply = function() { Helpers.insetElement(self.element, top, left, right, bottom); };
+
+	if (noAnimation) {
+		if (wasHidden) Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
+		apply();
+		return;
 	}
 
-	// LAST: jump to the real final position
-	Helpers.insetElement(el, top, left, right, bottom);
-	if (noAnimation) return;
-	var last = el.getBoundingClientRect();
-	if (!first.width || !first.height || !last.width || !last.height) return;
+	// FIRST: if it was hidden, start from directly behind the window
+	if (wasHidden) Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
 
-	// INVERT, then PLAY
-	var invert = "translate(" + (first.left - last.left) + "px," + (first.top - last.top) + "px) " +
-		"scale(" + (first.width / last.width) + "," + (first.height / last.height) + ")";
-	this._anim = el.animate([
-		{ transformOrigin: "0 0", transform: invert },
-		{ transformOrigin: "0 0", transform: "none" }
-	], { duration: 500, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+	Helpers.animateElement(el, apply, function(propertyName) {
+		return propertyName === "transform" || propertyName === "translate" || propertyName === "scale";
+	}, undefined, self, 500, true);
 };
 
 /** @param {number} inset */
