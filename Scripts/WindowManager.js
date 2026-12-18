@@ -685,6 +685,12 @@ WindowManager.prototype.handleWindowDrag = function(newX, newY, isTouch) {
 			this.windowSnap.moveToDialog(dialog, 20, this.dragAction.direction, true, true);
 	} else this.updateExposéDragScale(dialog, newX, newY);
 
+	// C: follow the window while following is accepted.
+	if (this.windowSnap.following) {
+		var followOrigin = this.windowSnap.followOrigin;
+		if (followOrigin) this.windowSnap.transform.move(dialog.left - followOrigin.left, dialog.top - followOrigin.top);
+	}
+
 	if (dialog.moveEvents && dialog.exchangeDialogMoveEvent) dialog.exchangeDialogMoveEvent(difference);
 };
 
@@ -1243,6 +1249,8 @@ function WindowSnap() {
 	this._snapped = "";
 	/** @type {HTMLElement | null} */
 	this._section = null;
+	this.followOrigin = null;
+	this.following = false;
 	if (document.documentMode && document.documentMode < 9) return;
 	this.element.classList.add("hidden");
 	this.transform = new Transformable(this.element);
@@ -1292,6 +1300,10 @@ WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimat
 	outset = outset || 0;
 	var el = this.element;
 
+	// A: entering/moving between snap zones disables following.
+	this.following = false;
+	this.followOrigin = null;
+
 	var wasHidden = this.hidden;
 
 	this.attachTo(dialog);
@@ -1309,6 +1321,33 @@ WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimat
 	// Inline transition so the opacity fade survives flipElement's temporary "none".
 	el.style.transition = "all 200ms ease-in-out";
 	if (isTouch && !direction) dialog.setDragScale(0.9);
+
+	// Jump-prevention: fold a non-zero transform into the inset before retargeting.
+	var transform = (this.transform && this.transform._transform) ? this.transform._transform : {};
+	var tx = transform.x || 0;
+	var ty = transform.y || 0;
+	if (tx || ty) {
+		el.style.transition = "none";
+		var insetStr = el.style.inset;
+		var ciTop = 0, ciRight = 0, ciBottom = 0, ciLeft = 0;
+		if (insetStr) {
+			var parts = insetStr.trim().split(/\s+/).map(function (v) { return parseFloat(v) || 0; });
+			if (parts.length === 1) ciTop = ciRight = ciBottom = ciLeft = parts[0];
+			else if (parts.length === 2) { ciTop = ciBottom = parts[0]; ciLeft = ciRight = parts[1]; }
+			else if (parts.length === 3) { ciTop = parts[0]; ciLeft = ciRight = parts[1]; ciBottom = parts[2]; }
+			else { ciTop = parts[0]; ciRight = parts[1]; ciBottom = parts[2]; ciLeft = parts[3]; }
+		} else {
+			var cs = getComputedStyle(el);
+			ciTop = parseFloat(cs.top) || 0;
+			ciRight = parseFloat(cs.right) || 0;
+			ciBottom = parseFloat(cs.bottom) || 0;
+			ciLeft = parseFloat(cs.left) || 0;
+		}
+		Helpers.insetElement(el, ciTop + ty, ciLeft + tx, ciRight - tx, ciBottom - ty);
+		this.transform.move(0, 0);
+		void el.offsetWidth;
+		el.style.transition = "all 200ms ease-in-out";
+	}
 
 	var self = this;
 	var apply = function() { Helpers.insetElement(self.element, top, left, right, bottom); };
@@ -1389,64 +1428,57 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 	if (this.hidden) return;
 	var el = this.element;
 	var self = this;
-	if (this._cancelHide) this._cancelHide(); // cancel any in-flight hideBehind
 
-	// Where the snap zone is right now (FIRST)
-	var from = el.getBoundingClientRect();
-
-	// Measure the size the window will have (LAST). insetElement is used so this
-	// stays correct whatever convention dialog.right/bottom use.
-	Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
-	var to = el.getBoundingClientRect();
-
-	var duration = 200;
-	var startTime = performance.now();
-	var raf = 0;
-
-	function applyRect(left, top, width, height) {
-		el.style.right = "auto";
-		el.style.bottom = "auto";
-		el.style.left = left + "px";
-		el.style.top = top + "px";
-		el.style.width = width + "px";
-		el.style.height = height + "px";
-	}
-
-	function finish() {
-		cancelAnimationFrame(raf);
-		self._cancelHide = null;
-		el.style.width = "";
-		el.style.height = "";
-		el.classList.remove("animating");
-		Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
-	}
-
-	function frame(now) {
-		var t = Math.min(1, (now - startTime) / duration);
-		var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; // ease-in-out
-		// The target position is the LIVE window position, so it keeps up with the drag.
-		applyRect(
-			from.left + (dialog.left - from.left) * e,
-			from.top + (dialog.top - from.top) * e,
-			from.width + (to.width - from.width) * e,
-			from.height + (to.height - from.height) * e
-		);
-		if (t < 1) {
-			raf = requestAnimationFrame(frame);
+	// Jump-prevention: fold a non-zero transform into the inset before retargeting.
+	var transform = (this.transform && this.transform._transform) ? this.transform._transform : {};
+	var tx = transform.x || 0;
+	var ty = transform.y || 0;
+	if (tx || ty) {
+		el.style.transition = "none";
+		var insetStr = el.style.inset;
+		var ciTop = 0, ciRight = 0, ciBottom = 0, ciLeft = 0;
+		if (insetStr) {
+			var parts = insetStr.trim().split(/\s+/).map(function (v) { return parseFloat(v) || 0; });
+			if (parts.length === 1) ciTop = ciRight = ciBottom = ciLeft = parts[0];
+			else if (parts.length === 2) { ciTop = ciBottom = parts[0]; ciLeft = ciRight = parts[1]; }
+			else if (parts.length === 3) { ciTop = parts[0]; ciLeft = ciRight = parts[1]; ciBottom = parts[2]; }
+			else { ciTop = parts[0]; ciRight = parts[1]; ciBottom = parts[2]; ciLeft = parts[3]; }
 		} else {
-			finish();
-			self.hidden = true;
+			var cs = getComputedStyle(el);
+			ciTop = parseFloat(cs.top) || 0;
+			ciRight = parseFloat(cs.right) || 0;
+			ciBottom = parseFloat(cs.bottom) || 0;
+			ciLeft = parseFloat(cs.left) || 0;
 		}
+		Helpers.insetElement(el, ciTop + ty, ciLeft + tx, ciRight - tx, ciBottom - ty);
+		this.transform.move(0, 0);
+		void el.offsetWidth;
 	}
 
-	// Cancel without hiding (call this from moveToDialog if it can interrupt a hide)
-	this._cancelHide = function() {
-		finish();
-	};
-
+	// B: write the window's current inset as the new animation target.
+	el.style.transition = "all 200ms ease-in-out";
 	el.classList.add("animating");
-	applyRect(from.left, from.top, from.width, from.height); // first frame matches the old position
-	raf = requestAnimationFrame(frame);
+	Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
+
+	// Record follow origin and enable following.
+	var origin = { left: dialog.left, top: dialog.top };
+	this.followOrigin = origin;
+	this.following = true;
+
+	// Zero the transform (already zero after a fold).
+	this.transform.move(0, 0);
+
+	// Finish when the inset animation ends.
+	var onEnd = function (ev) {
+		if (ev.target !== el) return;
+		if (ev.propertyName !== "inset") return;
+		if (self.followOrigin !== origin) return; // stale listener guard
+		self.following = false;
+		self.followOrigin = null;
+		self.transform.move(0, 0);
+		self.hidden = true;
+	};
+	el.addEventListener("transitionend", onEnd, { once: true });
 };
 
 //#endregion
