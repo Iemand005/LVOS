@@ -1386,7 +1386,7 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 		Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
 	}, function(propertyName) {
 		return propertyName === "transform" || propertyName === "translate" || propertyName === "scale";
-	}, undefined, self, 200, true);
+	}, undefined, self, 2000, true);
 };
 
 //#endregion
