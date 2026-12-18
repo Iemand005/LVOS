@@ -1434,8 +1434,8 @@ function Dialog(application) {
 	this.velocityTracking = false;
 	this.velocityX = 0;
 	this.velocityY = 0;
-	this._minWidth = 169;
-	this._minHeight = 30;
+	this._minWidth = application.minWidth || 169;
+	this._minHeight = application.minHeight || 30;
 	this._maxWidth = 2000;
 	this._maxHeight = 1000;
 	this._minAspectRatio = 0;
@@ -1480,9 +1480,6 @@ function Dialog(application) {
 
 	this._title = application.title;
 
-	if (application.minWidth) this._minWidth = application.minWidth;
-	if (application.minHeight) this._minHeight = application.minHeight;
-
 	this._id = application.id || application.title || "";
 	/** @type {HTMLButtonElement[]} */
 	this.buttons = [];
@@ -1502,9 +1499,8 @@ function Dialog(application) {
 	this.setHeight(this._height);
 
 	this._popupPositionInterval = 0;
-
-	this.dragging = false;
 	this._ctrlDrag = false;
+	this.dragging = false;
 
 	/** @type {HTMLImageElement| null} */
 	this._appIcon = null;
