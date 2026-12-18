@@ -681,6 +681,8 @@ WindowManager.prototype.handleWindowDrag = function(newX, newY, isTouch) {
 			}
 		} 		else if (this._snapZone)
 			this._snapZone = "", this.windowSnap.hideBehind(dialog, !!isTouch);
+		else if (isTouch)
+			this.windowSnap.moveToDialog(dialog, 20, this.dragAction.direction, true, true);
 	} else this.updateExposéDragScale(dialog, newX, newY);
 
 	// C: follow the window while following is accepted.
@@ -1316,8 +1318,7 @@ WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimat
 	var bottom = dialog.bottom - (s.bottom ? outset : 0);
 
 	el.style.zIndex = dialog.z.toString();
-	// Inline transition so the opacity fade survives flipElement's temporary "none".
-	el.style.transition = "all 200ms ease-in-out";
+	el.classList.add("animating", "animating-transform");
 	if (isTouch && !direction) dialog.setDragScale(0.9);
 
 	// Jump-prevention: fold a non-zero transform into the inset before retargeting.
@@ -1344,7 +1345,7 @@ WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimat
 		Helpers.insetElement(el, ciTop + ty, ciLeft + tx, ciRight - tx, ciBottom - ty);
 		this.transform.move(0, 0);
 		void el.offsetWidth;
-		el.style.transition = "all 200ms ease-in-out";
+		el.style.transition = "";
 	}
 
 	var self = this;
@@ -1355,6 +1356,7 @@ WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimat
 		apply();
 		this.hidden = targetHidden;
 		el.style.transition = "";
+		el.classList.remove("animating", "animating-transform");
 		return;
 	}
 
@@ -1454,8 +1456,8 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 	}
 
 	// B: write the window's current inset as the new animation target.
-	el.style.transition = "all 200ms ease-in-out";
-	el.classList.add("animating");
+	el.style.transition = "";
+	el.classList.add("animating", "animating-inset");
 	Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
 
 	// Record follow origin and enable following.

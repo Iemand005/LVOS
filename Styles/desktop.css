@@ -923,6 +923,14 @@ body.no-animations #desktop * {
 	transition: all 200ms ease-in-out;
 }
 
+#window-snap.animating.animating-inset {
+	transition: inset 200ms ease-in-out;
+}
+
+#window-snap.animating.animating-transform {
+	transition: transform 200ms ease-in-out;
+}
+
 /* visibility keeps the element out of the render tree once faded, so its
    backdrop-filter stops compositing. The delayed visibility step lets opacity
    finish first; a plain visibility change would hide it immediately. */
