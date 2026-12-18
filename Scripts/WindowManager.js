@@ -1319,7 +1319,7 @@ WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimat
 
 	Helpers.animateElement(el, apply, function(propertyName) {
 		return propertyName === "transform" || propertyName === "translate" || propertyName === "scale";
-	}, undefined, self, 500, true);
+	}, undefined, self, 50000, true);
 };
 
 /** @param {number} inset */
