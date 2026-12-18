@@ -682,7 +682,7 @@ WindowManager.prototype.handleWindowDrag = function(newX, newY, isTouch) {
 		} 		else if (this._snapZone)
 			this._snapZone = "", this.windowSnap.hideBehind(dialog, !!isTouch);
 		else if (isTouch && !this.windowSnap.following)
-			this.windowSnap.moveToDialog(dialog, 20, this.dragAction.direction, true, true);
+			this.windowSnap.moveToDialog(dialog, 20, this.dragAction.direction, false, true);
 	} else this.updateExposéDragScale(dialog, newX, newY);
 
 	// C: follow the window while following is accepted.
