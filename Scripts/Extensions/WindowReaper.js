@@ -8,7 +8,7 @@ window.windowManager.registerExtension({
 	description: "Kills windows when they are closed.",
 	enabled: true,
 	settings: {
-		get delay() { return reapDelay; }
+		get delay() { return reapDelay; },
 		set delay(value) { reapDelay = value; }
 	},
 	onWindowClose: function(dialog) {
