@@ -129,6 +129,7 @@
       select.appendChild(option);
     }
     function openText(text, path) {
+      console.log('MONACO openText', path, text && text.length);
       currentPath = path || currentPath;
       editor.setValue(text);
       const cleanPath = String(path || '').split(/[?#]/, 1)[0];
@@ -157,6 +158,7 @@
       }
     });
     LVMessenger.registerFileOpenHandler(function (file, path) {
+      console.log('MONACO HANDLER CALLED', file, path);
       var targetPath = (typeof file === 'string') ? file : path;
       if (!targetPath && file && typeof file.name === 'string') targetPath = file.name;
       if (targetPath) currentPath = targetPath;
@@ -169,6 +171,7 @@
         if (os && os.fs && typeof os.fs.read === 'function') {
           if (targetPath) currentPath = targetPath;
           os.fs.read(file, function (err, data) {
+            console.log('MONACO READ CB', err, data && data.length);
             if (err) { console.warn('Monaco read failed', err); return; }
             var text = data;
             if (data instanceof ArrayBuffer) text = new TextDecoder().decode(data);

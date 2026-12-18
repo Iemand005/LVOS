@@ -1198,6 +1198,7 @@ VulpOS.prototype.openAppById = function (appId) {
 };
 
 VulpOS.deliverPendingFiles = function (dialog) {
+	console.log('DELIVER called, handler=', typeof dialog.fileOpenHandler, 'pending=', dialog._pendingFiles && dialog._pendingFiles.length);
 	if (!dialog.fileOpenHandler || !dialog._pendingFiles || !dialog._pendingFiles.length) return;
 
 	var pending = dialog._pendingFiles.splice(0, dialog._pendingFiles.length);
