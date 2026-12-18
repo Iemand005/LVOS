@@ -1478,9 +1478,8 @@ function Dialog(application) {
 	/** @type {Application} */
 	this.application = application;
 
-	this._title = application.title;
-
 	this._id = application.id || application.title || "";
+	this._title = application.title;
 	/** @type {HTMLButtonElement[]} */
 	this.buttons = [];
 	this.clickOffset = new ClickOffset;
@@ -1491,6 +1490,7 @@ function Dialog(application) {
 	this._appIcon = null;
 
 	/** @type {HTMLElement | WindowElement} */
+
 	var target;
 
 	if (application.exists) {
@@ -1503,7 +1503,6 @@ function Dialog(application) {
 
 	this.setWidth(this._width);
 	this.setHeight(this._height);
-
 
 	var self = this;
 	/**
