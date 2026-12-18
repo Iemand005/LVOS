@@ -1443,7 +1443,7 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 	el.classList.remove("animating", "animating-inset", "animating-transform");
 
 	// Jump-prevention: fold a non-zero transform into the inset before retargeting.
-	var transform = (this.transform && this.transform._transform) ? this.transform._transform : {};
+	var transform = this.transform._transform;
 	var tx = transform.x || 0;
 	var ty = transform.y || 0;
 	if (tx || ty) {
