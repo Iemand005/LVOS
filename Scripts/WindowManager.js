@@ -1451,8 +1451,6 @@ function Dialog(application) {
 	this._scaleY = 0;
 	this._rotation = 0;
 	/** @type {Transformable | null} */
-	this._transform = null;
-	/** @type {Transformable | null} */
 	this._contentTransform = null;
 	this._maximizing = false;
 	/** @type {boolean | null} */
@@ -1498,6 +1496,8 @@ function Dialog(application) {
 	} else target = createDialogElement();
 
 	this.target = target;
+
+	this._transform = new Transformable(this.target);
 
 	this.setWidth(this._width);
 	this.setHeight(this._height);
@@ -2214,6 +2214,7 @@ Dialog.prototype.setIcon = function(iconUrl, onError) {
 Dialog.prototype.setSkew = function(skew) {
 	this._skew = skew;
 	this.updateTransform();
+	this.transform
 };
 /**
  * @param {number} [scaleX]
@@ -2242,6 +2243,7 @@ Dialog.prototype.setDragScale = function(scale) {
 /** @param {number} scaleY */
 Dialog.prototype.setScaleY = function(scaleY) {
 	this._scaleY = scaleY;
+	this.transform?._transform.scaleY = scaleY;
 	this.updateTransform();
 };
 /** @param {number} rotation */
