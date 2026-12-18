@@ -1291,7 +1291,7 @@ WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimat
 	var wasHidden = this.hidden;
 
 	this.attachTo(dialog);
-	this.hidden = !outset;
+	var targetHidden = !outset;
 	if (!preserveSnapped) this._snapped = "";
 	if (!direction) outset = 0;
 	var s = (WindowSnap._sides[direction || 0] || WindowSnap._sides[0]);
@@ -1304,7 +1304,6 @@ WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimat
 	el.style.zIndex = dialog.z.toString();
 	// Inline transition so the opacity fade survives flipElement's temporary "none".
 	el.style.transition = "opacity 120ms linear, transform 200ms ease-in-out, translate 200ms ease-in-out, scale 200ms ease-in-out";
-	this.hidden = false;
 	if (isTouch && !direction) dialog.setDragScale(0.9);
 
 	var self = this;
@@ -1313,6 +1312,7 @@ WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimat
 	if (noAnimation) {
 		if (wasHidden) Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
 		apply();
+		this.hidden = targetHidden;
 		el.style.transition = "";
 		return;
 	}
@@ -1323,6 +1323,9 @@ WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimat
 	Helpers.animateElement(el, apply, function(propertyName) {
 		return propertyName === "transform" || propertyName === "translate" || propertyName === "scale";
 	}, function() { el.style.transition = ""; }, self, 500, true);
+
+	// Start the opacity fade only after the transition property is restored.
+	this.hidden = targetHidden;
 };
 
 /** @param {number} inset */
@@ -1385,12 +1388,13 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 	var self = this;
 	// Fade out and shrink back behind the window instead of vanishing.
 	el.style.transition = "opacity 120ms linear, transform 200ms ease-in-out, translate 200ms ease-in-out, scale 200ms ease-in-out";
-	this.hidden = true;
 	Helpers.animateElement(el, function() {
 		Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
 	}, function(propertyName) {
 		return propertyName === "transform" || propertyName === "translate" || propertyName === "scale";
 	}, function() { el.style.transition = ""; }, self, 2000, true);
+	// Start the opacity fade only after the transition property is restored.
+	this.hidden = true;
 };
 
 //#endregion
