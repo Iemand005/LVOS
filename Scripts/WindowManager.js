@@ -1286,6 +1286,13 @@ WindowSnap._sides = [
  */
 WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimation, isTouch, preserveSnapped) {
 	outset = outset || 0;
+	var el = this.element;
+
+	// FIRST (part 1): where is it on screen now? Read before anything changes.
+	var wasHidden = this.hidden;
+	var first = wasHidden ? null : el.getBoundingClientRect();
+	if (this._anim) this._anim.cancel();
+
 	this.attachTo(dialog);
 	this.hidden = !outset;
 	if (!preserveSnapped) this._snapped = "";
@@ -1297,13 +1304,29 @@ WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimat
 	var right = dialog.right - (s.right ? outset : 0);
 	var bottom = dialog.bottom - (s.bottom ? outset : 0);
 
-	this.element.style.zIndex = dialog.z.toString();
+	el.style.zIndex = dialog.z.toString();
 	this.hidden = false;
 	if (isTouch && !direction) dialog.setDragScale(0.9);
-	var self = this;
-	var apply = function() { Helpers.insetElement(self.element, top, left, right, bottom); }.bind(this);
-	if (!noAnimation) Helpers.animateElement(this.element, apply, "top", undefined, this, 500);
-	else apply();
+
+	// FIRST (part 2): if it was hidden, start from directly behind the window
+	if (!noAnimation && !first) {
+		Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
+		first = el.getBoundingClientRect();
+	}
+
+	// LAST: jump to the real final position
+	Helpers.insetElement(el, top, left, right, bottom);
+	if (noAnimation) return;
+	var last = el.getBoundingClientRect();
+	if (!first.width || !first.height || !last.width || !last.height) return;
+
+	// INVERT, then PLAY
+	var invert = "translate(" + (first.left - last.left) + "px," + (first.top - last.top) + "px) " +
+		"scale(" + (first.width / last.width) + "," + (first.height / last.height) + ")";
+	this._anim = el.animate([
+		{ transformOrigin: "0 0", transform: invert },
+		{ transformOrigin: "0 0", transform: "none" }
+	], { duration: 500, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
 };
 
 /** @param {number} inset */
@@ -3019,7 +3042,7 @@ Dialog.prototype.refresh = function() { if (this.frame) this.openUrl(this.frame.
 
 Dialog.prototype.launch = function() {
 	this._killing = false;
-	if (!this.target.parentNode || !this.isOpen) this.insertIntoDOM();
+	if (!this.target.parentNode) this.insertIntoDOM();
 	this.target.classList.remove("hidden");
 	if (flags.useAnimations) {
 		var target = this.target;
