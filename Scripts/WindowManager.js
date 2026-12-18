@@ -2238,8 +2238,8 @@ Dialog.prototype.setDragScale = function(scale) {
 };
 /** @param {number} scaleY */
 Dialog.prototype.setScaleY = function(scaleY) {
-	this._scaleY = scaleY;
 	this.transform._transform.scaleY = scaleY;
+	this.transform.scale(this.scaleX, scaleY);
 	this.updateTransform();
 };
 /** @param {number} rotation */
