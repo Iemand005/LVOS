@@ -1477,7 +1477,6 @@ function Dialog(application) {
 	this._appIcon = null;
 
 	/** @type {HTMLElement | WindowElement} */
-
 	var target;
 
 	if (application.exists) {
@@ -1487,8 +1486,7 @@ function Dialog(application) {
 	} else {
 		var template = getDialogTemplate();
 		if (!template) throw new Error("Can't find dialog template!");
-		var node = template.cloneNode(true);
-		if (Helpers.isElement(node)) target = node;
+		target = /** @type {HTMLElement} */(template.cloneNode(true));
 	}
 
 	this.target = target;
