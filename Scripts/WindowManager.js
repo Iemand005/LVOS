@@ -1245,6 +1245,7 @@ function WindowSnap() {
 	this._section = null;
 	if (document.documentMode && document.documentMode < 9) return;
 	this.element.classList.add("hidden");
+	this.transform = new Transformable(this.element);
 }
 
 Object.defineProperty(WindowSnap.prototype, "hidden", {
@@ -1379,7 +1380,6 @@ WindowSnap.prototype.snap = function(type, dialog) {
 		}
 	}, "inset", undefined, this);
 };
-
 /**
  * @param {Dialog} dialog
  * @param {boolean} [keepScale] Skip the scale reset, for a touch drag still in progress.
@@ -1389,49 +1389,64 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 	if (this.hidden) return;
 	var el = this.element;
 	var self = this;
-	// Cancel any in-flight hideBehind.
-	if (el._hideBehindRaf) { cancelAnimationFrame(el._hideBehindRaf); el._hideBehindRaf = 0; }
-	if (el._hideBehindTimer) { clearTimeout(el._hideBehindTimer); el._hideBehindTimer = 0; }
-	// Shrink back behind the window: size animates via CSS while position
-	// tracks the (still moving) window via JS every frame.
-	var startRect = el.getBoundingClientRect();
-	var targetW = dialog.right - dialog.left;
-	var targetH = dialog.bottom - dialog.top;
-	el.style.right = "auto";
-	el.style.bottom = "auto";
-	el.style.left = dialog.left + "px";
-	el.style.top = dialog.top + "px";
-	el.style.width = startRect.width + "px";
-	el.style.height = startRect.height + "px";
-	el.style.transition = "width 200ms ease-in-out, height 200ms ease-in-out, opacity 120ms linear";
-	el.classList.add("animating");
-	void el.offsetWidth;
-	el.style.width = targetW + "px";
-	el.style.height = targetH + "px";
-	var active = true;
-	function track() {
-		if (!active) return;
-		el.style.left = dialog.left + "px";
-		el.style.top = dialog.top + "px";
-		el._hideBehindRaf = requestAnimationFrame(track);
+	if (this._cancelHide) this._cancelHide(); // cancel any in-flight hideBehind
+
+	// Where the snap zone is right now (FIRST)
+	var from = el.getBoundingClientRect();
+
+	// Measure the size the window will have (LAST). insetElement is used so this
+	// stays correct whatever convention dialog.right/bottom use.
+	Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
+	var to = el.getBoundingClientRect();
+
+	var duration = 200;
+	var startTime = performance.now();
+	var raf = 0;
+
+	function applyRect(left, top, width, height) {
+		el.style.right = "auto";
+		el.style.bottom = "auto";
+		el.style.left = left + "px";
+		el.style.top = top + "px";
+		el.style.width = width + "px";
+		el.style.height = height + "px";
 	}
-	el._hideBehindRaf = requestAnimationFrame(track);
-	void el.offsetWidth;
-	self.hidden = true;
-	el._hideBehindTimer = setTimeout(function() {
-		active = false;
-		if (el._hideBehindRaf) { cancelAnimationFrame(el._hideBehindRaf); el._hideBehindRaf = 0; }
-		el._hideBehindTimer = 0;
-		el.style.transition = "";
-		el.classList.remove("animating");
-		Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
+
+	function finish() {
+		cancelAnimationFrame(raf);
+		self._cancelHide = null;
 		el.style.width = "";
 		el.style.height = "";
-		el.style.left = "";
-		el.style.top = "";
-		el.style.right = "";
-		el.style.bottom = "";
-	}, 200);
+		el.classList.remove("animating");
+		Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
+	}
+
+	function frame(now) {
+		var t = Math.min(1, (now - startTime) / duration);
+		var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; // ease-in-out
+		// The target position is the LIVE window position, so it keeps up with the drag.
+		applyRect(
+			from.left + (dialog.left - from.left) * e,
+			from.top + (dialog.top - from.top) * e,
+			from.width + (to.width - from.width) * e,
+			from.height + (to.height - from.height) * e
+		);
+		if (t < 1) {
+			raf = requestAnimationFrame(frame);
+		} else {
+			finish();
+			self.hidden = true;
+		}
+	}
+
+	// Cancel without hiding (call this from moveToDialog if it can interrupt a hide)
+	this._cancelHide = function() {
+		finish();
+	};
+
+	el.classList.add("animating");
+	applyRect(from.left, from.top, from.width, from.height); // first frame matches the old position
+	raf = requestAnimationFrame(frame);
 };
 
 //#endregion
