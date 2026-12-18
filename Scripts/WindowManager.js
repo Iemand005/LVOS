@@ -1324,6 +1324,8 @@ WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimat
 		return propertyName === "transform" || propertyName === "translate" || propertyName === "scale";
 	}, function() { el.style.transition = ""; }, self, 500, true);
 
+	// Force a reflow so the restored transition applies before opacity changes.
+	void el.offsetWidth;
 	// Start the opacity fade only after the transition property is restored.
 	this.hidden = targetHidden;
 };
@@ -1393,6 +1395,8 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 	}, function(propertyName) {
 		return propertyName === "transform" || propertyName === "translate" || propertyName === "scale";
 	}, function() { el.style.transition = ""; }, self, 2000, true);
+	// Force a reflow so the restored transition applies before opacity changes.
+	void el.offsetWidth;
 	// Start the opacity fade only after the transition property is restored.
 	this.hidden = true;
 };
