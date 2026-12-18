@@ -1107,15 +1107,12 @@ WindowManager.prototype.handleBroadcast = function(type, data, id) {
  * @param {HTMLElement} el
  * @returns {Dialog | null}
  */
-WindowManager.prototype.getWindowOwningElement = function(el) {
-	/** @type {Dialog | null} */
-	var foundDialog = null;
-	this.forEachWindow(function(dialog) {
-		if (dialog.body !== el) return;
-		foundDialog = dialog;
-		return true;
+WindowManager.prototype.getWindowOwningElement = function (el) {
+	var found = null;
+	this.forEachWindow(function (dialog) {
+		return dialog.body === el && !!(found = dialog);
 	});
-	return foundDialog;
+	return found;
 };
 
 /**
