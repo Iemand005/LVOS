@@ -2236,12 +2236,10 @@ Dialog.prototype.setDragScale = function(scale) {
 	content.style.transformOrigin = "center";
 	content.style.scale = next === 1 ? "" : next + " " + next;
 };
+/** @param {number} scaleX */
+Dialog.prototype.setScaleX = function(scaleX) { this.transform.scale(this.transform._transform.scaleY, scaleX); };
 /** @param {number} scaleY */
-Dialog.prototype.setScaleY = function(scaleY) {
-	this.transform._transform.scaleY = scaleY;
-	this.transform.scale(this.scaleX, scaleY);
-	this.updateTransform();
-};
+Dialog.prototype.setScaleY = function(scaleY) { this.transform.scale(this.transform._transform.scaleX, scaleY); };
 /** @param {number} rotation */
 Dialog.prototype.setRotation = function(rotation) {
 	this._rotation = rotation;
