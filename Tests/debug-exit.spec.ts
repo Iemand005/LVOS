@@ -13,7 +13,7 @@ test('debug exit', async ({ vulpOS }) => {
   await client.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: start.x + 200, y: start.y, button: 'left' });
   await vulpOS.page.waitForTimeout(50);
   	await client.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: start.x + 200, y: start.y, button: 'left', clickCount: 1 });
-	const before = await vulpOS.page.evaluate(() => ({ hidden: document.getElementById('window-snap')?.classList.contains('hidden'), classes: document.getElementById('window-snap')?.className }));
+	const before = await vulpOS.page.evaluate(() => ({ hidden: document.getElementById('window-snap')?.classList.contains('hidden'), classes: document.getElementById('window-snap')?.className, transform: (document.getElementById('window-snap') as HTMLElement)?.style.transform, tx: (window as any).windowManager?.windowSnap?.transform?._transform?.x }));
 	console.log('BEFORE_RELEASE', JSON.stringify(before));
 	await client.detach();
 	await vulpOS.page.waitForTimeout(50);
