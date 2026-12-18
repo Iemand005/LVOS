@@ -681,7 +681,7 @@ WindowManager.prototype.handleWindowDrag = function(newX, newY, isTouch) {
 			}
 		} 		else if (this._snapZone)
 			this._snapZone = "", this.windowSnap.hideBehind(dialog, !!isTouch);
-		else if (isTouch)
+		else if (isTouch && !this.windowSnap.following)
 			this.windowSnap.moveToDialog(dialog, 20, this.dragAction.direction, true, true);
 	} else this.updateExposéDragScale(dialog, newX, newY);
 
