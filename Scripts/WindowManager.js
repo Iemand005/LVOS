@@ -2229,7 +2229,6 @@ Dialog.prototype.setScale = function(scaleX, scaleY, update, noAnimation) {
 Dialog.prototype.setDragScale = function(scale) {
 	var next = scale || 1;
 
-	if (next === this._scaleX && next === this._scaleY) return;
 	this.transform.scale(next, next, false);
 
 	var content = this.content;
