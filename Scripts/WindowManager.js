@@ -1251,9 +1251,9 @@ function WindowSnap() {
 	this._section = null;
 	this.followOrigin = null;
 	this.following = false;
+	this.transform = new Transformable(this.element);
 	if (document.documentMode && document.documentMode < 9) return;
 	this.element.classList.add("hidden");
-	this.transform = new Transformable(this.element);
 }
 
 Object.defineProperty(WindowSnap.prototype, "hidden", {
@@ -1469,7 +1469,6 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 		void el.offsetWidth;
 	}
 
-	// el.style.transition = "";
 	el.classList.add("animating-inset");
 	Helpers.animateElement(el, function() {
 		Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
