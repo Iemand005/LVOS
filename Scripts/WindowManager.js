@@ -1474,7 +1474,7 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 	el.classList.add("animating-inset");
 	Helpers.animateElement(el, function() {
 		Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
-	}, undefined, function() {
+	}, "top", function() {
 		Helpers.animateElement(el, function() {
 			el.classList.add("hidden");
 		}, undefined, function() {
