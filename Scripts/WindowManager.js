@@ -1441,6 +1441,7 @@ WindowSnap.prototype.snap = function(type, dialog) {
 	this.hidden = false;
 	this.element.style.zIndex = dialog.z.toString();
 
+	el.classList.add("animating", "animating-inset");
 	Helpers.animateElement(this.element, function() {
 		switch(type) {
 			case "maximize": this.setInset(WindowSnap.margin); break;
@@ -1448,7 +1449,7 @@ WindowSnap.prototype.snap = function(type, dialog) {
 			case "right": this.setHalfInset(type); break;
 			case "height": this.setHeightInset(dialog); break;
 		}
-	}, "inset", undefined, this);
+	}, "inset", function() { el.classList.remove("animating-inset"); el.style.transition = ""; }, this, 500);
 };
 /**
  * @param {Dialog} dialog
@@ -1509,9 +1510,12 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 		self.following = false;
 		self.followOrigin = null;
 		self.transform.move(0, 0);
+		el.classList.remove("animating", "animating-inset", "animating-transform");
+		el.style.transition = "";
 		self.hidden = true;
 	};
 	el.addEventListener("transitionend", onEnd, { once: true });
+	setTimeout(function() { if (self.followOrigin === origin) onEnd({ target: el, propertyName: "inset" }); }, 500);
 };
 
 //#endregion
