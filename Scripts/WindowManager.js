@@ -1302,6 +1302,8 @@ WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimat
 	var bottom = dialog.bottom - (s.bottom ? outset : 0);
 
 	el.style.zIndex = dialog.z.toString();
+	// Inline transition so the opacity fade survives flipElement's temporary "none".
+	el.style.transition = "opacity 120ms linear, transform 200ms ease-in-out, translate 200ms ease-in-out, scale 200ms ease-in-out";
 	this.hidden = false;
 	if (isTouch && !direction) dialog.setDragScale(0.9);
 
@@ -1311,6 +1313,7 @@ WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimat
 	if (noAnimation) {
 		if (wasHidden) Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
 		apply();
+		el.style.transition = "";
 		return;
 	}
 
@@ -1319,7 +1322,7 @@ WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimat
 
 	Helpers.animateElement(el, apply, function(propertyName) {
 		return propertyName === "transform" || propertyName === "translate" || propertyName === "scale";
-	}, undefined, self, 50000, true);
+	}, function() { el.style.transition = ""; }, self, 500, true);
 };
 
 /** @param {number} inset */
@@ -1381,12 +1384,13 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 	var el = this.element;
 	var self = this;
 	// Fade out and shrink back behind the window instead of vanishing.
+	el.style.transition = "opacity 120ms linear, transform 200ms ease-in-out, translate 200ms ease-in-out, scale 200ms ease-in-out";
 	this.hidden = true;
 	Helpers.animateElement(el, function() {
 		Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
 	}, function(propertyName) {
 		return propertyName === "transform" || propertyName === "translate" || propertyName === "scale";
-	}, undefined, self, 2000, true);
+	}, function() { el.style.transition = ""; }, self, 2000, true);
 };
 
 //#endregion
