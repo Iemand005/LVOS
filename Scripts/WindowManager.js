@@ -1374,13 +1374,6 @@ function getDialogTemplate() {
 	return legacy.children ? legacy.children[0] || null : /** @type {Element} */ (legacy.childNodes[1]);
 }
 
-/** @returns {HTMLElement | WindowElement} */
-function createDialogElement() {
-	var template = getDialogTemplate();
-	if (!template) throw new Error("Can't find dialog template!");
-	return /** @type {HTMLElement} */(template.cloneNode(true));
-};
-
 /** @param {Application} application */
 function createLaunchButton(application) {
 	var openButton = document.createElement("button");
@@ -1491,7 +1484,11 @@ function Dialog(application) {
 		var element = this._id && document.getElementById(this._id);
 		if (!element) throw new Error("Couldn't find a window in DOM with ID: " + this._id + ". Cannot create a dialog off oof existing DOM without one existing. (exists = true on application someone said).");
 		target = element;
-	} else target = createDialogElement();
+	} else {
+		var template = getDialogTemplate();
+		if (!template) throw new Error("Can't find dialog template!");
+		target = /** @type {HTMLElement} */(template.cloneNode(true));
+	}
 
 	this.target = target;
 
