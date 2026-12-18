@@ -1306,7 +1306,7 @@ WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimat
 
 	el.style.zIndex = dialog.z.toString();
 	// Inline transition so the opacity fade survives flipElement's temporary "none".
-	el.style.transition = "opacity 120ms linear, transform 200ms ease-in-out, translate 200ms ease-in-out, scale 200ms ease-in-out";
+	el.style.transition = "all 200ms ease-in-out";
 	if (isTouch && !direction) dialog.setDragScale(0.9);
 
 	var self = this;
@@ -1390,7 +1390,7 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 	var el = this.element;
 	var self = this;
 	// Fade out and shrink back behind the window instead of vanishing.
-	el.style.transition = "opacity 120ms linear, transform 200ms ease-in-out, translate 200ms ease-in-out, scale 200ms ease-in-out";
+	el.style.transition = "all 200ms ease-in-out";
 	Helpers.animateElement(el, function() {
 		Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
 	}, function(propertyName) {
