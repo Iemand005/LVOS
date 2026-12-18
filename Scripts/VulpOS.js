@@ -119,12 +119,11 @@ Helpers.setClass = function(element, className, enabled) {
 	return element.className.indexOf(className) !== -1;
 };
 /**
- * @param {HTMLElement| null} element
+ * @param {HTMLElement} element
  * @param {number} [index]
  */
 Helpers.getRect = function(element, index) {
-	if (!element) return;
-	return index ? element.getClientRects()[index] : element.getBoundingClientRect();
+	return index && element.getClientRects()[index] || element.getBoundingClientRect();
 };
 
 Helpers.getOverlay = function() { return document.getElementById("overlay"); };

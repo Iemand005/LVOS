@@ -2840,7 +2840,10 @@ Dialog.prototype.setMaxSize = function (width, height) {
 Dialog.prototype.updateBodyOffset = function () {
 	var bodyRect = this.getRect(true);
 	return {
-		x: 
+		widtt: this.width - bodyRect.width,
+		height: this.height - bodyRect.height,
+		x: this.x - bodyRect.x,
+		y: this.y - bodyRect.y,\
 	}
 	if (!bodyRect || (bodyRect.width === 0 && bodyRect.height === 0 && bodyRect.x === 0 && bodyRect.y === 0)) return;
 	this._bodyOffset.width = this.width - bodyRect.width;
