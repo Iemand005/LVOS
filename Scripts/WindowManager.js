@@ -1318,7 +1318,7 @@ WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimat
 	var bottom = dialog.bottom - (s.bottom ? outset : 0);
 
 	el.style.zIndex = dialog.z.toString();
-	el.classList.add("animating", "animating-transform");
+	if (!noAnimation) el.classList.add("animating");
 	if (isTouch && !direction) dialog.setDragScale(0.9);
 
 	// Jump-prevention: fold a non-zero transform into the inset before retargeting.
