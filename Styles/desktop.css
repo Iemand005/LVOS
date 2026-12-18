@@ -924,11 +924,11 @@ body.no-animations #desktop * {
 }
 
 #window-snap.animating.animating-inset {
-	transition: inset 200ms ease-in-out, opacity 120ms linear;
+	transition: inset 200ms ease-in-out, opacity 220ms ease-out;
 }
 
 #window-snap.animating.animating-transform {
-	transition: transform 200ms ease-in-out, opacity 120ms linear;
+	transition: transform 200ms ease-in-out, opacity 220ms ease-out;
 }
 
 /* visibility keeps the element out of the render tree once faded, so its
