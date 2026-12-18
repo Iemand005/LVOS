@@ -359,21 +359,17 @@ WindowManager.prototype.launchApp = function(application) {
  * @param {Application} application
  * @returns {Dialog | null}
  */
-WindowManager.prototype.openApp = function(application) {
-	var existing = !application.multiple && this.windows[application.id];
-	var dialog = application.multiple ? this.spawnApp(application) : (existing || this.launchApp(application));
+WindowManager.prototype.openApp = function (application) {
+	var multiple = application.multiple;
+	var existing = !multiple && this.windows[application.id];
+	var dialog = multiple ? this.spawnApp(application) : existing || this.launchApp(application);
 	if (!dialog) return null;
-	if (!application.multiple && !existing) this.loadState(dialog);
+	if (!multiple && !existing) this.loadState(dialog);
 
 	if (dialog.isOpen && dialog._stateOpen !== false) {
-		if (typeof dialog.activate === "function") dialog.activate();
-		else if (typeof dialog.focus === "function") dialog.focus();
-		if (typeof dialog.setZ === "function") dialog.setZ();
-		return dialog;
-	}
-
-	if (typeof dialog.launch === "function") dialog.launch();
-	else if (typeof dialog.open === "function") dialog.open();
+		dialog.activate();
+		dialog.setZ();
+	} else dialog.launch();
 	return dialog;
 };
 
