@@ -2230,7 +2230,7 @@ Dialog.prototype.setDragScale = function(scale) {
 	var next = scale || 1;
 
 	if (next === this._scaleX && next === this._scaleY) return;
-	this._scaleX = next, this._scaleY = next;
+	this.transform.scale(next, next, false);
 
 	var content = this.content;
 	if (!content || this.maximized || this._maximizing) return;
