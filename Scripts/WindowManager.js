@@ -1515,7 +1515,6 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 		self.hidden = true;
 	};
 	el.addEventListener("transitionend", onEnd, { once: true });
-	setTimeout(function() { if (self.followOrigin === origin) onEnd({ target: el, propertyName: "inset" }); }, 500);
 };
 
 //#endregion
