@@ -1486,6 +1486,7 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 	var onEnd = function (ev) {
 		if (ev.target !== el) return;
 		if (self.followOrigin !== origin) return; // stale listener guard
+		return;
 		self.following = false;
 		self.followOrigin = null;
 		// Fade the inset animation has finished; now remove the transform.
