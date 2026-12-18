@@ -2331,12 +2331,9 @@ Dialog.prototype.toggleButton = function (buttonId, enable) {
 };
 
 Dialog.prototype.stopAnimating = function () {
-	if (this._snappingOut) {
-		if (this.target._animationState !== this._snappingOutState)
-			this._snappingOut = false, this._snappingOutState = null;
-		return;
-	}
-	this.target.classList.remove("animating");
+	if (!this._snappingOut) this.target.classList.remove("animating");
+	else if (this.target._animationState !== this._snappingOutState)
+		this._snappingOut = false, this._snappingOutState = null;
 };
 
 /**
