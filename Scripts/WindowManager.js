@@ -2264,7 +2264,7 @@ Dialog.prototype.close = function () { return this.toggleOpen(false); };
  * @param {boolean} [ofBody]
  * @param {number} [index]
  */
-Dialog.prototype.getRect = function (ofBody, index) { return Helpers.getRect(ofBody ? this.body : this.target, index); };
+Dialog.prototype.getRect = function (ofBody, index) { return Helpers.getRect(ofBody && this.body || this.target, index); };
 /** @param {number} index */
 Dialog.prototype.getButton = function (index) { return this.titleBar && this.titleBar.getElementsByTagName("button")[index]; };
 Dialog.prototype.createOpenButton = function () {
