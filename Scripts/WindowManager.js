@@ -2284,7 +2284,6 @@ Dialog.prototype.createOpenButton = function () {
  */
 Dialog.prototype.setClickOffset = function(x, y) {
 	var rect = this.getRect();
-	if (!this.clickOffset || !rect) return;
 	return this.clickOffset.init(x, y, this.width || rect.width, this.height || rect.height, this.x, this.y);
 };
 
@@ -2839,32 +2838,27 @@ Dialog.prototype.setMaxSize = function (width, height) {
 Dialog.prototype.updateBodyOffset = function () {
 	var bodyRect = this.getRect(true);
 	return {
-		widtt: this.width - bodyRect.width,
+		width: this.width - bodyRect.width,
 		height: this.height - bodyRect.height,
 		x: this.x - bodyRect.x,
-		y: this.y - bodyRect.y,\
+		y: this.y - bodyRect.y,
 	}
-	if (!bodyRect || (bodyRect.width === 0 && bodyRect.height === 0 && bodyRect.x === 0 && bodyRect.y === 0)) return;
-	this._bodyOffset.width = this.width - bodyRect.width;
-	this._bodyOffset.height = this.height - bodyRect.height;
-	this._bodyOffset.x = this.x - bodyRect.x;
-	this._bodyOffset.y = this.y - bodyRect.y;
 };
 /**
  * @param {number} width
  * @param {number} height
  */
 Dialog.prototype.resizeBody = function (width, height) {
-	this.updateBodyOffset();
-	this.resize(width + this._bodyOffset.width, height + this._bodyOffset.height);
+	const offset = this.updateBodyOffset();
+	this.resize(width + offset.width, height + offset.height);
 };
 /**
  * @param {number} x
  * @param {number} y
  */
 Dialog.prototype.moveBody = function (x, y) {
-	this.updateBodyOffset();
-	this.move(x + this._bodyOffset.x, y + this._bodyOffset.y);
+	const offset = this.updateBodyOffset();
+	this.move(x + offset.x, y + offset.y);
 };
 /**
  * @param {number} top
