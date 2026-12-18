@@ -1469,7 +1469,6 @@ function Dialog(application) {
 	/** Tracks the persisted open/closed state. The isOpen property is backed by a CSS class that gets applied asynchronously in a requestAnimationFrame, so it cannot be used for saving state synchronously! */
 	this._stateOpen = false;
 	this._killing = false;
-	this._bodyOffset = { width: 0, height: 0, x: 0, y: 0 };
 
 	/** @type {{_fsTimeout: number | null, _fsRaf: number | null, _fsToken: number | null, _fsTokenAtStart: number | null }} @const */
 	this._animationProps = { _fsTimeout: 0, _fsRaf: null, _fsToken: null, _fsTokenAtStart: null };
@@ -2840,6 +2839,9 @@ Dialog.prototype.setMaxSize = function (width, height) {
 };
 Dialog.prototype.updateBodyOffset = function () {
 	var bodyRect = this.getRect(true);
+	return {
+		x: 
+	}
 	if (!bodyRect || (bodyRect.width === 0 && bodyRect.height === 0 && bodyRect.x === 0 && bodyRect.y === 0)) return;
 	this._bodyOffset.width = this.width - bodyRect.width;
 	this._bodyOffset.height = this.height - bodyRect.height;
@@ -2939,8 +2941,6 @@ Dialog.prototype.kill = function() {
 	if (parent && this.killable) parent.removeChild(this.target);
 	this.target.classList.remove("open");
 	this._stateOpen = false;
-	// Drop the stale file-open handler: the iframe will be recreated/reloaded on
-	// the next launch, so its old closure must not receive pending files.
 	this.fileOpenHandler = null;
 	windowManager.saveState();
 };
