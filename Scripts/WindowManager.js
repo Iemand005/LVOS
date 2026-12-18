@@ -1378,9 +1378,15 @@ WindowSnap.prototype.snap = function(type, dialog) {
 WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 	if (!keepScale) dialog.setDragScale(1);
 	if (this.hidden) return;
-	Helpers.animateElement(this.element, function() {
-		this.moveToDialog(dialog, 0, undefined, true);
-	}, "inset", function() { this.hidden = true; }, this, 120);
+	var el = this.element;
+	var self = this;
+	// Fade out and shrink back behind the window instead of vanishing.
+	this.hidden = true;
+	Helpers.animateElement(el, function() {
+		Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
+	}, function(propertyName) {
+		return propertyName === "transform" || propertyName === "translate" || propertyName === "scale";
+	}, undefined, self, 200, true);
 };
 
 //#endregion
