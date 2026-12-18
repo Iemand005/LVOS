@@ -1477,7 +1477,7 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 	}, "top", function() {
 		Helpers.animateElement(el, function() {
 			el.classList.add("hidden");
-		}, undefined, function() {
+		}, "opacity", function() {
 			el.classList.add("hidden");
 		});
 	});
