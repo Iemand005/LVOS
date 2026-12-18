@@ -1486,6 +1486,7 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 	var onEnd = function (ev) {
 		if (ev.target !== el) return;
 		if (self.followOrigin !== origin) return; // stale listener guard
+		el.classList.add("hidden");
 		return;
 		self.following = false;
 		self.followOrigin = null;
