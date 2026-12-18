@@ -1441,7 +1441,6 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 	this._snapped = "";
 	var el = this.element;
 	el.classList.remove("animating", "animating-inset", "animating-transform");
-	var self = this;
 
 	// Jump-prevention: fold a non-zero transform into the inset before retargeting.
 	var transform = (this.transform && this.transform._transform) ? this.transform._transform : {};
@@ -1453,10 +1452,10 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 		var ciTop = 0, ciRight = 0, ciBottom = 0, ciLeft = 0;
 		if (insetStr) {
 			var parts = insetStr.trim().split(/\s+/).map(function (v) { return parseFloat(v) || 0; });
-			if (parts.length === 1) ciTop = ciRight = ciBottom = ciLeft = parts[0];
-			else if (parts.length === 2) { ciTop = ciBottom = parts[0]; ciLeft = ciRight = parts[1]; }
-			else if (parts.length === 3) { ciTop = parts[0]; ciLeft = ciRight = parts[1]; ciBottom = parts[2]; }
-			else { ciTop = parts[0]; ciRight = parts[1]; ciBottom = parts[2]; ciLeft = parts[3]; }
+			if (parts.length === 1) ciTop = ciRight = ciBottom = ciLeft = parts[0] || 0;
+			else if (parts.length === 2) { ciTop = ciBottom = parts[0] || 0; ciLeft = ciRight = parts[1] || 0; }
+			else if (parts.length === 3) { ciTop = parts[0] || 0; ciLeft = ciRight = parts[1] || 0; ciBottom = parts[2] || 0; }
+			else { ciTop = parts[0] || 0; ciRight = parts[1] || 0; ciBottom = parts[2] || 0; ciLeft = parts[3] || 0; }
 		} else {
 			var cs = getComputedStyle(el);
 			ciTop = parseFloat(cs.top) || 0;
