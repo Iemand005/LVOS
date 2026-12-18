@@ -1401,6 +1401,36 @@ WindowSnap.prototype.snap = function(type, dialog) {
 
 	this.attachTo(dialog);
 
+	// Entering a snap zone disables following and clears any transform.
+	this.following = false;
+	this.followOrigin = null;
+	var el = this.element;
+	var transform = (this.transform && this.transform._transform) ? this.transform._transform : {};
+	var tx = transform.x || 0;
+	var ty = transform.y || 0;
+	if (tx || ty) {
+		el.style.transition = "none";
+		var insetStr = el.style.inset;
+		var ciTop = 0, ciRight = 0, ciBottom = 0, ciLeft = 0;
+		if (insetStr) {
+			var parts = insetStr.trim().split(/\s+/).map(function (v) { return parseFloat(v) || 0; });
+			if (parts.length === 1) ciTop = ciRight = ciBottom = ciLeft = parts[0];
+			else if (parts.length === 2) { ciTop = ciBottom = parts[0]; ciLeft = ciRight = parts[1]; }
+			else if (parts.length === 3) { ciTop = parts[0]; ciLeft = ciRight = parts[1]; ciBottom = parts[2]; }
+			else { ciTop = parts[0]; ciRight = parts[1]; ciBottom = parts[2]; ciLeft = parts[3]; }
+		} else {
+			var cs = getComputedStyle(el);
+			ciTop = parseFloat(cs.top) || 0;
+			ciRight = parseFloat(cs.right) || 0;
+			ciBottom = parseFloat(cs.bottom) || 0;
+			ciLeft = parseFloat(cs.left) || 0;
+		}
+		Helpers.insetElement(el, ciTop + ty, ciLeft + tx, ciRight - tx, ciBottom - ty);
+		this.transform.move(0, 0);
+		void el.offsetWidth;
+		el.style.transition = "";
+	}
+
 	if (dialog && this.hidden) {
 		this.element.classList.remove("animating");
 		this.moveToDialog(dialog, 0, undefined, true, false, true);
