@@ -1568,6 +1568,7 @@ function Dialog(application) {
 	if (header) {
 		header.onselectstart = function () { return false; };
 		target.ondblclick = function (event) {
+			if (!header) return;
 			var rect = Helpers.getRect(header);
 			if (!rect || event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) return;
 
