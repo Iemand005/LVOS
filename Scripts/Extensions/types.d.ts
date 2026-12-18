@@ -18,6 +18,7 @@ interface Extension {
 	enabled?: boolean;
 	/** Optional stylesheet path/URL loaded while the extension is enabled. */
 	stylesheet?: string;
+	settings: {[key: string]: boolean | number};
 	/** Flags defined by the extension */
 	flags?: PropertyDescriptorMap & ThisType<any>;
 	/** Called when the extension is switched on. */
