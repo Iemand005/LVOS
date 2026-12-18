@@ -1488,10 +1488,24 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 		if (self.followOrigin !== origin) return; // stale listener guard
 		self.following = false;
 		self.followOrigin = null;
-		self.transform.move(0, 0);
-		el.classList.remove("animating", "animating-inset", "animating-transform");
-		el.style.transition = "";
-		self.hidden = true;
+		// Fade the inset animation has finished; now remove the transform.
+		var t = (self.transform && self.transform._transform) ? self.transform._transform : {};
+		if (t.x || t.y || (t.scaleX && t.scaleX !== 1) || (t.scaleY && t.scaleY !== 1)) {
+			el.classList.remove("animating-inset");
+			el.classList.add("animating", "animating-transform");
+			Helpers.animateElement(el, function() {
+				if (self.transform && self.transform._transform) { self.transform._transform.x = 0; self.transform._transform.y = 0; self.transform._transform.scaleX = 1; self.transform._transform.scaleY = 1; }
+				Helpers.transformElement(el, self.transform._transform || {});
+			}, "transform", function() {
+				el.classList.remove("animating", "animating-transform");
+				el.style.transition = "";
+				self.hidden = true;
+			}, self, 300);
+		} else {
+			el.classList.remove("animating", "animating-inset", "animating-transform");
+			el.style.transition = "";
+			self.hidden = true;
+		}
 	};
 	el.addEventListener("transitionend", onEnd, { once: true });
 };
