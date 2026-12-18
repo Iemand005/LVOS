@@ -2126,7 +2126,7 @@ Object.defineProperty(Dialog.prototype, "contentTransform", {
 });
 
 Object.defineProperty(Dialog.prototype, "transform", {
-	get: /** @type {()=>Transformable | null} */function() { return this._transform || (this._transform = new Transformable(this.target)); }
+	get: function() { return this._transform; }
 });
 
 Object.defineProperty(Dialog.prototype, "borderSize", {
