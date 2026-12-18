@@ -1471,9 +1471,16 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 
 	// B: write the window's current inset as the new animation target.
 	el.style.transition = "";
-	el.classList.add("animating", "animating-inset");
-	Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
-	el.classList.add("hidden");
+	el.classList.add("animating-inset");
+	Helpers.animateElement(el, function() {
+		Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
+	}, function() {
+		Helpers.animateElement(el, function() {
+			el.classList.add("hidden");
+		}, function() {
+			el.classList.add("hidden");
+		});
+	});
 
 	// Record follow origin and enable following.
 	var origin = { left: dialog.left, top: dialog.top };
