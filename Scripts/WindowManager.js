@@ -1441,7 +1441,6 @@ WindowSnap.prototype.snap = function(type, dialog) {
 	this.hidden = false;
 	this.element.style.zIndex = dialog.z.toString();
 
-	el.classList.add("animating", "animating-inset");
 	Helpers.animateElement(this.element, function() {
 		switch(type) {
 			case "maximize": this.setInset(WindowSnap.margin); break;
@@ -1449,7 +1448,7 @@ WindowSnap.prototype.snap = function(type, dialog) {
 			case "right": this.setHalfInset(type); break;
 			case "height": this.setHeightInset(dialog); break;
 		}
-	}, "inset", function() { el.classList.remove("animating-inset"); el.style.transition = ""; }, this);
+	}, "inset", undefined, this);
 };
 /**
  * @param {Dialog} dialog
