@@ -1456,6 +1456,7 @@ WindowSnap.prototype.snap = function(type, dialog) {
 WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 	if (!keepScale) dialog.setDragScale(1);
 	if (this.hidden) return;
+	this._snapped = "";
 	var el = this.element;
 	var self = this;
 
