@@ -1484,7 +1484,6 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 
 	// Finish when the inset animation ends.
 	var onEnd = function (ev) {
-		console.log('HIDEBEHIND onEnd', ev.propertyName, 'following=', self.following);
 		if (ev.target !== el) return;
 		if (self.followOrigin !== origin) return; // stale listener guard
 		self.following = false;
