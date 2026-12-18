@@ -1447,8 +1447,6 @@ function Dialog(application) {
 	this._useTransform = useTransform;
 	this._useScale = useScale;
 	this._skew = 0;
-	this._scaleX = 0;
-	this._scaleY = 0;
 	this._rotation = 0;
 	/** @type {Transformable | null} */
 	this._contentTransform = null;
@@ -2241,7 +2239,7 @@ Dialog.prototype.setDragScale = function(scale) {
 /** @param {number} scaleY */
 Dialog.prototype.setScaleY = function(scaleY) {
 	this._scaleY = scaleY;
-	this.transform?._transform.scaleY = scaleY;
+	this.transform._transform.scaleY = scaleY;
 	this.updateTransform();
 };
 /** @param {number} rotation */
