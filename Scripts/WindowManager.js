@@ -1318,7 +1318,6 @@ WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimat
 	var bottom = dialog.bottom - (s.bottom ? outset : 0);
 
 	el.style.zIndex = dialog.z.toString();
-	if (!noAnimation) el.classList.add("animating");
 	if (isTouch && !direction) dialog.setDragScale(0.9);
 
 	// Jump-prevention: fold a non-zero transform into the inset before retargeting.
@@ -1421,7 +1420,7 @@ WindowSnap.prototype.snap = function(type, dialog) {
 	this.hidden = false;
 	this.element.style.zIndex = dialog.z.toString();
 
-	el.classList.add("animating", "animating-inset");
+	el.classList.add("animating-inset");
 	Helpers.animateElement(this.element, function() {
 		switch(type) {
 			case "maximize": this.setInset(WindowSnap.margin); break;
@@ -1429,7 +1428,7 @@ WindowSnap.prototype.snap = function(type, dialog) {
 			case "right": this.setHalfInset(type); break;
 			case "height": this.setHeightInset(dialog); break;
 		}
-	}, undefined, function() { el.classList.remove("animating-inset"); el.style.transition = ""; }, this, 500);
+	}, undefined, function() { el.style.transition = ""; }, this, 500);
 };
 /**
  * @param {Dialog} dialog
