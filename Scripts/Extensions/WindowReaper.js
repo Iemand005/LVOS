@@ -16,7 +16,6 @@ window.windowManager.registerExtension({
 	},
 	onWindowClose: function(dialog) {
 		timeout = setTimeout(function () {
-			
 			dialog.kill();
 		}, reapDelay);
 	}
