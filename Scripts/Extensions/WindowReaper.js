@@ -11,7 +11,7 @@ window.windowManager.registerExtension({
 		get delay() { return reapDelay; },
 		set delay(value) { reapDelay = value; }
 	},
-	onWindowOpen: function(dialog) {
+	onWindowOpen: function() {
 		if (timeout) clearTimeout(timeout);
 	},
 	onWindowClose: function(dialog) {
