@@ -3044,6 +3044,9 @@ Dialog.prototype.kill = function() {
 	if (parent && this.killable) parent.removeChild(this.target);
 	this.target.classList.remove("open");
 	this._stateOpen = false;
+	// Drop the stale file-open handler: the iframe will be recreated/reloaded on
+	// the next launch, so its old closure must not receive pending files.
+	this.fileOpenHandler = null;
 	windowManager.saveState();
 };
 Dialog.prototype.eject = function() { this.createPopOut(), this.close(); };
