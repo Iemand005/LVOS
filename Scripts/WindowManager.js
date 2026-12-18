@@ -1410,7 +1410,7 @@ WindowSnap.prototype.snap = function(type, dialog) {
 	Helpers.insetElement(el, ciTop + ty, ciLeft + tx, ciRight - tx, ciBottom - ty);
 	this.transform.move(0, 0);
 	void el.offsetWidth;
-	el.style.transition = "";
+	el.style.transition =8 "";
 
 	if (dialog && this.hidden) {
 		this.element.classList.remove("animating", "animating-inset", "animating-transform");
