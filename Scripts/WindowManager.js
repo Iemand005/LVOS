@@ -1356,7 +1356,7 @@ WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimat
 		apply();
 		this.hidden = targetHidden;
 		el.style.transition = "";
-		el.classList.remove("animating", "animating-transform");
+		el.classList.remove("animating", "animating-inset", "animating-transform");
 		return;
 	}
 
@@ -1400,6 +1400,7 @@ WindowSnap.prototype.snap = function(type, dialog) {
 	this._snapped = type;
 
 	this.attachTo(dialog);
+	this.element.classList.remove("animating-inset", "animating-transform");
 
 	// Entering a snap zone disables following and clears any transform.
 	this.following = false;
@@ -1432,7 +1433,7 @@ WindowSnap.prototype.snap = function(type, dialog) {
 	}
 
 	if (dialog && this.hidden) {
-		this.element.classList.remove("animating");
+		this.element.classList.remove("animating", "animating-inset", "animating-transform");
 		this.moveToDialog(dialog, 0, undefined, true, false, true);
 		void this.element.offsetWidth;
 	}
@@ -1458,6 +1459,7 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 	if (this.hidden) return;
 	this._snapped = "";
 	var el = this.element;
+	el.classList.remove("animating", "animating-inset", "animating-transform");
 	var self = this;
 
 	// Jump-prevention: fold a non-zero transform into the inset before retargeting.
