@@ -68,5 +68,6 @@
 	},
 	"playwright.reuseBrowser": true,
 	"playwright.updateSnapshots": "changed",
-	"git.confirmEmptyCommits": false
+	"git.confirmEmptyCommits": false,
+	"cmake.sourceDirectory": "/home/lasse/Documents/Windows/Projects/VulpOS/Applications/AIOneWeb"
 }
