@@ -616,7 +616,10 @@ WindowManager.prototype.windowActivationEvent = function(event, dialog, id) {
 	dialog.setClickOffset(event.clientX, event.clientY);
 	dialog.stopAnimating();
 	dialog.activate();
-	if (this.isTouchDrag) this.windowSnap.moveToDialog(dialog, 0, this.dragAction.direction, true, this.isTouchDrag);
+	if (this.isTouchDrag) {
+		this.windowSnap.moveToDialog(dialog, 0, this.dragAction.direction, true, this.isTouchDrag);
+		this.windowSnap.hidden = false;
+	}
 	this._snapZone = "";
 	this._heightSnapReleased = false;
 	return dialog;
