@@ -2837,12 +2837,7 @@ Dialog.prototype.setMaxSize = function (width, height) {
 };
 Dialog.prototype.updateBodyOffset = function () {
 	var bodyRect = this.getRect(true);
-	return {
-		width: this.width - bodyRect.width,
-		height: this.height - bodyRect.height,
-		x: this.x - bodyRect.x,
-		y: this.y - bodyRect.y,
-	}
+	return { width: this.width - bodyRect.width, height: this.height - bodyRect.height, x: this.x - bodyRect.x, y: this.y - bodyRect.y };
 };
 /**
  * @param {number} width
