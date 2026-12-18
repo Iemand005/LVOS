@@ -1389,17 +1389,49 @@ WindowSnap.prototype.hideBehind = function(dialog, keepScale) {
 	if (this.hidden) return;
 	var el = this.element;
 	var self = this;
-	// Fade out and shrink back behind the window instead of vanishing.
-	el.style.transition = "all 200ms ease-in-out";
-	Helpers.animateElement(el, function() {
-		Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
-	}, function(propertyName) {
-		return propertyName === "transform" || propertyName === "translate" || propertyName === "scale";
-	}, function() { el.style.transition = ""; }, self, 2000, true);
-	// Force a reflow so the restored transition applies before opacity changes.
+	// Cancel any in-flight hideBehind.
+	if (el._hideBehindRaf) { cancelAnimationFrame(el._hideBehindRaf); el._hideBehindRaf = 0; }
+	if (el._hideBehindTimer) { clearTimeout(el._hideBehindTimer); el._hideBehindTimer = 0; }
+	// Shrink back behind the window: size animates via CSS while position
+	// tracks the (still moving) window via JS every frame.
+	var startRect = el.getBoundingClientRect();
+	var targetW = dialog.right - dialog.left;
+	var targetH = dialog.bottom - dialog.top;
+	el.style.right = "auto";
+	el.style.bottom = "auto";
+	el.style.left = dialog.left + "px";
+	el.style.top = dialog.top + "px";
+	el.style.width = startRect.width + "px";
+	el.style.height = startRect.height + "px";
+	el.style.transition = "width 200ms ease-in-out, height 200ms ease-in-out, opacity 120ms linear";
+	el.classList.add("animating");
 	void el.offsetWidth;
-	// Start the opacity fade only after the transition property is restored.
-	this.hidden = true;
+	el.style.width = targetW + "px";
+	el.style.height = targetH + "px";
+	var active = true;
+	function track() {
+		if (!active) return;
+		el.style.left = dialog.left + "px";
+		el.style.top = dialog.top + "px";
+		el._hideBehindRaf = requestAnimationFrame(track);
+	}
+	el._hideBehindRaf = requestAnimationFrame(track);
+	void el.offsetWidth;
+	self.hidden = true;
+	el._hideBehindTimer = setTimeout(function() {
+		active = false;
+		if (el._hideBehindRaf) { cancelAnimationFrame(el._hideBehindRaf); el._hideBehindRaf = 0; }
+		el._hideBehindTimer = 0;
+		el.style.transition = "";
+		el.classList.remove("animating");
+		Helpers.insetElement(el, dialog.top, dialog.left, dialog.right, dialog.bottom);
+		el.style.width = "";
+		el.style.height = "";
+		el.style.left = "";
+		el.style.top = "";
+		el.style.right = "";
+		el.style.bottom = "";
+	}, 200);
 };
 
 //#endregion
