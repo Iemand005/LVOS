@@ -1487,7 +1487,8 @@ function Dialog(application) {
 	} else {
 		var template = getDialogTemplate();
 		if (!template) throw new Error("Can't find dialog template!");
-		target = /** @type {HTMLElement} */(template.cloneNode(true));
+		var node = template.cloneNode(true);
+		if (Helpers.isElement(node)) target = node;
 	}
 
 	this.target = target;
@@ -1615,7 +1616,7 @@ function Dialog(application) {
 		var dragState = { state: self.getState(), app: self.application };
 
 		var rect = Helpers.getRect(self.target);
-		if (rect) dragState.offset = {
+		dragState.offset = {
 			x: event.clientX - (rect.left + rect.width / 2),
 			y: event.clientY - (rect.top + rect.height / 2)
 		};
