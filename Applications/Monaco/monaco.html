@@ -158,6 +158,8 @@
     });
     LVMessenger.registerFileOpenHandler(function (file, path) {
       var targetPath = (typeof file === 'string') ? file : path;
+      if (!targetPath && file && typeof file.name === 'string') targetPath = file.name;
+      if (targetPath) currentPath = targetPath;
       if (file && typeof file.text === 'function') {
         file.text().then(function (text) { openText(text, targetPath); });
         return;
@@ -165,6 +167,7 @@
       if (typeof file === 'string') {
         var os = window.parent && window.parent.os;
         if (os && os.fs && typeof os.fs.read === 'function') {
+          if (targetPath) currentPath = targetPath;
           os.fs.read(file, function (err, data) {
             if (err) { console.warn('Monaco read failed', err); return; }
             var text = data;
