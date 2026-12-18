@@ -1360,7 +1360,7 @@ WindowSnap.prototype.moveToDialog = function(dialog, outset, direction, noAnimat
 	// Start the opacity fade only after the transition property is restored.
 	this.hidden = targetHidden;
 };
-
+ 
 /** @param {number} inset */
 WindowSnap.prototype.setInset = function(inset) { Helpers.insetElement(this.element, inset); };
 
