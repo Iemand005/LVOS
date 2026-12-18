@@ -12,9 +12,11 @@ test('debug exit', async ({ vulpOS }) => {
   await vulpOS.page.waitForTimeout(50);
   await client.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: start.x + 200, y: start.y, button: 'left' });
   await vulpOS.page.waitForTimeout(50);
-  await client.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: start.x + 200, y: start.y, button: 'left', clickCount: 1 });
-  await client.detach();
-  	await vulpOS.page.waitForTimeout(50);
+  	await client.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: start.x + 200, y: start.y, button: 'left', clickCount: 1 });
+	const before = await vulpOS.page.evaluate(() => ({ hidden: document.getElementById('window-snap')?.classList.contains('hidden'), classes: document.getElementById('window-snap')?.className }));
+	console.log('BEFORE_RELEASE', JSON.stringify(before));
+	await client.detach();
+	await vulpOS.page.waitForTimeout(50);
 	const t1 = await vulpOS.page.evaluate(() => ({ classes: document.getElementById('window-snap')?.className, hidden: document.getElementById('window-snap')?.classList.contains('hidden'), transform: getComputedStyle(document.getElementById('window-snap')!).transform, inset: getComputedStyle(document.getElementById('window-snap')!).inset }));
 	console.log('EXIT_T1', JSON.stringify(t1));
 	await vulpOS.page.waitForTimeout(400);
