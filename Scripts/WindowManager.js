@@ -2272,9 +2272,9 @@ Dialog.prototype.createOpenButton = function () {
 	this.buttons.unshift(openButton);
 	openButton.appendChild(document.createTextNode(this.title || "?"));
 
-	var application = this.application;
+	var self = this;
 	openButton.onclick = function () {
-		windowManager.openApp(application);
+		windowManager.openApp(self.application);
 	};
 	return openButton;
 };
