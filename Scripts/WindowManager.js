@@ -360,7 +360,6 @@ WindowManager.prototype.launchApp = function(application) {
  * @returns {Dialog | null}
  */
 WindowManager.prototype.openApp = function(application) {
-	if (!application) return null;
 	var existing = !application.multiple && this.windows[application.id];
 	var dialog = application.multiple ? this.spawnApp(application) : (existing || this.launchApp(application));
 	if (!dialog) return null;
