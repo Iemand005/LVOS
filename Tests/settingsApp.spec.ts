@@ -30,8 +30,14 @@ async function openSettingsApp(page: Page): Promise<FrameLocator> {
 	return frame;
 }
 
-test('settings app shows every charms option in four categories', async ({ page }) => {
+test('settings app shows every charms option in four categories', async ({ page, vulpOS }) => {
+	await vulpOS.assertWindowManagerExists();
 	const frame = await openSettingsApp(page);
+
+	// The nav owns the buttons; the content pane owns exactly one settings page.
+	await expect(frame.locator('#root .tab-header button')).toHaveCount(4);
+	await expect(frame.locator('#root .settings-page')).toHaveCount(0);
+	await expect(frame.locator('#content .settings-page')).toHaveCount(1);
 
 	const labels = await frame.locator('#root button').allTextContents();
 	expect(labels.join(' ')).toContain('Appearance');
@@ -64,7 +70,8 @@ test('settings app shows every charms option in four categories', async ({ page 
 	await expect(frame.locator('#content input[type="checkbox"]').first()).toBeVisible();
 });
 
-test('theme, colour and wallpaper can be changed from the settings app', async ({ page }) => {
+test('theme, colour and wallpaper can be changed from the settings app', async ({ page, vulpOS }) => {
+	await vulpOS.assertWindowManagerExists();
 	const frame = await openSettingsApp(page);
 
 	await frame.locator('#content select').first().selectOption('mica');

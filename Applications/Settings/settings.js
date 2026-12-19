@@ -7,6 +7,13 @@ Loader.onVulpOS(function (os) {
 	var api = os.settings;
 	var navButtons = [];
 
+	function refresh() {
+		var current = api.getState();
+		var colorInputs = content.querySelectorAll('input[type="color"]');
+		if (colorInputs[0]) colorInputs[0].value = current.color || "#000000";
+		if (colorInputs[1]) colorInputs[1].value = current.accentColor || "#000000";
+	}
+
 	var THEME_LABELS = {
 		"default-theme": "Default",
 		"blur": "Blur",
@@ -51,7 +58,10 @@ Loader.onVulpOS(function (os) {
 		return page.addHeader(title).addList(items);
 	}
 
-	var tabs = new os.ui.TabScroller(root, true);
+	// Keep the tab buttons in the sidebar and the pages in the content pane.
+	var tabs = new os.ui.TabScroller(null, true);
+	root.appendChild(tabs.buttonHeader);
+	content.appendChild(tabs.element);
 
 	var state = os.settings.getState();
 	
@@ -62,9 +72,9 @@ Loader.onVulpOS(function (os) {
 		{ label: "Squircles", state: state.squircles, onInput: api.toggleSquircles }
 	]);
 	addSection(appearance, "Colours and borders", [
-		{ label: "Window colour", value: state.color, type: "color", onInput: function (value) { api.setColor(value); } },
+		{ label: "Window colour", value: state.color, type: "color", live: true, onInput: function (value) { api.setColor(value); } },
 		{ label: "Reset window colour", onClick: function () { api.resetColor(); refresh(); } },
-		{ label: "Accent colour", value: state.accentColor, type: "color", onInput: function (value) { api.setAccentColor(value); } },
+		{ label: "Accent colour", value: state.accentColor, type: "color", live: true, onInput: function (value) { api.setAccentColor(value); } },
 		{ label: "Reset accent colour", onClick: function () { api.resetAccentColor(); refresh(); } },
 		{ label: "Border size", value: state.borderSize, type: "range", min: 0, max: 50, step: 0.01,
 			onInput: function (value) { api.setBorderSize(value); } }
@@ -118,10 +128,21 @@ Loader.onVulpOS(function (os) {
 		} };
 	}));
 
-	tabs.addTab(appearance.container, "Appearance");
-	tabs.addTab(wallpaper.container, "Wallpaper");
-	tabs.addTab(apps.container, "Apps");
-	tabs.addTab(advanced.container, "Advanced");
+	var pages = [
+		{ title: "Appearance", container: appearance.container },
+		{ title: "Wallpaper", container: wallpaper.container },
+		{ title: "Apps", container: apps.container },
+		{ title: "Advanced", container: advanced.container }
+	];
+
+	pages.forEach(function (page, index) {
+		// The scroller only owns the nav buttons; each click swaps one page in.
+		tabs.addTab(document.createElement("span"), page.title);
+		tabs.tabs[index].button.addEventListener("click", function () {
+			content.replaceChildren(page.container);
+		});
+	});
+	content.replaceChildren(pages[0].container);
 
 	navButtons = Array.prototype.slice.call(tabs.buttonHeader.querySelectorAll("button"));
 
