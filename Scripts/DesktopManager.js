@@ -819,15 +819,17 @@ DesktopManager.prototype.restoreDefaultWallpaper = function() {
 
 /** Forget the user-picked wallpaper image so "None" persists across reloads. */
 DesktopManager.prototype.clearWallpaperCache = function() {
-	try {
-		if (typeof settings !== "undefined" && settings.set) settings.set("wallpaperImage", null);
-	} catch (ex) {}
-	try { window.localStorage.removeItem("wallpaperImage"); } catch (ex) {}
-	initWallpaperDB(function(db) {
-		var transaction = db.transaction(["wallpapers"], "readwrite");
-		var store = transaction.objectStore("wallpapers");
-		store.delete("current");
-	}, function() {});
+	// Remove legacy caches (old builds).
+	removeLegacyWallpaperCache();
+
+	var fs = getWallpaperVfs();
+	if (!fs) return;
+	fs.readdir(WALLPAPER_VFS_DIR, function (err, names) {
+		var list = (!err && names && names.length) ? names : [];
+		list.forEach(function (name) {
+			if (isWallpaperFileName(name)) fs.remove(WALLPAPER_VFS_DIR + "/" + name, function () {});
+		});
+	});
 };
 
 window.desktopManager = new DesktopManager();
@@ -865,83 +867,92 @@ window.ondragend = document.ondragend = function(){
 };
 
 /**
- * Initialize IndexedDB for wallpaper storage.
- * Skip IndexedDB for file:// scheme (HTAs, local files).
+ * Wallpaper is stored as a file in the virtual OS filesystem so it can be
+ * opened and replaced from the file manager.
  */
-/** @type {IDBDatabase?} */
-var wallpaperDB = null;
-/**
- * @param {(db:IDBDatabase)=>void} onSuccess
- * @param {(error:Error?)=>void} onFailure
- */
-function initWallpaperDB(onSuccess, onFailure) {
-    // IndexedDB is only available over http/https, not file:// scheme
-    var isFileScheme = window.location.protocol === "file:";
-    if (isFileScheme) {
-        if (onFailure) onFailure(new Error("IndexedDB not available for file:// scheme"));
-        return;
-    }
+var WALLPAPER_VFS_DIR = "/home/Pictures";
+var WALLPAPER_VFS_PATH = "/home/Pictures/Wallpaper.png";
 
-    if (typeof indexedDB === "undefined") {
-        if (onFailure) onFailure(new Error("IndexedDB not supported"));
-        return;
-    }
-
-    if (wallpaperDB) {
-        onSuccess(wallpaperDB);
-        return;
-    }
-
-    var request = indexedDB.open("LVOSWallpaperDB", 1);
-
-    request.onerror = function() {
-        if (onFailure) onFailure(request.error);
-    };
-
-    request.onsuccess = function() {
-        wallpaperDB = request.result;
-        onSuccess(wallpaperDB);
-    };
-
-    request.onupgradeneeded = function(event) {
-        if (!event.target) return;
-        var db = event.target.result;
-        if (!db.objectStoreNames.contains("wallpapers")) {
-            db.createObjectStore("wallpapers", { keyPath: "id" });
-        }
-    };
+function getWallpaperVfs() {
+	return window.os && window.os.fs ? window.os.fs : null;
 }
+
+function dataUrlMime(dataUrl) {
+	var match = /^data:([^;,]+)/.exec(String(dataUrl || ""));
+	return match ? match[1] : "";
+}
+
+function wallpaperExtensionForMime(mime) {
+	var m = String(mime || "").toLowerCase();
+	if (m === "image/jpeg" || m === "image/jpg") return ".jpg";
+	if (m === "image/gif") return ".gif";
+	if (m === "image/webp") return ".webp";
+	if (m === "image/bmp") return ".bmp";
+	if (m === "image/svg+xml") return ".svg";
+	return ".png";
+}
+
+function wallpaperPathForDataUrl(dataUrl) {
+	return WALLPAPER_VFS_DIR + "/Wallpaper" + wallpaperExtensionForMime(dataUrlMime(dataUrl));
+}
+
+function isWallpaperFileName(name) {
+	return /^Wallpaper\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(String(name || ""));
+}
+
+function removeLegacyWallpaperCache() {
+	try { if (typeof settings !== "undefined" && settings.set) settings.set("wallpaperImage", null); } catch (ex) {}
+	try { window.localStorage.removeItem("wallpaperImage"); } catch (ex) {}
+	try {
+		if (typeof indexedDB !== "undefined") {
+			var req = indexedDB.deleteDatabase("LVOSWallpaperDB");
+			// best-effort; no-op handlers
+			if (req) { req.onerror = function () {}; req.onsuccess = function () {}; req.onblocked = function () {}; }
+		}
+	} catch (ex) {}
+}
+
 /**
- * /
+ * Store wallpaper image in the virtual filesystem (data URL string).
+ * @param {Blob} blob
  * @param {string} dataUrl
  */
-function localStorageFabblack(dataUrl) {
-	if (!dataUrl) return;
-	try {
-		if (typeof settings !== "undefined" && settings.set) settings.set("wallpaperImage", dataUrl);
-		else throw new Error("Settings unavailable");
-	} catch (ex) {
-		try { window.localStorage.setItem("wallpaperImage", dataUrl); } catch (ex2) {}
-	}
-}
-
-/**
- * Store wallpaper image blob to IndexedDB, with localStorage fallback.
- * @param {Blob} blob
- * @param {string} dataUrl - Optional data URL representation of the blob
- */
 function saveWallpaperToCache(blob, dataUrl) {
-    if (!(blob instanceof Blob)) return;
+	if (typeof dataUrl !== "string" || !dataUrl) return;
+	var fs = getWallpaperVfs();
+	if (!fs) {
+		// FS not ready yet; keep a temporary fallback and migrate on next load.
+		try { if (typeof settings !== "undefined" && settings.set) settings.set("wallpaperImage", dataUrl); } catch (ex) {
+			try { window.localStorage.setItem("wallpaperImage", dataUrl); } catch (ex2) {}
+		}
+		return;
+	}
 
-    initWallpaperDB(function (db) {
-        var transaction = db.transaction(["wallpapers"], "readwrite");
-        var store = transaction.objectStore("wallpapers");
-        store.put({ id: "current", blob: blob, timestamp: Date.now() }).onerror = function() {
-            localStorageFabblack(dataUrl);
-        };
-    }, function () {
-        localStorageFabblack(dataUrl);
-    });
+	var targetPath = wallpaperPathForDataUrl(dataUrl);
+	fs.mkdirp(WALLPAPER_VFS_DIR, function () {
+		// Remove old Wallpaper.* variants so the desktop has a single canonical file.
+		fs.readdir(WALLPAPER_VFS_DIR, function (err, names) {
+			var list = (!err && names && names.length) ? names : [];
+			var pending = 0;
+			function finishWrite() {
+				fs.write(targetPath, dataUrl, { kind: "file", mime: dataUrlMime(dataUrl) || "image/png" }, function (writeErr) {
+					if (writeErr) console.warn("Failed to save wallpaper to VFS:", writeErr);
+					else removeLegacyWallpaperCache();
+				});
+			}
+			list.forEach(function (name) {
+				if (!isWallpaperFileName(name)) return;
+				var full = WALLPAPER_VFS_DIR + "/" + name;
+				if (full === targetPath) return;
+				pending++;
+				fs.remove(full, function () {
+					pending--;
+					if (pending <= 0) finishWrite();
+				});
+			});
+			if (pending === 0) finishWrite();
+		});
+	});
 }
 
 /** @returns {boolean} True when the user chose a registered wallpaper, so cached images should not override it. */
@@ -951,32 +962,7 @@ function hasRegisteredWallpaperSelection() {
 	return typeof selection === "string" && selection.indexOf("registered:") === 0;
 }
 
-/**
- * Load wallpaper from IndexedDB cache or localStorage fallback.
- */
-function loadWallpaperFromCache() {
-    initWallpaperDB(function(db) {
-        var store = db.transaction(["wallpapers"], "readonly").objectStore("wallpapers");
-        var request = store.get("current");
-
-        request.onsuccess = function() {
-            var result = request.result;
-            if (result && result.blob && window.desktopManager && !hasRegisteredWallpaperSelection()) {
-                window.desktopManager.applyWallpaperImage(URL.createObjectURL(result.blob));
-            } else {
-                loadWallpaperFromLocalStorage();
-            }
-        };
-
-        request.onerror = loadWallpaperFromLocalStorage;
-    }, loadWallpaperFromLocalStorage);
-}
-
-/**
- * Load wallpaper from localStorage as fallback.
- */
-function loadWallpaperFromLocalStorage() {
-	if (hasRegisteredWallpaperSelection()) return;
+function readLegacyWallpaperDataUrl() {
 	var key = "wallpaperImage";
 	var cachedWallpaper;
 	try {
@@ -984,7 +970,95 @@ function loadWallpaperFromLocalStorage() {
 	} catch (ex) {
 		try { cachedWallpaper = window.localStorage.getItem(key); } catch (ex2) {}
 	}
-	if (cachedWallpaper && window.desktopManager) window.desktopManager.applyWallpaperImage(cachedWallpaper);
+	return typeof cachedWallpaper === "string" && cachedWallpaper ? cachedWallpaper : null;
+}
+
+/**
+ * Load wallpaper from the virtual filesystem. Migrates legacy storage if found.
+ */
+function loadWallpaperFromCache() {
+	if (hasRegisteredWallpaperSelection()) return;
+	var fs = getWallpaperVfs();
+	if (!fs) {
+		// Retry until the OS filesystem is mounted.
+		setTimeout(loadWallpaperFromCache, 50);
+		return;
+	}
+
+	fs.readdir(WALLPAPER_VFS_DIR, function (err, names) {
+		var candidates = [];
+		if (!err && names && names.length) {
+			names.forEach(function (name) {
+				if (isWallpaperFileName(name)) candidates.push(WALLPAPER_VFS_DIR + "/" + name);
+			});
+		}
+		// Prefer canonical path when present.
+		candidates.sort(function (a, b) {
+			if (a === WALLPAPER_VFS_PATH) return -1;
+			if (b === WALLPAPER_VFS_PATH) return 1;
+			return a.localeCompare(b);
+		});
+
+		function tryNext(index) {
+			if (index >= candidates.length) {
+				// Migrate legacy data URL (old localStorage / pre-VFS cache) into the VFS.
+				var legacy = readLegacyWallpaperDataUrl();
+				if (legacy && window.desktopManager) {
+					window.desktopManager.applyWallpaperImage(legacy);
+					saveWallpaperToCache(null, legacy);
+					return;
+				}
+				// Also migrate legacy IndexedDB if present (best effort).
+				migrateLegacyIndexedDbWallpaper();
+				return;
+			}
+			var path = candidates[index];
+			fs.read(path, function (readErr, data) {
+				if (!readErr && typeof data === "string" && data && window.desktopManager) {
+					window.desktopManager.applyWallpaperImage(data);
+					return;
+				}
+				tryNext(index + 1);
+			});
+		}
+
+		tryNext(0);
+	});
+}
+
+function migrateLegacyIndexedDbWallpaper() {
+	if (typeof indexedDB === "undefined" || window.location.protocol === "file:") return;
+	try {
+		var request = indexedDB.open("LVOSWallpaperDB", 1);
+		request.onerror = function () {};
+		request.onsuccess = function () {
+			var db = request.result;
+			try {
+				var store = db.transaction(["wallpapers"], "readonly").objectStore("wallpapers");
+				var getReq = store.get("current");
+				getReq.onsuccess = function () {
+					var result = getReq.result;
+					if (result && result.blob && window.desktopManager && !hasRegisteredWallpaperSelection()) {
+						var reader = new FileReader();
+						reader.onload = function (e) {
+							var dataUrl = e && e.target ? e.target.result : null;
+							if (typeof dataUrl === "string" && dataUrl) {
+								window.desktopManager.applyWallpaperImage(dataUrl);
+								saveWallpaperToCache(result.blob, dataUrl);
+							}
+						};
+						reader.readAsDataURL(result.blob);
+					} else {
+						try { db.close(); } catch (ex) {}
+						removeLegacyWallpaperCache();
+					}
+				};
+				getReq.onerror = function () { try { db.close(); } catch (ex) {} };
+			} catch (ex) {
+				try { db.close(); } catch (ex2) {}
+			}
+		};
+	} catch (ex) {}
 }
 
 /**
