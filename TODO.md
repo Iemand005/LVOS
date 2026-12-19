@@ -67,3 +67,5 @@ os functions that get the open apps for the taskbar should be reused to build an
 visual viewport api detecting to stop the pages like stop expose and spaces from activating whenzooming in
 
 snapping to the right the window flies to the left
+
+pwa integration enhancements, try loading manifest and parse it, and LVOS special integrations maybe, maybe see how to get custom titlebar working as well?
