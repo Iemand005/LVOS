@@ -1513,7 +1513,9 @@ function Dialog(application) {
 		if (doc && doc.readyState !== "complete" && application.src) this.openUrl(application.src);
 	} else if (application.src) this.openUrl(application.src);
 
-	if (this.windowTarget) this.windowTarget.dialog = this;
+	// The custom element may not have upgraded yet; assign the dialog directly so
+	// the upgraded WindowElement can still clean up its transition state.
+	if (this.target) this.target.dialog = this;
 
 	if (application.classes && typeof application.classes === "object")
 		application.classes.forEach(function (clazz) { target.classList.add(clazz); }, this); // `class` is a reserved keyword.
@@ -2423,7 +2425,7 @@ Dialog.prototype.toggleMaximized = function (enable) {
 
 	this.maximizeAnimations++;
 
-	if (flags.useViewTransitionMaximize && this.windowTarget)
+	if (flags.useViewTransitionMaximize && this.windowTarget && typeof this.windowTarget.toggleMaximizedVT === "function")
 		return this.windowTarget.toggleMaximizedVT(enable, function() { self._maximizePending = null; updateFullscreenBlurState(); });
 
 	if (capabilities.supportsTransitions) {

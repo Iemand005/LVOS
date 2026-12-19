@@ -80,6 +80,39 @@ test('maximize lands via view transitions (default path)', async ({ vulpOS }) =>
 	expect(Math.abs(restoredRect.y - before.y)).toBeLessThan(2);
 });
 
+/** Two windows maximised back-to-back must not share the view transition name. */
+test('rapid maximizes keep one view transition name and clean it up', async ({ page, vulpOS }) => {
+	const transitionErrors: string[] = [];
+	page.on('console', message => {
+		const text = message.text();
+		if (text.includes('view-transition-name') || text.includes('Snapshot capture failed'))
+			transitionErrors.push(text);
+	});
+
+	const a = await vulpOS.installApp('cube-a', 'Cube A');
+	const b = await vulpOS.installApp('cube-b', 'Cube B');
+	await vulpOS.launchWindow(a);
+	await vulpOS.launchWindow(b);
+	await vulpOS.setAnimations(true);
+
+	await page.evaluate(() => {
+		window.windowManager.windows['cube-a'].maximize();
+		window.windowManager.windows['cube-b'].maximize();
+	});
+
+	const pending = () => page.evaluate(() =>
+		Array.from(document.querySelectorAll('[is="window-div"]'))
+			.filter(el => (el as HTMLElement).style.viewTransitionName === 'window-fullscreen').length);
+	await expect.poll(pending).toBe(0);
+
+	const counts = await page.evaluate(() => ({
+		a: window.windowManager.windows['cube-a'].maximizeAnimations,
+		b: window.windowManager.windows['cube-b'].maximizeAnimations
+	}));
+	expect(counts).toEqual({ a: 0, b: 0 });
+	expect(transitionErrors).toEqual([]);
+});
+
 /** Standard animated class path when compositorResize is explicitly disabled. */
 test('maximize lands via standard class animation when compositor resize is disabled', async ({ vulpOS }) => {
 	const cube = await vulpOS.openCube();

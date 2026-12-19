@@ -1,34 +1,42 @@
 
 class WindowElement extends HTMLDivElement {
 
-	constructor() {
-		super();
-		/** @type {Dialog | null} */
-		this.dialog = null;
-	}
+	constructor() { super(); }
 
 	/** @param {boolean} [enable] Enable maximization @param {() => void} [onEnd] */
 	toggleMaximizedVT(enable, onEnd) {
-		this.style.viewTransitionName = "window-fullscreen";
 		document.activeViewTransition?.skipTransition();
+		this.clearMaximizeNames();
+		this.style.viewTransitionName = "window-fullscreen";
 
 		const toggle = () => this.classList.toggle("maximized", enable);
 		if (!("startViewTransition" in document)) {
 			toggle();
+			this.style.viewTransitionName = "";
 			if (onEnd) onEnd();
 			return;
 		}
 
 		var transition = document.startViewTransition(toggle);
-		transition.ready.catch(ev => console.warn("transition interrupted:", ev));
+		transition.ready.catch(ev => {
+			// Skipping an older transition is expected when windows are toggled quickly.
+			if (!ev || ev.name !== "AbortError") console.warn("transition interrupted:", ev);
+		});
 
 		const dialog = this.dialog;
 		transition.finished.finally(() => {
-			if (dialog && dialog.maximizeAnimations <= 1)
+			if (this.style.viewTransitionName === "window-fullscreen" && (!dialog || dialog.maximizeAnimations <= 1))
 				this.style.viewTransitionName = "";
 			if (dialog) dialog.maximizeAnimations--;
 			if (onEnd) onEnd();
 		});
+	}
+
+	/** Ensure only the window starting a transition owns the shared transition name. */
+	clearMaximizeNames() {
+		const windows = document.querySelectorAll('[is="window-div"]');
+		for (let i = 0; i < windows.length; i++)
+			if (windows[i] !== this) windows[i].style.viewTransitionName = "";
 	}
 }
 
