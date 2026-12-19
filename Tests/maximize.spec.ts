@@ -96,6 +96,12 @@ test('rapid maximizes keep one view transition name and clean it up', async ({ p
 	await vulpOS.setAnimations(true);
 
 	await page.evaluate(() => {
+		(globalThis as any).vtStarts = 0;
+		const start = document.startViewTransition.bind(document);
+		document.startViewTransition = callback => {
+			(globalThis as any).vtStarts++;
+			return start(callback);
+		};
 		window.windowManager.windows['cube-a'].maximize();
 		window.windowManager.windows['cube-b'].maximize();
 	});
@@ -105,11 +111,7 @@ test('rapid maximizes keep one view transition name and clean it up', async ({ p
 			.filter(el => (el as HTMLElement).style.viewTransitionName === 'window-fullscreen').length);
 	await expect.poll(pending).toBe(0);
 
-	const counts = await page.evaluate(() => ({
-		a: window.windowManager.windows['cube-a'].maximizeAnimations,
-		b: window.windowManager.windows['cube-b'].maximizeAnimations
-	}));
-	expect(counts).toEqual({ a: 0, b: 0 });
+	expect(await page.evaluate(() => (globalThis as any).vtStarts)).toBe(2);
 	expect(transitionErrors).toEqual([]);
 });
 

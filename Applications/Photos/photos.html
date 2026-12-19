@@ -32,25 +32,91 @@
 		(function () {
 			var image = document.getElementById("photo");
 			var objectUrl = null;
+			var osApi = null;
 
-			function show(file, path) {
+			function setSource(src, name) {
+				if (!src) return;
+				image.src = src;
+				image.alt = name || "Opened image";
+			}
+
+			function showObjectUrl(blob, name) {
 				if (objectUrl) {
 					URL.revokeObjectURL(objectUrl);
 					objectUrl = null;
 				}
+				objectUrl = URL.createObjectURL(blob);
+				setSource(objectUrl, name);
+			}
 
+			function dataUrlToBlob(dataUrl) {
+				var comma = dataUrl.indexOf(",");
+				if (comma === -1) return null;
+				var mimeMatch = /^data:([^;,]+)/.exec(dataUrl);
+				var mime = mimeMatch ? mimeMatch[1] : "application/octet-stream";
+				var binary = atob(dataUrl.substring(comma + 1));
+				var bytes = new Uint8Array(binary.length);
+				for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+				return new Blob([bytes], { type: mime });
+			}
+
+			function showDataUrl(dataUrl, name) {
+				try {
+					var blob = dataUrlToBlob(dataUrl);
+					if (blob) { showObjectUrl(blob, name); return; }
+				} catch (ex) {}
+				setSource(dataUrl, name);
+			}
+
+			function readVfsPath(path) {
+				if (!osApi || !osApi.fs || typeof osApi.fs.read !== "function") {
+					setSource(path, path);
+					return;
+				}
+				osApi.fs.read(path, function (err, data) {
+					if (err) {
+						console.error("Could not read image", path, err);
+						return;
+					}
+					var name = path.split("/").pop();
+					if (typeof data === "string" && data.indexOf("data:") === 0) {
+						showDataUrl(data, name);
+						return;
+					}
+					if (data instanceof Blob) {
+						showObjectUrl(data, name);
+						return;
+					}
+					if (typeof data === "string") {
+						setSource(data, name);
+						return;
+					}
+					// Fallback: try to stringify unexpected object shapes
+					setSource(String(data || ""), name);
+				});
+			}
+
+			function show(file, path) {
 				if (file && typeof file.size === "number" && typeof URL.createObjectURL === "function") {
-					objectUrl = URL.createObjectURL(file);
-					image.src = objectUrl;
-					image.alt = (file && file.name) ? file.name : "Opened image";
+					showObjectUrl(file, (file && file.name) ? file.name : "Opened image");
 					return;
 				}
 
 				var source = typeof file === "string" ? file : path;
-				if (source) {
-					image.src = source;
-					image.alt = "Opened image";
+				if (!source) return;
+
+				if (typeof source === "string" && source.indexOf("data:") === 0) {
+					showDataUrl(source, "Opened image");
+					return;
 				}
+
+				// Treat OS filesystem paths as VFS paths; otherwise load as URL.
+				if (typeof source === "string" && source.charAt(0) === "/") {
+					readVfsPath(source);
+					return;
+				}
+
+				setSource(source, "Opened image");
 			}
 
 			function register() {
@@ -63,6 +129,11 @@
 					attempts++;
 					if (register() || attempts > 20) clearInterval(timer);
 				}, 50);
+			}
+
+			// Get OS API for reading VFS-backed images.
+			if (typeof LVMessenger !== "undefined" && typeof LVMessenger.get === "function") {
+				LVMessenger.get("os", function (os) { osApi = os || null; });
 			}
 		})();
 	</script>
