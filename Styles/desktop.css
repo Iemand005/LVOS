@@ -64,6 +64,14 @@ body.exposé.zoomed {
 	overflow: hidden;
 }
 
+body.exposé::before {
+	scroll-snap-align: none;
+}
+
+body.exposé::after {
+	scroll-snap-align: none;
+}
+
 body::-webkit-scrollbar {
 	display: none;
 }
