@@ -55,3 +55,9 @@ thre must be a grid freeform and a grid aligned view I would say, so that icons 
 files need timestamps. 
 
 i need a virtual filesystem to control stuff like on linux, I need a virtual fs that represents localstorage? a foldar where filenames are the key names in localstorage and the contents are just alike a file? can i detect if a localstorage value is json paarseable and if so make it a json file extension  to it? otherwise .txt? hmm..
+
+drawing app using html canvas + pen input spport and image saving to the OS or downloading OS needs a download function for files and file export, and bring bac the physical folder mounting
+
+pixelated render support for the canvas to get pixel art. liek in mspaint
+
+store wallpaper in virtual lfs not in custom storage
