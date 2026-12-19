@@ -819,9 +819,6 @@ DesktopManager.prototype.restoreDefaultWallpaper = function() {
 
 /** Forget the user-picked wallpaper image so "None" persists across reloads. */
 DesktopManager.prototype.clearWallpaperCache = function() {
-	// Remove legacy caches (old builds).
-	removeLegacyWallpaperCache();
-
 	var fs = getWallpaperVfs();
 	if (!fs) return;
 	fs.readdir(WALLPAPER_VFS_DIR, function (err, names) {
@@ -900,18 +897,6 @@ function isWallpaperFileName(name) {
 	return /^Wallpaper\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(String(name || ""));
 }
 
-function removeLegacyWallpaperCache() {
-	try { if (typeof settings !== "undefined" && settings.set) settings.set("wallpaperImage", null); } catch (ex) {}
-	try { window.localStorage.removeItem("wallpaperImage"); } catch (ex) {}
-	try {
-		if (typeof indexedDB !== "undefined") {
-			var req = indexedDB.deleteDatabase("LVOSWallpaperDB");
-			// best-effort; no-op handlers
-			if (req) { req.onerror = function () {}; req.onsuccess = function () {}; req.onblocked = function () {}; }
-		}
-	} catch (ex) {}
-}
-
 /**
  * Store wallpaper image in the virtual filesystem (data URL string).
  * @param {Blob} blob
@@ -937,7 +922,6 @@ function saveWallpaperToCache(blob, dataUrl) {
 			function finishWrite() {
 				fs.write(targetPath, dataUrl, { kind: "file", mime: dataUrlMime(dataUrl) || "image/png" }, function (writeErr) {
 					if (writeErr) console.warn("Failed to save wallpaper to VFS:", writeErr);
-					else removeLegacyWallpaperCache();
 				});
 			}
 			list.forEach(function (name) {
@@ -1050,7 +1034,6 @@ function migrateLegacyIndexedDbWallpaper() {
 						reader.readAsDataURL(result.blob);
 					} else {
 						try { db.close(); } catch (ex) {}
-						removeLegacyWallpaperCache();
 					}
 				};
 				getReq.onerror = function () { try { db.close(); } catch (ex) {} };
