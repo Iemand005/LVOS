@@ -1,24 +1,20 @@
 // Paint: pixel-friendly drawing canvas with pen input support.
-console.log('paint.js loaded');
 Loader.onVulpOS(function (os) {
-	console.log('onVulpOS', !!os, !!os && !!os.graphics);
 	if (!os || !os.graphics) return;
 
 	os.graphics.whenReady(function (graphics) {
-		console.log('whenReady', !!graphics, typeof graphics.Graphics2D);
 		var Graphics2D = graphics.Graphics2D;
 		if (typeof Graphics2D !== "function") return;
-		console.log('Graphics2D ok');
 
-		console.log('creating paint');
-		var paint = new Graphics2D("paint-canvas", "2d");
-		console.log('paint ok', !!paint.canvas);
+		var paint = new Graphics2D();
 		var canvas = paint.canvas;
+		canvas.id = "paint-canvas";
 		if (!canvas) return;
 		canvas.style.display = "block";
 		canvas.style.width = "100%";
 		canvas.style.height = "100%";
 		canvas.style.touchAction = "none";
+		document.body.appendChild(canvas);
 
 		var ctx = paint.ctx;
 		var BG = "#ffff00";
@@ -41,8 +37,7 @@ Loader.onVulpOS(function (os) {
 		function resetSurface() {
 			try {
 			var s = cssSize();
-			try { console.log('resetSurface', s.w, s.h, canvas.width, canvas.height); } catch (e) {}
-			if (s.w < 1 || s.h < 1) return;
+				if (s.w < 1 || s.h < 1) return;
 			var oldW = canvas.width;
 			var oldH = canvas.height;
 			var tmp = null;
