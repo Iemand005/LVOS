@@ -60,6 +60,10 @@ body.exposé::after {
 	scroll-snap-align: end;
 }
 
+body.exposé.zooming {
+	
+}
+
 body::-webkit-scrollbar {
 	display: none;
 }
