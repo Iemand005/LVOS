@@ -8,8 +8,11 @@ Loader.onVulpOS(function (os) {
 		console.log('whenReady', !!graphics, typeof graphics.Graphics2D);
 		var Graphics2D = graphics.Graphics2D;
 		if (typeof Graphics2D !== "function") return;
+		console.log('Graphics2D ok');
 
+		console.log('creating paint');
 		var paint = new Graphics2D("paint-canvas", "2d");
+		console.log('paint ok', !!paint.canvas);
 		var canvas = paint.canvas;
 		if (!canvas) return;
 		canvas.style.display = "block";
@@ -259,7 +262,8 @@ Loader.onVulpOS(function (os) {
 		}
 
 		window.addEventListener("resize", resetSurface);
-		requestAnimationFrame(resetSurface);
+		console.log('about to rAF');
+		requestAnimationFrame(function(){ console.log('rAF fired'); resetSurface(); });
 		if (window.ResizeObserver) {
 			var ro = new ResizeObserver(resetSurface);
 			ro.observe(canvas);
