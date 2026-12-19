@@ -879,18 +879,9 @@ function dataUrlMime(dataUrl) {
 	return match ? match[1] : "";
 }
 
-function wallpaperExtensionForMime(mime) {
-	var m = String(mime || "").toLowerCase();
-	if (m === "image/jpeg" || m === "image/jpg") return ".jpg";
-	if (m === "image/gif") return ".gif";
-	if (m === "image/webp") return ".webp";
-	if (m === "image/bmp") return ".bmp";
-	if (m === "image/svg+xml") return ".svg";
-	return ".png";
-}
-
 function wallpaperPathForDataUrl(dataUrl) {
-	return WALLPAPER_VFS_DIR + "/Wallpaper" + wallpaperExtensionForMime(dataUrlMime(dataUrl));
+	// Keep a stable, single path so the file is easy to find/replace/watch.
+	return WALLPAPER_VFS_PATH;
 }
 
 function isWallpaperFileName(name) {
@@ -1129,8 +1120,14 @@ if (wallpaper) {
 	wallpaper.ondrop = function(ev) { ev.preventDefault(); };
 }
 
-// The screenshot tool lives in Scripts/Extensions/ScreenShooter.js. It is
-// deferred-loaded by the page and registers its own Shift+S picker once the
-// shared `os.graphics` libraries are ready.
+const vv = window.visualViewport;
 
-
+if (vv) {
+	var v = vv;
+	var updateZoomClass = function() {
+	  document.body.classList.toggle('zoomed', v.scale > 1.01);
+	}
+	
+	v.addEventListener('resize', updateZoomClass);
+	updateZoomClass();
+}
