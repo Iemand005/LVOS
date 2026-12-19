@@ -65,3 +65,5 @@ store wallpaper in virtual lfs not in custom storage
 os functions that get the open apps for the taskbar should be reused to build an alt tab feature, I can do windows style like transparency on inactive windows and stuff.
 
 visual viewport api detecting to stop the pages like stop expose and spaces from activating whenzooming in
+
+snapping to the right the window flies to the left
