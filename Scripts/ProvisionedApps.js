@@ -71,6 +71,7 @@ function provisionedApp(title, id, src, extra) {
 var applications = [
 	provisionedApp("Settings App", "settings", "./Applications/Settings/settings.html"),
 	provisionedApp("Extensions", "extensions", "./Applications/Extensions/extensions.html"),
+	provisionedApp("Paint", "paint", "./Applications/Paint/paint.html"),
 	provisionedApp("Files", "files", "./Applications/Files/explorer.html"),
 	provisionedApp("Photos", "photos", "./Applications/Photos/photos.html", { fileTypes: ["jpg", "jpeg", "png", "webp", "gif"] }),
 	provisionedApp("Frosted Colors", "colors", "Applications/FrostedColours/index.html", { distSrc: "https://iemand005.github.io/FrostedColours", wallpaper: true }),

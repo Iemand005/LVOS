@@ -2,13 +2,12 @@ import { test, expect } from './VulpOSTester';
 
 test.use({ headless: true, channel: 'chrome' });
 
-test('Paint renders a yellow canvas using os.graphics.Graphics2D', async ({ page, vulpOS }) => {
+test('Paint is provisioned and renders a yellow canvas using os.graphics.Graphics2D', async ({ page, vulpOS }) => {
 	await vulpOS.assertWindowManagerExists();
 
 	await page.evaluate(() => {
-		window.windowManager.installApp('./Applications/Paint/paint.html', 'Paint', 'paint-test');
-		const app = window.appManager.getApp('paint-test');
-		if (!app) throw new Error('Paint app was not installed');
+		const app = window.appManager.getApp('paint');
+		if (!app) throw new Error('Paint app is not provisioned');
 		const dialog = window.windowManager.launchApp(app);
 		dialog.launch();
 	});
