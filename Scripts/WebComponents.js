@@ -24,12 +24,8 @@ class WindowElement extends HTMLDivElement {
 		this.style.viewTransitionName = "window-fullscreen";
 		var transition = document.startViewTransition(toggle);
 		transition.ready.catch(ev => console.warn("transition interrupted:", ev));
-
-		const dialog = this.dialog;
 		transition.finished.finally(() => {
-			if (dialog && dialog.maximizeAnimations <= 1)
-				this.style.viewTransitionName = "";
-			if (dialog) dialog.maximizeAnimations--;
+			this.style.viewTransitionName = "";
 			if (onEnd) onEnd();
 		});
 	}
