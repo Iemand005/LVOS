@@ -64,11 +64,8 @@ body.exposé.zoomed {
 	overflow: hidden;
 }
 
-body.exposé::before {
-	scroll-snap-align: none;
-}
-
-body.exposé::after {
+body.exposé.zoomed::before,
+body.exposé.zoomed::after {
 	scroll-snap-align: none;
 }
 
