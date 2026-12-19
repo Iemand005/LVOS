@@ -1515,7 +1515,7 @@ function Dialog(application) {
 
 	// The custom element may not have upgraded yet; assign the dialog directly so
 	// the upgraded WindowElement can still clean up its transition state.
-	if (this.target) this.target.dialog = this;
+	if (this.target instanceof WindowDiv) this.target.dialog = this;
 
 	if (application.classes && typeof application.classes === "object")
 		application.classes.forEach(function (clazz) { target.classList.add(clazz); }, this); // `class` is a reserved keyword.
