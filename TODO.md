@@ -61,3 +61,5 @@ drawing app using html canvas + pen input spport and image saving to the OS or d
 pixelated render support for the canvas to get pixel art. liek in mspaint
 
 store wallpaper in virtual lfs not in custom storage
+
+os functions that get the open apps for the taskbar should be reused to build an alt tab feature, I can do windows style like transparency on inactive windows and stuff.
