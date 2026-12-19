@@ -46,3 +46,12 @@ fix the lanchpad better.
 make minimize alctually work
 
 .DS_Store support for macos drives support the icon arragmenetn!!! and maybe also exporting as a zip file or so that is macos supportive and I need timestamps in my filesystems!!
+
+
+File sapp i want the list view to be a details view and it must be way more compact than whateer it is now
+
+thre must be a grid freeform and a grid aligned view I would say, so that icons can be in a grid but sorted . or in a grid an free like positioned? idk yet about that, the list details view is a must.
+
+files need timestamps. 
+
+i need a virtual filesystem to control stuff like on linux, I need a virtual fs that represents localstorage? a foldar where filenames are the key names in localstorage and the contents are just alike a file? can i detect if a localstorage value is json paarseable and if so make it a json file extension  to it? otherwise .txt? hmm..
