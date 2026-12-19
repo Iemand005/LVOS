@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,6 +11,21 @@
 	<script src="paint.js" defer></script>
 </head>
 <body>
-
+	<div id="paint-toolbar" class="paint-toolbar">
+		<button type="button" data-tool="pencil" class="active">Pencil</button>
+		<button type="button" data-tool="brush">Brush</button>
+		<button type="button" data-tool="eraser">Eraser</button>
+		<button type="button" data-tool="fill">Fill</button>
+		<button type="button" data-tool="eyedropper">Eyedropper</button>
+		<button type="button" data-tool="line">Line</button>
+		<button type="button" data-tool="rect">Rect</button>
+		<button type="button" data-tool="circle">Circle</button>
+		<button type="button" data-tool="clear">Clear</button>
+		<input type="color" id="paint-color" value="#000000" title="Color">
+		<input type="range" id="paint-size" min="1" max="40" value="4" title="Brush size">
+		<button type="button" id="paint-save">Save</button>
+		<label><input type="checkbox" id="paint-pixel" checked> Pixel</label>
+	</div>
+	<canvas id="paint-canvas"></canvas>
 </body>
 </html>
