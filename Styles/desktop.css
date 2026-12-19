@@ -97,6 +97,10 @@ body .tab-scroller {
 	animation-timeline: --page-scroll;
 }
 
+body.zoomed .tab-scroller {
+	overflow: hidden;
+}
+
 body .tab-page {
 	flex: 0 0 50%;
 	pointer-events: none;
