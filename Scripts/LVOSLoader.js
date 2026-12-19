@@ -70,6 +70,18 @@ Loader.onVulpOS = function(callback) {
 };
 
 /**
+ * Best-effort: inject legacy polyfills for runtimes that clearly need them.
+ * This keeps standalone/legacy app pages working even if they forgot the script tag.
+ */
+Loader.injectPolyfills = function() {
+	var src = (Loader._script && Loader._script.src) || "";
+	var dir = src.substring(0, src.lastIndexOf("/") + 1);
+	var hasPromise = typeof Promise !== "undefined";
+	var hasFetch = typeof fetch !== "undefined";
+	if (!hasPromise || !hasFetch) Loader.loadScript(dir + "LegacyPolyfills.js");
+};
+
+/**
  * @param {Element | null} el
  * @param {string} attrName
  */
@@ -94,10 +106,12 @@ function getCurrentScriptCompat() {
 }
 
 var loaderScript = getCurrentScriptCompat();
+Loader._script = loaderScript;
 var hasTheme = hasAttributeCompat(loaderScript, "data-theme");
 
 Loader.onReady(function () {
 	if (loaderScript) {
+		Loader.injectPolyfills();
 		var scriptSrc = loaderScript.src;
 		var scriptDir = scriptSrc.substring(0, scriptSrc.lastIndexOf("/") + 1);
 

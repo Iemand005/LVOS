@@ -22,6 +22,19 @@ var options = document.getElementById("options");
 var seekOutput = document.getElementById("seek-output");
 var volumeOutput = document.getElementById("volume-output");
 var fft = document.getElementById("fft");
+
+window.addEventListener("pagehide", function() {
+	try {
+		if (audio && typeof audio.pause === "function") audio.pause();
+		if (audioVisualiser && audioVisualiser.context && audioVisualiser.context.state !== "closed") {
+			if (typeof audioVisualiser.context.suspend === "function") audioVisualiser.context.suspend();
+		}
+		if (media && media.mediaStream) {
+			var tracks = media.mediaStream.getTracks ? media.mediaStream.getTracks() : [];
+			for (var i = 0; i < tracks.length; i++) try { tracks[i].stop(); } catch (e) {}
+		}
+	} catch (e) { console.warn(e); }
+}, false);
 var visualiserOption = document.getElementById("style");
 
 var audioVisualiser = new AudioVisualizer(frequencies);
@@ -664,7 +677,7 @@ if (ciphrdSpacingSel){
 	if (dblBtn) dblBtn.onclick = function(ev){ ev.preventDefault(); nudge(2); };
 })();
 
-if (aura) aura.init();
+if (aura) aura.init(false);
 
 function localFullscreen() {
 	if (document.body.requestFullscreen) document.body.requestFullscreen();

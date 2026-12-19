@@ -226,14 +226,22 @@ function isNotTypeDeclaration(src) {
 	return !src.endsWith(".d.ts");
 }
 
-/** Repo metadata, tooling and docs that must never be published. */
+/** Repo metadata, tooling, logs and other gitignored/local junk that must never be published. */
 const DIST_IGNORED_NAMES = new Set([
 	".vscode",
+	".vs",
 	".git",
 	".gitignore",
 	".gitmodules",
 	".gitattributes",
+	".DS_Store",
+	"Thumbs.db",
+	"desktop.ini",
 	"node_modules",
+	"test-results",
+	"playwright-report",
+	"trash",
+	"app_storage.json",
 	"README.md",
 	"package.json",
 	"package-lock.json",
@@ -243,9 +251,27 @@ const DIST_IGNORED_NAMES = new Set([
 
 /** @param {string} src */
 function isDistFile(src) {
-	return isNotTypeDeclaration(src) && !src.endsWith(".log") && !DIST_IGNORED_NAMES.has(basename(src));
+	const name = basename(src);
+	return isNotTypeDeclaration(src) && !name.endsWith(".log") && !DIST_IGNORED_NAMES.has(name);
 }
-function copyAssets(dist) {
+/**
+ * @param {string} dir
+ */
+async function minifyCssFilesInDir(dir) {
+	if (!existsSync(dir)) return 0;
+	let count = 0;
+	for (const entry of readdirSync(dir, { withFileTypes: true })) {
+		const full = join(dir, entry.name);
+		if (entry.isDirectory()) count += await minifyCssFilesInDir(full);
+		else if (entry.isFile() && entry.name.endsWith(".css")) {
+			writeFileSync(full, await minifyCss(readFileSync(full, "utf8")));
+			count++;
+		}
+	}
+	return count;
+}
+
+async function copyAssets(dist, minify = true) {
 	for (const asset of ASSETS) {
 		if (!asset.to) asset.to = asset.from;
 		if (!asset.exclude) asset.exclude = [];
@@ -287,6 +313,13 @@ function copyAssets(dist) {
 			console.log("[copy] " + d.from + " -> " + dest);
 		}
 	}
+
+	if (minify) {
+		const cssRoots = [join(dist, "Styles"), join(dist, "Applications"), join(dist, "Scripts")];
+		let total = 0;
+		for (const root of cssRoots) total += await minifyCssFilesInDir(root);
+		console.log("[dist] minified " + total + " CSS files");
+	}
 }
 
 /** @param {string} src */
@@ -315,7 +348,7 @@ function getStylesheets(src) {
 	return sheets;
 }
 
-function writePage(dist, page, config) {
+function writePage(dist, page, config, minify = true) {
 	const srcPath = join(ROOT, config.source);
 	if (!existsSync(srcPath)) {
 		console.warn(config.source + " not found; skipping " + page + ".");
@@ -347,7 +380,7 @@ function writePage(dist, page, config) {
 			'<script src="./' + config.script + '" defer></script>\n' +
 			extras + '</head>'
 		);
-	writeFileSync(join(dist, page), out);
+	writeFileSync(join(dist, page), minify ? minifyHtml(out) : out);
 	console.log("[page] " + page + " -> scripts replaced with " + config.script);
 }
 
@@ -829,8 +862,8 @@ export default async function build(options) {
 		);
 	}
 
-	if (withAssets) copyAssets(dist);
-	writePages(dist, ie8);
+	if (withAssets) await copyAssets(dist, !noMinify);
+	writePages(dist, ie8, !noMinify);
 	writeServiceWorker(dist);
 	if (unity) await writeUnityPage(dist);
 
