@@ -246,7 +246,7 @@ interface WindowManager {
 	toggleExtensionEnabled(ext: Extension | null, enabled?: boolean): boolean;
 	hasExtensionHook(hook: HookName): boolean;
 	notifyExtension<K extends HookName>(
-		ext: Extension | null | undefined,
+		ext: Extension,
 		hook: K,
 		...args: HookArgs<K>
 	): HookResult<K> | undefined;
