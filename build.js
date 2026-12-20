@@ -16,6 +16,7 @@
  *   node build.js --no-minify-> write unminified (readable) bundles
  *   node build.js --no-merge-props -> keep individual Object.defineProperty calls
  *   node build.js --ie8      -> also emit accessor-free *.ie8.dist.js bundles
+ *   node build.js --modern   -> write an ES6 build into Dist/modern
  *   node build.js --out=DIR  -> write the output into DIR instead of Dist
  *   node build.js --no-assets-> skip copying static assets (used by tests)
  *   node build.js --help     -> show this message
@@ -24,7 +25,7 @@
  * otherwise a local "./dist" folder.
  */
 
-import { readFileSync, existsSync, mkdirSync, writeFileSync, cpSync, readdirSync, rmSync } from "fs";
+import { readFileSync, existsSync, mkdirSync, writeFileSync, cpSync, readdirSync, rmSync, statSync } from "fs";
 import { basename, dirname, join, resolve } from "path";
 import { fileURLToPath } from "url";
 import { gzipSync, brotliCompressSync, constants as zlibConstants } from "zlib";
@@ -32,10 +33,12 @@ import esbuild from "esbuild";
 import ts from "typescript";
 import { parse } from "acorn";
 import { transformAccessorsForIe8, transpileForIe8 } from "./ie8-accessors.js";
+import { transformJs } from "./tools/es6-compile.js";
 import { createHash } from "crypto";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const SCRIPTS = join(ROOT, "Scripts");
+const MODERN_DIR = join(ROOT, "Dist", "modern");
 
 let _uiBuilders;
 /**
@@ -206,10 +209,12 @@ const BUNDLES = {
 	]
 };
 
-function resolveDist() {
+function resolveDist(modern = false) {
 	// Tests can build into a scratch folder so they never touch the real dist.
 	const outArg = process.argv.find((arg) => arg.startsWith("--out="));
 	if (outArg) return resolve(ROOT, outArg.slice("--out=".length));
+	// The ES6 build lives beside the normal one, as a self-contained static page.
+	if (modern) return MODERN_DIR;
 	// Prefer the sibling LVOS-dist repo if it exists.
 	const sibling = join(ROOT, "Dist");
 	if (existsSync(sibling)) return sibling;
@@ -282,7 +287,41 @@ async function minifyCssFilesInDir(dir) {
 	return count;
 }
 
-async function copyAssets(dist, minify = true) {
+/** @param {{line?: number, msg?: string, type?: string, file?: string}[]} warnings */
+function recordTransformWarnings(warnings, file, result) {
+	if (result.skipped) return;
+	for (const warning of result.warnings || []) warnings.push({ ...warning, file });
+}
+
+/**
+ * Copy a source file or directory into dist. In the modern build every copied
+ * JS file is run through Lebab first, so apps, extensions and libraries are ES6
+ * too and not just the main bundle.
+ */
+function copyEntry(src, dest, filter, modern, warnings) {
+	if (filter && !filter(src)) return;
+	if (!modern) {
+		cpSync(src, dest, { recursive: true, filter });
+		return;
+	}
+	if (statSync(src).isDirectory()) {
+		mkdirSync(dest, { recursive: true });
+		for (const entry of readdirSync(src, { withFileTypes: true })) {
+			copyEntry(join(src, entry.name), join(dest, entry.name), filter, modern, warnings);
+		}
+		return;
+	}
+	mkdirSync(dirname(dest), { recursive: true });
+	if (/\.m?js$/i.test(src) && isDistFile(src)) {
+		const result = transformJs(readFileSync(src, "utf8"), src);
+		recordTransformWarnings(warnings, src, result);
+		writeFileSync(dest, result.code, "utf8");
+	} else {
+		cpSync(src, dest);
+	}
+}
+
+async function copyAssets(dist, minify = true, modern = false, warnings = []) {
 	for (const asset of ASSETS) {
 		if (!asset.to) asset.to = asset.from;
 		if (!asset.exclude) asset.exclude = [];
@@ -292,12 +331,8 @@ async function copyAssets(dist, minify = true) {
 			console.warn("Asset not found, skipping: " + asset.from);
 			continue;
 		}
-		cpSync(src, dest, {
-			recursive: true,
-			filter: (path) =>
-				isDistFile(path) &&
-				!asset.exclude.includes(basename(path))
-		});
+		const filter = (path) => isDistFile(path) && !asset.exclude.includes(basename(path));
+		copyEntry(src, dest, filter, modern, warnings);
 		console.log("[copy] " + asset.from + " -> " + dest);
 	}
 
@@ -320,7 +355,7 @@ async function copyAssets(dist, minify = true) {
 		const src = join(ROOT, d.from);
 		const dest = join(dist, d.to);
 		if (existsSync(src)) {
-			cpSync(src, dest, { recursive: true, filter: isDistFile });
+			copyEntry(src, dest, isDistFile, modern, warnings);
 			console.log("[copy] " + d.from + " -> " + dest);
 		}
 	}
@@ -407,15 +442,16 @@ function writePages(dist, ie8, minify = true) {
 	}
 }
 
-function writeServiceWorker(dist) {
+function writeServiceWorker(dist, modern = false) {
 	const hash = createHash("sha256");
 	const files = readdirSync(dist, { withFileTypes: true })
 		.filter(d => d.isFile() && d.name !== "sw.js")
 		.map(d => d.name).sort();
 	for (const f of files) hash.update(f).update(readFileSync(join(dist, f)));
 	const id = hash.digest("hex").slice(0, 10);
-	const sw = readFileSync("Scripts/sw.js", "utf8").replace("__BUILD_ID__", id); // path to the source file
-	writeFileSync(join(dist, "sw.js"), sw);
+	let sw = readFileSync(join(ROOT, "Scripts/sw.js"), "utf8");
+	if (modern) sw = transformJs(sw, "Scripts/sw.js").code;
+	writeFileSync(join(dist, "sw.js"), sw.replace("__BUILD_ID__", id));
 }
 
 const UNITY_NOMODULE_SCRIPTS = ["Scripts/LegacyPolyfills.js", "Scripts/Animation.js"];
@@ -487,7 +523,7 @@ function removeLegacyPackedFiles(dist) {
  * too - there is no separate file left for them to live in.
  * @param {string} dist
  */
-async function writeUnityPage(dist) {
+async function writeUnityPage(dist, modern = false) {
 	const config = PAGES["index.html"];
 	const srcPath = join(ROOT, config.source);
 	if (!existsSync(srcPath)) {
@@ -527,8 +563,13 @@ async function writeUnityPage(dist) {
 			console.warn("Script not found, skipping: " + extra);
 			continue;
 		}
+		let code = readFileSync(full, "utf8");
+		if (modern && full === sourcePath) {
+			// Source scripts (polyfills / animation) are not covered by copyAssets.
+			code = transformJs(code, extra).code;
+		}
 		scripts.push({
-			code: await minifyJs(readFileSync(full, "utf8")),
+			code: await minifyJs(code),
 			nomodule: UNITY_NOMODULE_SCRIPTS.includes(extra)
 		});
 	}
@@ -692,7 +733,7 @@ function mergeDefineProperties(source, fileName) {
 	return { code, calls, groups: edits.length };
 }
 
-function readGroup(files, mergeProps, ie8) {
+function readGroup(files, mergeProps, ie8, modern = false, warnings = []) {
 	// IE8 has no custom elements or ES2015 built-ins, so the custom-element
 	// definitions (and their HTMLSpanElement/HTMLTimeElement base classes) are
 	// left out of the legacy bundle.
@@ -713,6 +754,11 @@ function readGroup(files, mergeProps, ie8) {
 			continue;
 		}
 		let src = readFileSync(full, "utf8");
+		if (modern) {
+			const result = transformJs(src, full);
+			recordTransformWarnings(warnings, full, result);
+			src = result.code;
+		}
 		if (mergeProps) {
 			const merged = mergeDefineProperties(src, file);
 			src = merged.code;
@@ -734,7 +780,7 @@ function readGroup(files, mergeProps, ie8) {
 		code = transpileForIe8(transformed.code, "bundle.js");
 		accessors = transformed.accessors;
 	}
-	return { code, calls, groups, accessors };
+	return { code, calls, groups, accessors, warnings };
 }
 
 function assertEs3(code, outfile) {
@@ -796,22 +842,31 @@ function applyIe8SpecificPatches(code) {
 
 	return code;
 }
-/** @typedef {{ ie8: boolean }} BuildOptions */
+/** @typedef {{ ie8?: boolean, modern?: boolean }} BuildOptions */
 /** @param {BuildOptions} [options] */
 export default async function build(options) {
 	const noMinify = process.argv.includes("--no-minify");
 	const mergeProps = !process.argv.includes("--no-merge-props");
-	const ie8 = options?.ie8 || process.argv.includes("--ie8");
+	const modern = options?.modern || process.argv.includes("--modern");
+	let ie8 = options?.ie8 || process.argv.includes("--ie8");
+	if (modern && ie8) {
+		console.warn("[modern] --ie8 is ignored: ES6 output cannot target IE8.");
+		ie8 = false;
+	}
 	const unity = !process.argv.includes("--no-unity");
 	const withAssets = !process.argv.includes("--no-assets");
-	const dist = resolveDist();
+	const dist = resolveDist(modern);
 	console.log("Dist folder: " + dist);
+	if (modern) console.log("[modern] Lebab ES6 transforms enabled.");
+
+	/** @type {{line?: number, msg?: string, type?: string, file?: string}[]} */
+	const lebabWarnings = [];
 
 	if (!existsSync(dist)) mkdirSync(dist, { recursive: true });
 	removeLegacyPackedFiles(dist);
 
 	for (const [outfile, files] of Object.entries(BUNDLES)) {
-		const group = readGroup(files, mergeProps, false);
+		const group = readGroup(files, mergeProps, false, modern, lebabWarnings);
 		const result = await esbuild.transform(group.code, {
 			minify: !noMinify,
 			target: "esnext",
@@ -855,7 +910,7 @@ export default async function build(options) {
 	}
 
 	for (const [outfile, files] of Object.entries(LIBRARIES)) {
-		const group = readGroup(files, mergeProps, false);
+		const group = readGroup(files, mergeProps, false, modern, lebabWarnings);
 		const result = await esbuild.transform(group.code, {
 			minify: !noMinify,
 			target: "esnext",
