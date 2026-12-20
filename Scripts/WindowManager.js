@@ -1621,12 +1621,11 @@ function Dialog(application) {
 /**
  * @param {string} name
  * @param {Element} [parent]
- * @returns {HTMLElement}
  */
 Dialog.prototype.getElementByTagOrClassName = function (name, parent) {
 	var target = parent || this.target;
 	var element = target.getElementsByTagName(name)[0] || (target.getElementsByClassName && target.getElementsByClassName(name)[0]) || null;
-	if (Helpers.isElement(element)) return element;
+	return Helpers.isElement(element) ? element : null;
 };
 
 /** @param {HTMLElement} element */
