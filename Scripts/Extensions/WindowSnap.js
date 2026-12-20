@@ -259,6 +259,7 @@
 		return instance;
 	}
 
+	/** @type {Extension} */
 	var api = {
 		id: "window-snap",
 		name: "Window Snap Indicator",
