@@ -326,5 +326,5 @@
 		}
 	};
 
-	wm.registerExtension(api);
+	// wm.registerExtension(api);
 })();
