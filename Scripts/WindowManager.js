@@ -1191,25 +1191,45 @@ WindowManager.prototype.syncExtensionStylesheet = function(ext, enabled) {
 };
 
 /**
- * @param {Extension} ext
- * @param {string} hook
+ * Names of Extension members that are callable hooks.
+ * @typedef {{
+ *   [K in keyof Extension]-?: NonNullable<Extension[K]> extends (...a: any[]) => any ? K : never
+ * }[keyof Extension]} HookName
  */
-WindowManager.prototype.notifyExtension = function (ext, hook) {
-	var callback = ext && ext[hook];
-	if (typeof callback !== "function") return;
-	try { return callback.apply(ext, Array.prototype.slice.call(arguments, 2)); }
-	catch (ex) { console.warn("Extension '" + (ext.id || "unknown") + "' failed on " + hook + ":", ex); }
+
+/**
+ * The callable type of a given hook.
+ * @template {HookName} K
+ * @typedef {Extract<NonNullable<Extension[K]>, (...a: any[]) => any>} HookFn
+ */
+
+/**
+ * @type {<K extends HookName>(
+ *   this: WindowManager,
+ *   ext: Extension | null | undefined,
+ *   hook: K,
+ *   ...args: Parameters<HookFn<K>>
+ * ) => ReturnType<HookFn<K>> | undefined}
+ */
+WindowManager.prototype.notifyExtension = function (ext, hook, ...args) {
+    var callback = /** @type {Function | undefined} */ (ext && ext[hook]);
+    if (typeof callback !== "function") return;
+    try { return callback.apply(ext, args); }
+    catch (ex) { console.warn("Extension '" + (ext.id || "unknown") + "' failed on " + hook + ":", ex); }
 };
 
 /**
- * @param {string} hook
+ * @type {<K extends HookName>(
+ *   this: WindowManager,
+ *   hook: K,
+ *   ...args: Parameters<HookFn<K>>
+ * ) => void}
  */
-WindowManager.prototype.notifyExtensions = function(hook) {
-	var args = Array.prototype.slice.call(arguments, 1);
-	for (var i = 0; i < this.extensions.length; i++) {
-		var ext = this.extensions[i];
-		if (ext && ext.enabled) this.notifyExtension.apply(this, [ext, hook].concat(args));
-	}
+WindowManager.prototype.notifyExtensions = function (hook, ...args) {
+    for (var i = 0; i < this.extensions.length; i++) {
+        var ext = this.extensions[i];
+        if (ext && ext.enabled) this.notifyExtension(ext, hook, ...args);
+    }
 };
 
 /**
