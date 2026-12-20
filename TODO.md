@@ -105,4 +105,6 @@ Minimize button should be added, currently the minimize button is the popout but
 I want a view transiton animation to happen when opening an image file, so that the image of the thumbnail (yes I want image files to have thumbail previews) the file manager app should have a preview handler API. Opening an image file with the images app shoudl trigger a fview transition so that the image thumbnail image enlargens into the photos app with a custom open ainimation.
 
 
-I want a quck look alternative, so when a file si selected and space presesd, a
+I want a quck look alternative, so when a file si selected and space presesd, a window pops up like not like any window but a custm thing, white frosted blur background, it uses the preview handler api same api as the file manager uses but it can load a bigger version of the previews, animates on opneing (with view transition api? yes). opening an image from the quick look window (it needs an open file button at th top and a close button) launches the app with the file's launch ahandler using the function for that that already eists for hte file manager.
+
+I wan a ssearch/spotlight alternative with alt space or something that lets you search through system wide files and apps and stuff. 
