@@ -753,7 +753,7 @@ WindowManager.prototype.isVerticalResizeDirection = function (direction) {
 
 /** @param {Dialog} dialog */
 WindowManager.prototype.leaveHeightSnappedByResize = function (dialog) {
-	var drawnHeight = this.snapHeight(this.getSnapContainer(dialog));
+	var drawnHeight = this.snapArea(this.getSnapContainer(dialog)).height;
 	Helpers.setClass(dialog.target, "height-snapped", false);
 	dialog._endSnapTransition();
 	this._heightSnapReleased = true;
@@ -785,7 +785,7 @@ WindowManager.prototype.getGestureSnapZone = function (dialog, direction, x, y) 
 		var threshold = this.snapFullThreshold;
 		var atEdge = direction === 1 ?
 			dialog.y <= bounds.top + threshold :
-			dialog.y + dialog.height >= this.snapHeight(section) - threshold;
+			dialog.y + dialog.height >= this.snapArea(section).height - threshold;
 		return atEdge ? "height" : "";
 	}
 
