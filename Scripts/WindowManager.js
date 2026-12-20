@@ -250,16 +250,18 @@ Object.defineProperty(WindowManager.prototype, "isWindowUpdatesEnabled", {
 
 /** @param {number} topZ */
 WindowManager.prototype.setTopZ = function(topZ) { this.topZ = topZ; };
-WindowManager.prototype.saveState = function() {
-	if (!this.loaded || window.top !== window.self || this._suspendSave) return;
-	try {
-		if (!this.canSave || !("localStorage" in window)) return;
-		var state = this.state;
-		var previous = this.windowStates;
-		if (previous) for (var id in previous) if (previous.hasOwnProperty(id) && !Object.prototype.hasOwnProperty.call(state, id)) state[id] = previous[id];
-		this._windowStates = state;
-		localStorage.setItem("windowState", JSON.stringify(state));
-	} catch (exception) { handleStorageException(exception); }
+
+WindowManager.prototype.saveState = function () {
+    if (!this.loaded || this._suspendSave || window.top !== window.self) return;
+    if (!this.canSave || !("localStorage" in window)) return;
+
+    try {
+        var state = Object.assign({}, this.windowStates, this.state);
+        this._windowStates = state;
+        localStorage.setItem("windowState", JSON.stringify(state));
+    } catch (exception) {
+        handleStorageException(exception);
+    }
 };
 
 /** @param {Dialog} [dialog] */
