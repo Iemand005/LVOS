@@ -71,3 +71,6 @@ snapping to the right the window flies to the left
 pwa integration enhancements, try loading manifest and parse it, and LVOS special integrations maybe, maybe see how to get custom titlebar working as well?
 
 page frefresh, the uh the uh file exploerer must saave it's state i want a mac os style state saving in json files in the filesystem so that on boot the OS can send to the apps restore session info and on  shutdown it cn collect and store this daata or apps can tell it to save the state whilw working in case crash or so
+
+
+more icons for more apps svgs if possibel i need a nice icon pack for my icons and my app icons.
