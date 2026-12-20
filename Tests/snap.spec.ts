@@ -37,11 +37,13 @@ test('maximize button unsnaps a snapped window and swaps the icon', async ({ vul
 	await vulpOS.enableAeroSnap();
 	const before = await vulpOS.measure(window);
 	const icon = () => window.evaluate(dialog => {
-		const button = dialog.getButton(1)!;
+		const button = ((dialog as any)._maximizeButton || dialog.getButton(1)) as HTMLButtonElement;
+		const maxIcon = button.querySelector('.maximize-icon') as HTMLElement | null;
+		const restoreIcon = button.querySelector('.restore-icon') as HTMLElement | null;
 		return {
 			restored: button.classList.contains('restored'),
-			maximizeVisible: getComputedStyle(button.querySelector('.maximize-icon')!).display !== 'none',
-			restoreVisible: getComputedStyle(button.querySelector('.restore-icon')!).display !== 'none',
+			maximizeVisible: !!maxIcon && getComputedStyle(maxIcon).display !== 'none',
+			restoreVisible: !!restoreIcon && getComputedStyle(restoreIcon).display !== 'none',
 		};
 	});
 
@@ -51,7 +53,7 @@ test('maximize button unsnaps a snapped window and swaps the icon', async ({ vul
 	await expect.poll(() => vulpOS.state(window).then(state => state.snapped), { timeout: 4000 }).toBe(true);
 	expect(await icon()).toEqual({ restored: true, maximizeVisible: false, restoreVisible: true });
 
-	await window.evaluate(dialog => dialog.getButton(1)!.click());
+	await window.evaluate(dialog => (((dialog as any)._maximizeButton || dialog.getButton(1)) as HTMLButtonElement).click());
 	await expect.poll(() => vulpOS.state(window).then(state => state.snapped), { timeout: 4000 }).toBe(false);
 	expect((await vulpOS.state(window)).maximized).toBe(false);
 	expect(await icon()).toEqual({ restored: false, maximizeVisible: true, restoreVisible: false });
@@ -64,11 +66,15 @@ test('maximizing a snapped window keeps the restore icon', async ({ vulpOS }) =>
 	const window = await vulpOS.openCube();
 	await vulpOS.enableAeroSnap();
 	const icon = () => window.evaluate(dialog => {
-		const button = dialog.getButton(1)!;
+		const button = (dialog as any)._maximizeButton as HTMLButtonElement | null
+			|| dialog.target?.querySelector('.window-buttons button .maximize-icon')?.closest('button') as HTMLButtonElement | null
+			|| dialog.getButton(1)!;
+		const maxIcon = button.querySelector('.maximize-icon') as HTMLElement | null;
+		const restoreIcon = button.querySelector('.restore-icon') as HTMLElement | null;
 		return {
 			restored: button.classList.contains('restored'),
-			maximizeVisible: getComputedStyle(button.querySelector('.maximize-icon')!).display !== 'none',
-			restoreVisible: getComputedStyle(button.querySelector('.restore-icon')!).display !== 'none',
+			maximizeVisible: !!maxIcon && getComputedStyle(maxIcon).display !== 'none',
+			restoreVisible: !!restoreIcon && getComputedStyle(restoreIcon).display !== 'none',
 		};
 	});
 
