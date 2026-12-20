@@ -246,13 +246,24 @@ const DIST_IGNORED_NAMES = new Set([
 	"package.json",
 	"package-lock.json",
 	"jsconfig.json",
-	".jshintrc"
+	".jshintrc",
+	".env",
+	".env.local",
+	".env.development",
+	".env.production"
 ]);
+
+const DIST_IGNORED_EXTENSIONS = [".log", ".tmp", ".bak", ".orig", ".rej", ".map"];
 
 /** @param {string} src */
 function isDistFile(src) {
 	const name = basename(src);
-	return isNotTypeDeclaration(src) && !name.endsWith(".log") && !DIST_IGNORED_NAMES.has(name);
+	if (!isNotTypeDeclaration(src)) return false;
+	if (DIST_IGNORED_NAMES.has(name)) return false;
+	for (var i = 0; i < DIST_IGNORED_EXTENSIONS.length; i++) {
+		if (name.endsWith(DIST_IGNORED_EXTENSIONS[i])) return false;
+	}
+	return true;
 }
 /**
  * @param {string} dir
