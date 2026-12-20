@@ -1230,8 +1230,6 @@ WindowManager.prototype.hasExtensionHook = function(hook) {
 	return false;
 };
 
-
-
 //#endregion
 
 //#region ClickOffset
