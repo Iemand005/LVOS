@@ -297,7 +297,7 @@ function recordTransformWarnings(warnings, file, result) {
  * JS file is run through Lebab first, so apps, extensions and libraries are ES6
  * too and not just the main bundle.
  */
-function copyEntry(src, dest, filter, modern, warnings) {
+export function copyEntry(src, dest, filter, modern, warnings) {
 	if (filter && !filter(src)) return;
 	if (!modern) {
 		cpSync(src, dest, { recursive: true, filter });
@@ -320,7 +320,7 @@ function copyEntry(src, dest, filter, modern, warnings) {
 	}
 }
 
-async function copyAssets(dist, minify = true, modern = false, warnings = []) {
+export async function copyAssets(dist, minify = true, modern = false, warnings = []) {
 	for (const asset of ASSETS) {
 		if (!asset.to) asset.to = asset.from;
 		if (!asset.exclude) asset.exclude = [];
