@@ -119,6 +119,71 @@ type Flags = Record<string, any> & {
 	enableExtensions: boolean;
 };
 
+type SnapZone = SnapType | "";
+
+type ExtensionHookName =
+	| "onEnable"
+	| "onDisable"
+	| "onWindowLaunch"
+	| "onWindowOpen"
+	| "onWindowClose"
+	| "onWindowMove"
+	| "onWindowDragStart"
+	| "onWindowResizeDragStart"
+	| "onWindowSnapZoneChange"
+	| "onWindowDragMove"
+	| "onWindowDragEnd";
+
+type NoArgHook = (this: Extension) => void;
+type DialogHook = (this: Extension, dialog: Dialog) => void;
+type WindowDragStartHook = (this: Extension, dialog: Dialog, direction: number, isTouch: boolean) => void;
+type WindowResizeDragStartHook = WindowDragStartHook;
+type WindowSnapZoneChangeHook = (this: Extension, dialog: Dialog, snapZone: SnapZone, previousSnapZone: SnapZone, isTouch: boolean, direction: number) => void;
+type WindowDragMoveHook = (this: Extension, dialog: Dialog, info: WindowDragMoveInfo) => void;
+type WindowDragEndHook = (this: Extension, dialog: Dialog, info: WindowDragEndInfo) => void;
+type ExtensionHook = NoArgHook | DialogHook | WindowDragStartHook | WindowResizeDragStartHook | WindowSnapZoneChangeHook | WindowDragMoveHook | WindowDragEndHook;
+
+interface WindowDragMoveInfo {
+	x: number;
+	y: number;
+	isTouch: boolean;
+	direction: number;
+	snapZone: SnapZone;
+	previousSnapZone: SnapZone;
+}
+
+interface WindowDragEndInfo {
+	snapZone: SnapZone;
+	direction: number;
+	isTouch: boolean;
+	snapped: boolean;
+}
+
+interface Extension {
+	[key: string]: unknown;
+	id?: string;
+	name?: string;
+	description?: string;
+	enabled?: boolean;
+	settings?: Record<string, unknown>;
+	stylesheet?: string;
+	styleSheet?: string;
+	css?: string;
+	flags?: PropertyDescriptorMap;
+	instance?: unknown;
+	onEnable?: NoArgHook;
+	onDisable?: NoArgHook;
+	onWindowLaunch?: DialogHook;
+	onWindowOpen?: DialogHook;
+	onWindowClose?: DialogHook;
+	onWindowMove?: DialogHook;
+	onWindowDragStart?: WindowDragStartHook;
+	onWindowResizeDragStart?: WindowResizeDragStartHook;
+	onWindowSnapZoneChange?: WindowSnapZoneChangeHook;
+	onWindowDragMove?: WindowDragMoveHook;
+	onWindowDragEnd?: WindowDragEndHook;
+}
+
 interface AppManager {
 	apps: Record<string, Application>;
 	fileTypes: Record<string, string>;
@@ -180,10 +245,11 @@ interface WindowManager {
 	launchApp(application: Application): Dialog | null;
 	spawnApp(application: Application): Dialog | null;
 	openApp(application: Application): Dialog | null;
+	registerExtension(extension: Extension): Extension | null;
 	getExtension(id: string): Extension | null;
 	toggleExtensionEnabled(ext: Extension | null, enabled?: boolean): boolean;
-	hasExtensionHook(hook: string): boolean;
-	notifyExtensions(hook: string, ...args: any[]): void;
+	hasExtensionHook(hook: ExtensionHookName): boolean;
+	notifyExtensions(hook: ExtensionHookName, ...args: any[]): void;
 }
 
 interface Dialog {
