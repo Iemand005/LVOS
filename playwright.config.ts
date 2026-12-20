@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
-  testDir: './tests', // Where your test files will live
+  testDir: './Tests', // Where your test files will live (case-sensitive on Linux)
   fullyParallel: true,
   reporter: 'html',
   use: {
