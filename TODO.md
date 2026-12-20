@@ -108,3 +108,10 @@ I want a view transiton animation to happen when opening an image file, so that 
 I want a quck look alternative, so when a file si selected and space presesd, a window pops up like not like any window but a custm thing, white frosted blur background, it uses the preview handler api same api as the file manager uses but it can load a bigger version of the previews, animates on opneing (with view transition api? yes). opening an image from the quick look window (it needs an open file button at th top and a close button) launches the app with the file's launch ahandler using the function for that that already eists for hte file manager.
 
 I wan a ssearch/spotlight alternative with alt space or something that lets you search through system wide files and apps and stuff. 
+
+having multiple files selected in file manager, when dragging around, all the selected items must be dragged together and moved together at the same time as a gorup. 
+
+file copying and pasting
+
+
+i want a terminal app. but skip this for now till I have more ideas on this.
