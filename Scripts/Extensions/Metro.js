@@ -19,7 +19,7 @@ function flipHandler(enable){
 	return windowManager.flipped;
 }
 
-windowManager.registerExtension({
+if (window.windowManager) windowManager.registerExtension({
 	id: "metro",
 	name: "Metro"
 });

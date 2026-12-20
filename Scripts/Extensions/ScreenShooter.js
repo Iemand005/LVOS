@@ -73,7 +73,7 @@
 	}
 
 	if (!wm.getExtension("screen-shooter")) {
-		wm.registerExtension({
+		if (window.windowManager) wm.registerExtension({
 			id: "screen-shooter",
 			name: "Screen Shooter",
 			description: "Press Shift+S, then click an element to download a screenshot of it.",

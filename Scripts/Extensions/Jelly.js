@@ -9,7 +9,7 @@
 		}
 	}
 
-	window.windowManager.registerExtension({
+	if (window.windowManager) window.windowManager.registerExtension({
 		id: "jelly",
 		name: "Jelly",
 		description: "Makes your windows move around sloshy!",
