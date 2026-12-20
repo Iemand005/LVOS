@@ -170,7 +170,7 @@
 		var ciLeft = parseFloat(cs.left) || 0;
 		Helpers.insetElement(el, ciTop + ty, ciLeft + tx, ciRight - tx, ciBottom - ty);
 		this.transform.move(0, 0);
-		void el.offsetWidth
+		void el.offsetWidth;
 		el.style.transition = "";
 
 		if (dialog && this.hidden) {
@@ -291,7 +291,7 @@
 			var s = ensure();
 			s.moveToDialog(dialog, 20, direction, false, isTouch);
 		},
-		onWindowSnapZoneChange: function(dialog, snapZone, previousSnapZone, isTouch, direction) {
+		onWindowSnapZoneChange: function(dialog, snapZone, previousSnapZone, isTouch) {
 			var s = ensure();
 			if (snapZone) {
 				if (previousSnapZone) s.hideBehind(dialog, !!isTouch);
@@ -315,6 +315,6 @@
 			if (!dialog.maximized) s.hideBehind(dialog);
 		}
 	};
-	
+
 	wm.registerExtension(api);
 })();

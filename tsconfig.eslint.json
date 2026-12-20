@@ -1,0 +1,23 @@
+{
+	"extends": "./jsconfig.json",
+	"compilerOptions": {
+		"traceResolution": false
+	},
+	"include": [
+		"Types/types.d.ts",
+		"Types/overrides.d.ts",
+		"Scripts/**/*.js",
+		"Scripts/**/*.d.ts",
+		"*.js"
+	],
+	"exclude": [
+		"node_modules",
+		"Tests",
+		"./Applications",
+		"./Applications/**/WebGraphics",
+		"./Applications/StereogramMaker",
+		"Dist",
+		"LVOS-dist",
+		".git"
+	]
+}

@@ -1193,7 +1193,6 @@ WindowManager.prototype.syncExtensionStylesheet = function(ext, enabled) {
 /**
  * @param {Extension} ext
  * @param {string} hook
- * @param {...any} args
  */
 WindowManager.prototype.notifyExtension = function (ext, hook) {
 	var callback = ext && ext[hook];
@@ -1204,7 +1203,6 @@ WindowManager.prototype.notifyExtension = function (ext, hook) {
 
 /**
  * @param {string} hook
- * @param {...any} args
  */
 WindowManager.prototype.notifyExtensions = function(hook) {
 	var args = Array.prototype.slice.call(arguments, 1);
