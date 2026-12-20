@@ -814,7 +814,7 @@ WindowManager.prototype.getSnapGroup = function (section) {
 /** @param {HTMLElement | null} [section] */
 WindowManager.prototype.snapWidth = function (section) {
 	var area = section || this.getSnapContainer();
-	return area ? area.clientWidth : Helpers.getViewportWidth();
+	return area ? { width: area.clientWidth, height: area.clientWidth } : Helpers.getViewportWidth();
 };
 
 /**  @param {HTMLElement | null} [section] */
