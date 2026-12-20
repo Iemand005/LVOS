@@ -373,10 +373,7 @@ WindowManager.prototype.openApp = function (application) {
 	return dialog;
 };
 
-/**
- * @param {Application} application
- * @returns {Dialog | null}
- */
+/** @param {Application} application */
 WindowManager.prototype.spawnApp = function(application) {
 	if (!application || !application.id) return null;
 
@@ -388,7 +385,7 @@ WindowManager.prototype.spawnApp = function(application) {
 	for (var key in application) if (application.hasOwnProperty(key)) instance[key] = application[key];
 	instance.id = id;
 
-	try { return this._windows[id] = new Dialog(instance); } catch(ex) { console.warn("App spawn failed", ex); return null; }
+	return this.launchApp(instance);
 };
 /**
  * @param {string} url
