@@ -1023,9 +1023,10 @@ export default async function build(options) {
 	if (modern) {
 		const outArg = process.argv.find((arg) => arg.startsWith("--out="));
 		if (outArg) {
-			// Explicit output: build a single variant (minified by default, or readable with --no-minify).
+			// Explicit output: one variant. --no-minify = readable source layout for debugging;
+			// default = minified optimized bundle like normal dist (with ES6 step).
 			const dist = resolveDist(true);
-			await buildVariant({ modern: true, minify: !noMinify, ie8: false, unity: noMinify ? false : unity, withAssets, dist, label: noMinify ? "modern/dev" : "modern/dist" });
+			await buildVariant({ modern: true, minify: !noMinify, ie8: false, unity: noMinify ? false : unity, withAssets, dist, label: noMinify ? "modern/dev" : "modern/dist", sourceHtml: !!noMinify });
 			console.log("\nDone.");
 			return;
 		}
