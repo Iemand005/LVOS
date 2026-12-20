@@ -378,20 +378,16 @@ WindowManager.prototype.spawnApp = function(application) {
 	if (!application || !application.id) return null;
 
 	var id = application.id, n = 1;
-	while (this._windows[id]) id = application.id + "#" + (++n);
+	while (this._windows[id]) id = application.id + "#" + ++n;
 
-	/** @type {Application} */
-	var instance = {};
-	for (var key in application) if (application.hasOwnProperty(key)) instance[key] = application[key];
-	instance.id = id;
-
-	return this.launchApp(instance);
+	return this.launchApp(Object.assign({}, application, { id: id }));
 };
 /**
  * @param {string} url
  * @param {string} [title]
  * @param {string} [id]
  * @param {string} [iconUrl]
+ * @param {boolean} [iconPixelated]
  */
 WindowManager.prototype.installApp = function (url, title, id, iconUrl, iconPixelated) {
 	/** @type {Application} */
