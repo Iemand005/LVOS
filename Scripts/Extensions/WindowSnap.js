@@ -247,6 +247,16 @@
 		this.transform.move(0, 0);
 	};
 
+	WindowSnap.prototype.fadeOut = function() {
+		this._snapped = "";
+		this.following = false;
+		this.followOrigin = null;
+		var el = this.element;
+		el.classList.remove("animating", "animating-inset", "animating-transform");
+		el.style.transition = "";
+		this.hidden = true;
+	};
+
 	/** @type {WindowSnap | null} */
 	var instance = null;
 
@@ -311,8 +321,8 @@
 		},
 		onWindowDragEnd: function(dialog, info) {
 			var s = ensure();
-			if (info.isTouch) s.hideBehind(dialog);
-			if (!dialog.maximized) s.hideBehind(dialog);
+			if (info.releasedInSnapZone) s.fadeOut();
+			else if (info.isTouch || !dialog.maximized) s.hideBehind(dialog);
 		}
 	};
 

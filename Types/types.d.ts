@@ -156,6 +156,7 @@ interface WindowDragEndInfo {
 	snapZone: SnapZone;
 	direction: number;
 	isTouch: boolean;
+	releasedInSnapZone: boolean;
 	snapped: boolean;
 }
 
@@ -195,6 +196,7 @@ interface AppManager {
 interface WindowSnap {
 	_snapped: string;
 	snap(type: SnapType, dialog: Dialog): void;
+	fadeOut(): void;
 }
 
 interface Vector {

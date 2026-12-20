@@ -1022,7 +1022,13 @@ WindowManager.prototype.disableDialogDrag = function() {
 			var snapZone = this.getGestureSnapZone(activeDialog, dragDirection, this.pointerPosition.x, this.pointerPosition.y);
 			if (snapZone) this.snapDialog(activeDialog, snapZone);
 			if (this.hasExtensionHook("onWindowDragEnd"))
-				this.notifyExtensions("onWindowDragEnd", activeDialog, { snapZone: snapZone, direction: dragDirection, isTouch: !!this.isTouchDrag, snapped: !!snapZone });
+				this.notifyExtensions("onWindowDragEnd", activeDialog, {
+					snapZone: snapZone,
+					direction: dragDirection,
+					isTouch: !!this.isTouchDrag,
+					releasedInSnapZone: !!snapZone,
+					snapped: !!snapZone && !!(activeDialog.snapped || activeDialog.maximized || activeDialog.heightSnapped)
+				});
 			this._snapZone = "";
 			this.isTouchDrag = false;
 		} else {
