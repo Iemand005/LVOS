@@ -74,3 +74,35 @@ page frefresh, the uh the uh file exploerer must saave it's state i want a mac o
 
 
 more icons for more apps svgs if possibel i need a nice icon pack for my icons and my app icons.
+
+I wanna be able to mount folders again in the files app. basic crud ops on files
+ a recycle bin for files to go into before actual deletaion.
+
+ folder odwnloding otption.
+
+ the file selecton I mean like I want a filesystem driver for the browesr api that lets me pick a folder on disk and it can ask permission to tuse that and then it basically assings a physical folder to the browser ot enumerate it'se files in therea nd elt the website edit the files in there i want the  web OS to have a mount button in files app that lets me mount a new file ssytem to a location including one locally on disk so that I can assing an actoual folder on my PC to a virtuall accesisble folter in the web os and the driver can translate it to whatever the web OS needs.
+
+
+the web OS filesystem would also want more metadata about the files, like precise timestamps with ceation edit access dates and stuff. the details view must show these in columns as wel.
+
+3e Each desktop can have it's own like set of open tabs right? so on the taskbar ta laeast th taskbar can filter what apps are open to only be showing the windws that are present and open on that desktop
+
+
+I want an alt tab menu that lets me cycle betewen open tabs.
+
+Searhc feature for the start menu.
+
+can the start menu hve a power button that lets you reboot aka just refresh the page?
+
+clock app can be turned into an actual clock. Clicking the clock on taskbar can open the clock app.
+
+I want date view for the clock on the ttaskbar so it can also whos show the curreent date not just the time. 
+
+the currently focused tab i mean currently focused app should show in the taskbar with an underline or anything to indicate what app is focused on. 
+
+Minimize button should be added, currently the minimize button is the popout button, a new button must be added which as click action does the popup feature, the minimize button must actually minimize the app so it stays in the taskbar visible but hides on sfcreen.
+
+I want a view transiton animation to happen when opening an image file, so that the image of the thumbnail (yes I want image files to have thumbail previews) the file manager app should have a preview handler API. Opening an image file with the images app shoudl trigger a fview transition so that the image thumbnail image enlargens into the photos app with a custom open ainimation.
+
+
+I want a quck look alternative, so when a file si selected and space presesd, a
