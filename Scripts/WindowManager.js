@@ -1211,6 +1211,7 @@ WindowManager.prototype.syncExtensionStylesheet = function(ext, enabled) {
  *   ...args: Parameters<HookFn<K>>
  * ) => ReturnType<HookFn<K>> | undefined}
  */
+/** @type {WindowManager["notifyExtension"]} */
 WindowManager.prototype.notifyExtension = function (ext, hook, ...args) {
     var callback = /** @type {Function | undefined} */ (ext && ext[hook]);
     if (typeof callback !== "function") return;
@@ -1225,6 +1226,7 @@ WindowManager.prototype.notifyExtension = function (ext, hook, ...args) {
  *   ...args: Parameters<HookFn<K>>
  * ) => void}
  */
+/** @type {WindowManager["notifyExtensions"]} */
 WindowManager.prototype.notifyExtensions = function (hook, ...args) {
     for (var i = 0; i < this.extensions.length; i++) {
         var ext = this.extensions[i];

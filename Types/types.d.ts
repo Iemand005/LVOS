@@ -121,19 +121,6 @@ type Flags = Record<string, any> & {
 
 type SnapZone = SnapType | "";
 
-type ExtensionHookName =
-	| "onEnable"
-	| "onDisable"
-	| "onWindowLaunch"
-	| "onWindowOpen"
-	| "onWindowClose"
-	| "onWindowMove"
-	| "onWindowDragStart"
-	| "onWindowResizeDragStart"
-	| "onWindowSnapZoneChange"
-	| "onWindowDragMove"
-	| "onWindowDragEnd";
-
 type NoArgHook = (this: Extension) => void;
 type DialogHook = (this: Extension, dialog: Dialog) => void;
 type WindowDragStartHook = (this: Extension, dialog: Dialog, direction: number, isTouch: boolean) => void;
@@ -141,7 +128,6 @@ type WindowResizeDragStartHook = WindowDragStartHook;
 type WindowSnapZoneChangeHook = (this: Extension, dialog: Dialog, snapZone: SnapZone, previousSnapZone: SnapZone, isTouch: boolean, direction: number) => void;
 type WindowDragMoveHook = (this: Extension, dialog: Dialog, info: WindowDragMoveInfo) => void;
 type WindowDragEndHook = (this: Extension, dialog: Dialog, info: WindowDragEndInfo) => void;
-type ExtensionHook = NoArgHook | DialogHook | WindowDragStartHook | WindowResizeDragStartHook | WindowSnapZoneChangeHook | WindowDragMoveHook | WindowDragEndHook;
 
 interface WindowDragMoveInfo {
 	x: number;
@@ -161,7 +147,6 @@ interface WindowDragEndInfo {
 }
 
 interface Extension {
-	[key: string]: unknown;
 	id?: string;
 	name?: string;
 	description?: string;
@@ -184,6 +169,14 @@ interface Extension {
 	onWindowDragMove?: WindowDragMoveHook;
 	onWindowDragEnd?: WindowDragEndHook;
 }
+
+type HookName = {
+	[K in keyof Extension]-?: NonNullable<Extension[K]> extends (...a: any[]) => any ? K : never;
+}[keyof Extension];
+
+type HookArgs<K extends HookName> = Parameters<NonNullable<Extension[K]>>;
+
+type HookResult<K extends HookName> = ReturnType<NonNullable<Extension[K]>>;
 
 interface AppManager {
 	apps: Record<string, Application>;
@@ -250,8 +243,16 @@ interface WindowManager {
 	registerExtension(extension: Extension): Extension | null;
 	getExtension(id: string): Extension | null;
 	toggleExtensionEnabled(ext: Extension | null, enabled?: boolean): boolean;
-	hasExtensionHook(hook: ExtensionHookName): boolean;
-	notifyExtensions(hook: ExtensionHookName, ...args: any[]): void;
+	hasExtensionHook(hook: HookName): boolean;
+	notifyExtension<K extends HookName>(
+		ext: Extension | null | undefined,
+		hook: K,
+		...args: HookArgs<K>
+	): HookResult<K> | undefined;
+	notifyExtensions<K extends HookName>(
+		hook: K,
+		...args: HookArgs<K>
+	): void;
 }
 
 interface Dialog {
