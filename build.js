@@ -732,14 +732,52 @@ function mergeDefineProperties(source, fileName) {
 	return { code, calls, groups: edits.length };
 }
 
+/**
+ * Top-level `let`/`const`/`class` names in a source file. Lebab creates these
+ * from `var`/prototype declarations, but a concatenated bundle can only have
+ * one global lexical binding per name (unlike repeatable `var` declarations).
+ */
+function topLevelLexicalDeclarations(source, file) {
+	const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+	/** @type {{name: string, start: number, keyword: string, isClass?: boolean}[]} */
+	const entries = [];
+	for (const statement of sf.statements) {
+		if (ts.isVariableStatement(statement)) {
+			const flags = statement.declarationList.flags;
+			if (!(flags & (ts.NodeFlags.Let | ts.NodeFlags.Const))) continue;
+			const keyword = flags & ts.NodeFlags.Const ? "const" : "let";
+			for (const declaration of statement.declarationList.declarations) {
+				if (ts.isIdentifier(declaration.name)) {
+					entries.push({ name: declaration.name.text, start: statement.getStart(sf), keyword });
+				}
+			}
+		} else if (ts.isClassDeclaration(statement) && statement.name) {
+			entries.push({ name: statement.name.text, start: statement.getStart(sf), keyword: "class", isClass: true });
+		}
+	}
+	return entries;
+}
+
+/** @param {string} source @param {ReturnType<typeof topLevelLexicalDeclarations>} entries @param {Set<string>} duplicateNames */
+function demoteLexicalDeclarations(source, entries, duplicateNames) {
+	const edits = [];
+	for (const entry of entries) {
+		if (entry.isClass || !duplicateNames.has(entry.name)) continue;
+		const end = entry.start + entry.keyword.length;
+		if (source.slice(entry.start, end) === entry.keyword) edits.push({ start: entry.start, end, text: "var" });
+	}
+	edits.sort((a, b) => b.start - a.start);
+	for (const edit of edits) source = source.slice(0, edit.start) + edit.text + source.slice(edit.end);
+	return source;
+}
+
 function readGroup(files, mergeProps, ie8, modern = false, warnings = []) {
 	// IE8 has no custom elements or ES2015 built-ins, so the custom-element
 	// definitions (and their HTMLSpanElement/HTMLTimeElement base classes) are
 	// left out of the legacy bundle.
 	const ie8Skip = new Set(["WebComponents.js"]);
-	const parts = [];
-	let calls = 0;
-	let groups = 0;
+	/** @type {{file: string, src: string}[]} */
+	const transformed = [];
 	for (const file of files) {
 		if (ie8 && ie8Skip.has(file)) continue;
 
@@ -758,13 +796,45 @@ function readGroup(files, mergeProps, ie8, modern = false, warnings = []) {
 			recordTransformWarnings(warnings, full, result);
 			src = result.code;
 		}
+		transformed.push({ file, src });
+	}
+
+	if (modern) {
+		/** @type {Map<string, string[]>} */
+		const owners = new Map();
+		/** @type {Map<string, boolean>} */
+		const hasClass = new Map();
+		for (const item of transformed) {
+			for (const entry of topLevelLexicalDeclarations(item.src, item.file)) {
+				if (!owners.has(entry.name)) owners.set(entry.name, []);
+				const list = owners.get(entry.name);
+				if (!list.includes(item.file)) list.push(item.file);
+				if (entry.isClass) hasClass.set(entry.name, true);
+			}
+		}
+		const duplicates = new Set();
+		for (const [name, files] of owners) {
+			if (files.length < 2) continue;
+			duplicates.add(name);
+			if (hasClass.get(name)) warnings.push({ msg: "Duplicate top-level class " + name, type: "lexical-collision" });
+		}
+		if (duplicates.size) {
+			for (const item of transformed) item.src = demoteLexicalDeclarations(item.src, topLevelLexicalDeclarations(item.src, item.file), duplicates);
+		}
+	}
+
+	const parts = [];
+	let calls = 0;
+	let groups = 0;
+	for (const item of transformed) {
+		let src = item.src;
 		if (mergeProps) {
-			const merged = mergeDefineProperties(src, file);
+			const merged = mergeDefineProperties(src, item.file);
 			src = merged.code;
 			calls += merged.calls;
 			groups += merged.groups;
 		}
-		parts.push("// ===== " + file + " =====\n" + src);
+		parts.push("// ===== " + item.file + " =====\n" + src);
 	}
 	let code = parts.join("\n\n");
 	let accessors = 0;

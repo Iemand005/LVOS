@@ -21,7 +21,6 @@ export const ES6_TRANSFORMS = [
 	"commonjs",
 	"template",
 	"default-param",
-	"destruct-param",
 	"includes"
 ];
 
