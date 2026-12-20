@@ -209,6 +209,25 @@ test('tiles a window dragged to the side with touch, even while animations run',
 	const snapped = await vulpOS.state(window);
 	expect(snapped.snapped).toBe(true);
 
+	const tiled = await vulpOS.measure(window);
+	expectNear(tiled.x, tiled.sectionX);
+	expectNear(tiled.width, tiled.sectionWidth / 2);
+});
+
+test('tiles a window dropped on the right edge', async ({ vulpOS }) => {
+	const window = await vulpOS.openCube();
+	await vulpOS.enableAeroSnap();
+
+	const before = await vulpOS.measure(window);
+	await vulpOS.drag(await vulpOS.titleBarPoint(window), { x: before.sectionX + before.sectionWidth - 2, y: 400 });
+
+	expect((await vulpOS.state(window)).snapped).toBe(true);
+
+	const tiled = await vulpOS.measure(window);
+	expectNear(tiled.width, tiled.sectionWidth / 2);
+	expectNear(tiled.x + tiled.width, tiled.sectionX + tiled.sectionWidth);
+});
+
 	await vulpOS.page.waitForTimeout(800);
 	const tiled = await vulpOS.measure(window);
 	expectNear(tiled.width, tiled.sectionWidth / 2);
