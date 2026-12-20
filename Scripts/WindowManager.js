@@ -472,6 +472,13 @@ WindowManager.prototype.dropApplication = function (application, x, y, offset, s
 	if (typeof x === "number" && typeof y === "number")
 		dialog.moveCenterTo(x - (offset ? offset.x : 0), y - (offset ? offset.y : 0), false);
 
+	// If the drop landed on a snap edge, apply the same snap behavior as a drag.
+	if (flags.aeroSnap) {
+		var section = this.getSnapContainer(dialog);
+		var snapZone = this.getSnapZone(x, y, section);
+		if (snapZone) this.snapDialog(dialog, snapZone);
+	}
+
 	void dialog.target.offsetLeft;
 
 	return dialog;
@@ -746,10 +753,11 @@ WindowManager.prototype.getSnapZone = function (x, y, section) {
 	var rect = area ? area.getBoundingClientRect() : null;
 	var left = rect ? rect.left : 0;
 	var top = rect ? rect.top : 0;
+	var right = rect ? rect.right : (left + this.snapWidth(area));
 	var width = rect ? rect.width : this.snapWidth(area);
 
 	if (x <= left + this.snapSideThreshold) return "left";
-	if (x >= left + width - this.snapSideThreshold) return "right";
+	if (x >= right - this.snapSideThreshold) return "right";
 	if (y <= top + this.snapFullThreshold) return "maximize";
 
 	return "";
