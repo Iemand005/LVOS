@@ -147,6 +147,7 @@ interface WindowDragEndInfo {
 }
 
 interface Extension {
+	[key: string]: any;
 	id?: string;
 	name?: string;
 	description?: string;
