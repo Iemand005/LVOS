@@ -754,10 +754,12 @@ WindowManager.prototype.getSnapZone = function (x, y, section) {
 	var left = rect ? rect.left : 0;
 	var top = rect ? rect.top : 0;
 	var right = rect ? rect.right : (left + this.snapWidth(area));
-	var width = rect ? rect.width : this.snapWidth(area);
 
-	if (x <= left + this.snapSideThreshold) return "left";
-	if (x >= right - this.snapSideThreshold) return "right";
+	var nearLeft = x <= left + this.snapSideThreshold;
+	var nearRight = x >= right - this.snapSideThreshold;
+	if (nearLeft && nearRight) return (x - left <= right - x) ? "left" : "right";
+	if (nearLeft) return "left";
+	if (nearRight) return "right";
 	if (y <= top + this.snapFullThreshold) return "maximize";
 
 	return "";
@@ -889,7 +891,11 @@ WindowManager.prototype.tileDialog = function (dialog, side) {
  * @param {"left" | "right"} [side] Which half the lone window is held in. Read from the window's current offset when omitted.
  */
 WindowManager.prototype.fitSnapGaps = function (section, tiles, side) {
-	tiles = tiles.filter(function (tile) { return !(tile && tile.gap); });
+	// Remove existing gaps in-place so callers keep the same array reference.
+	for (var i = tiles.length - 1; i >= 0; i--) {
+		var tile = tiles[i];
+		if (tile && tile.gap) tiles.splice(i, 1);
+	}
 
 	if (tiles.length !== 1) return;
 	var firstTile = tiles[0];

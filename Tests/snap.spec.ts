@@ -220,7 +220,8 @@ test('tiles a window dropped on the right edge', async ({ vulpOS }) => {
 	await vulpOS.enableAeroSnap();
 
 	const before = await vulpOS.measure(window);
-	await vulpOS.drag(await vulpOS.titleBarPoint(window), { x: before.sectionX + before.sectionWidth - 2, y: 400 });
+	const start = await vulpOS.titleBarPoint(window);
+	await vulpOS.drag(start, { x: before.sectionX + before.sectionWidth - 2, y: start.y });
 
 	expect((await vulpOS.state(window)).snapped).toBe(true);
 
