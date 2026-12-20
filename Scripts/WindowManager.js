@@ -1621,6 +1621,7 @@ function Dialog(application) {
 /**
  * @param {string} name
  * @param {Element} [parent]
+ * @returns {HTMLElement}
  */
 Dialog.prototype.getElementByTagOrClassName = function (name, parent) {
 	var target = parent || this.target;
