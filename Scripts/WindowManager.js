@@ -1191,18 +1191,19 @@ WindowManager.prototype.syncExtensionStylesheet = function(ext, enabled) {
 };
 
 /** @type {WindowManager["notifyExtension"]} */
-WindowManager.prototype.notifyExtension = function (ext, hook, ...args) {
+WindowManager.prototype.notifyExtension = function (ext, hook) {
     var callback = /** @type {Function | undefined} */ (ext && ext[hook]);
     if (typeof callback !== "function") return;
-    try { return callback.apply(ext, args); }
+    try { return callback.apply(ext, Array.prototype.slice.call(arguments, 2)); }
     catch (ex) { console.warn("Extension '" + (ext.id || "unknown") + "' failed on " + hook + ":", ex); }
 };
 
 /** @type {WindowManager["notifyExtensions"]} */
-WindowManager.prototype.notifyExtensions = function (hook, ...args) {
+WindowManager.prototype.notifyExtensions = function (hook) {
+    var args = Array.prototype.slice.call(arguments, 1);
     for (var i = 0; i < this.extensions.length; i++) {
         var ext = this.extensions[i];
-        if (ext && ext.enabled) this.notifyExtension(ext, hook, ...args);
+        if (ext && ext.enabled) this.notifyExtension.apply(this, [ext, hook].concat(args));
     }
 };
 
