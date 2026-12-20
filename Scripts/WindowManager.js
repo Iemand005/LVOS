@@ -818,12 +818,6 @@ WindowManager.prototype.snapArea = function (section) {
 	return area ? { width: area.clientWidth, height: area.clientWidth } : { width: Helpers.getViewportWidth(),  height: Helpers.getViewportHeight() };
 };
 
-/**  @param {HTMLElement | null} [section] */
-WindowManager.prototype.snapHeight = function (section) {
-	var area = section || this.getSnapContainer();
-	return area ? area.clientHeight : Helpers.getViewportHeight();
-};
-
 /**
  * @param {number} x
  * @param {number} y
