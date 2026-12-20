@@ -629,8 +629,8 @@ WindowManager.prototype.handleWindowDrag = function(newX, newY, isTouch) {
 	if (dialog.maximized) {
 		if (!flags.aeroSnap) return;
 		var snapSection = this.getSnapContainer(dialog);
-		var theyhurtyou = this.snapWidth(snapSection);
-		dialog.remapClickOffset(0, 0, theyhurtyou.width, theyhurtyou.height);
+		var area = this.snapArea(snapSection);
+		dialog.remapClickOffset(0, 0, area.width, area.height);
 		dialog.maximized = false;
 	} else if (dialog.snapped) {
 		var frame = dialog._snapFrame;
@@ -734,7 +734,7 @@ WindowManager.prototype.getSnapZone = function (x, y, section) {
 	var rect = area ? area.getBoundingClientRect() : null;
 	var left = rect ? rect.left : 0;
 	var top = rect ? rect.top : 0;
-	var right = rect ? rect.right : (left + this.snapWidth(area).width);
+	var right = rect ? rect.right : (left + this.snapArea(area).width);
 
 	var nearLeft = x <= left + this.snapSideThreshold;
 	var nearRight = x >= right - this.snapSideThreshold;
@@ -813,7 +813,7 @@ WindowManager.prototype.getSnapGroup = function (section) {
 };
 
 /** @param {HTMLElement | null} [section] */
-WindowManager.prototype.snapWidth = function (section) {
+WindowManager.prototype.snapArea = function (section) {
 	var area = section || this.getSnapContainer();
 	return area ? { width: area.clientWidth, height: area.clientWidth } : { width: Helpers.getViewportWidth(),  height: Helpers.getViewportHeight() };
 };
@@ -958,9 +958,7 @@ WindowManager.prototype.reflowSnapGroup = function (section) {
 		dialog.target.style.removeProperty("order");
 	}
 
-	var area = this.snapWidth(section);
-	var area.width = this.snapWidth(section).width;
-	var area.height = this.snapHeight(section);
+	var area = this.snapArea(section);
 	var remaining = 1;
 	var offset = 0;
 	/** @type {HTMLElement | null} */
