@@ -45,12 +45,7 @@ function isModuleSource(source) {
 }
 
 function runTransform(source, transforms) {
-	try {
-		return transform(source, transforms);
-	} catch (error) {
-		if (!isRecastCommentError(error)) throw error;
-		return null;
-	}
+	return transform(source, transforms);
 }
 
 /**
@@ -65,18 +60,37 @@ export function transformJs(source, fileName = "", transforms = ES6_TRANSFORMS) 
 		return { code: source, warnings: [], skipped: true };
 	}
 
-	let result = runTransform(source, transforms);
+	let result = null;
 	let suffix = "";
-	if (!result) {
-		const split = splitTrailingComments(source);
-		if (split) {
-			suffix = split.suffix;
-			result = runTransform(split.body, transforms);
+	let lastError = null;
+	try {
+		result = runTransform(source, transforms);
+	} catch (error) {
+		lastError = error;
+		// Recast cannot print a few valid modern constructs (class fields) and
+		// some trailing ASCII-art comments. Stash the comment and try again.
+		if (isRecastCommentError(error)) {
+			const split = splitTrailingComments(source);
+			if (split) {
+				suffix = split.suffix;
+				try {
+					result = runTransform(split.body, transforms);
+					lastError = null;
+				} catch (retryError) {
+					lastError = retryError;
+				}
+			}
 		}
 	}
+
 	if (!result) {
-		const error = new Error("Lebab could not transform " + (fileName || "source"));
-		throw error;
+		// Already-modern sources are left intact rather than failing the build.
+		const message = (lastError && lastError.message) || String(lastError || "unknown error");
+		return {
+			code: source,
+			warnings: [{ msg: "Lebab skipped: " + message, type: "transform-skip" }],
+			skipped: true
+		};
 	}
 
 	const warnings = (result.warnings || []).map((warning) => ({ ...warning, file: fileName }));

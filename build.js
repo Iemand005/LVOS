@@ -289,7 +289,6 @@ async function minifyCssFilesInDir(dir) {
 
 /** @param {{line?: number, msg?: string, type?: string, file?: string}[]} warnings */
 function recordTransformWarnings(warnings, file, result) {
-	if (result.skipped) return;
 	for (const warning of result.warnings || []) warnings.push({ ...warning, file });
 }
 
@@ -928,10 +927,19 @@ export default async function build(options) {
 		);
 	}
 
-	if (withAssets) await copyAssets(dist, !noMinify);
+	if (withAssets) await copyAssets(dist, !noMinify, modern, lebabWarnings);
 	writePages(dist, ie8, !noMinify);
-	writeServiceWorker(dist);
-	if (unity) await writeUnityPage(dist);
+	writeServiceWorker(dist, modern);
+	if (unity) await writeUnityPage(dist, modern);
+
+	if (modern && lebabWarnings.length) {
+		console.log("[modern] " + lebabWarnings.length + " Lebab warnings (most are skipped loop/arguments rewrites).");
+		for (const warning of lebabWarnings.slice(0, 10)) {
+			const where = warning.file ? basename(warning.file) + ":" + (warning.line || "?") : "?:?";
+			console.log("  - " + where + " " + (warning.msg || warning.type || "warning"));
+		}
+		if (lebabWarnings.length > 10) console.log("  ... " + (lebabWarnings.length - 10) + " more");
+	}
 
 	console.log("\nDone.");
 }
@@ -953,7 +961,7 @@ export {
 const isMain = Boolean(process.argv[1]) && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isMain && (process.argv.includes("--help") || process.argv.includes("-h"))) {
-	console.log("VulpOS build script.\n\nOptions:\n  --no-unity        keep index.html as the normal multi-file page\n  --no-minify       emit readable (unminified) bundles\n  --no-merge-props  keep individual Object.defineProperty calls\n  --ie8             also emit accessor-free *.ie8.dist.js bundles\n  --out=DIR         write output into DIR instead of Dist\n  --no-assets       skip copying static assets (used by tests)\n  --help            show this help");
+	console.log("VulpOS build script.\n\nOptions:\n  --modern          write an ES6 (Lebab) build into Dist/modern\n  --no-unity        keep index.html as the normal multi-file page\n  --no-minify       emit readable (unminified) bundles\n  --no-merge-props  keep individual Object.defineProperty calls\n  --ie8             also emit accessor-free *.ie8.dist.js bundles\n  --out=DIR         write output into DIR instead of Dist\n  --no-assets       skip copying static assets (used by tests)\n  --help            show this help");
 } else if (isMain) {
 	build().catch(function (err) {
 		console.error(err);

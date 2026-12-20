@@ -117,3 +117,6 @@ file copying and pasting
 i want a terminal app. but skip this for now till I have more ideas on this.
 
 dragging a indow out of snap zone whiel it's animation of entering snapzone was till playing makes it not follow the window anymore! it must apply the transform ffseanwaysy
+
+
+ES5 -> ES6 compilation into a folder to test if the ES6 compile works staticall. Then it can be compiled from ES6 to .br or .gz versions and hopefully that produces an even smaler output for modern brwozers!
