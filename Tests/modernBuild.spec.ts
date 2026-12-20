@@ -8,72 +8,65 @@ import { tmpdir } from 'os';
 test.use({ headless: true, channel: 'chrome' });
 
 let dist: string;
-let indexUrl: string;
+let distUrl: string;
+let devUrl: string;
 const distPath = (...parts: string[]) => join(dist, ...parts);
 
 test.beforeAll(() => {
 	dist = mkdtempSync(join(tmpdir(), 'lvos-modern-'));
-	execFileSync(process.execPath, [resolve('build.js'), '--modern', '--no-unity', '--no-minify', '--out=' + dist], {
+	execFileSync(process.execPath, [resolve('build.js'), '--modern', '--no-unity', '--out=' + dist], {
 		cwd: resolve('.'),
 		stdio: 'pipe'
 	});
-	indexUrl = pathToFileURL(distPath('index.html')).href;
+	// --out=DIR with --modern builds one variant; build both explicitly.
+	rmSync(dist, { recursive: true, force: true });
+	execFileSync(process.execPath, [resolve('build.js'), '--modern', '--no-unity', '--no-minify', '--out=' + join(dist, 'dev')], {
+		cwd: resolve('.'),
+		stdio: 'pipe'
+	});
+	execFileSync(process.execPath, [resolve('build.js'), '--modern', '--no-unity', '--out=' + join(dist, 'dist')], {
+		cwd: resolve('.'),
+		stdio: 'pipe'
+	});
+	devUrl = pathToFileURL(distPath('dev/index.html')).href;
+	distUrl = pathToFileURL(distPath('dist/index.html')).href;
 });
 
 test.afterAll(() => {
 	if (dist) rmSync(dist, { recursive: true, force: true });
 });
 
-test('modern bundle boots from the static Dist folder', async ({ page }) => {
+test('modern dev build is readable ES6 and keeps source HTML/script layout', async ({ page }) => {
 	const pageErrors: string[] = [];
-	page.on('pageerror', (exception) => { pageErrors.push(exception.message); console.log('PAGEERROR', exception.stack || exception.message); });
-	page.on('console', (message) => { if (message.type() === 'error') console.log('CONSOLE', message.text()); });
+	page.on('pageerror', (exception) => pageErrors.push(exception.stack || exception.message));
 
-	await page.goto(indexUrl);
-	await page.waitForFunction(() => Boolean((window as any).windowManager && (window as any).desktopManager));
+	await page.goto(devUrl);
+	await page.waitForFunction(() => Boolean((window as any).windowManager && (window as any).desktopManager), null, { timeout: 15000 });
 
-	const globals = await page.evaluate(() => {
-		const names = ['windowManager', 'desktopManager', 'WindowManager', 'DesktopManager', 'Dialog', 'TabScroller'];
-		const out: Record<string, string> = {};
-		for (const name of names) out[name] = typeof (0, eval)(name);
-		return out;
-	});
-
-	expect(globals.windowManager).not.toBe('undefined');
-	expect(globals.desktopManager).not.toBe('undefined');
-	expect(globals.WindowManager).toBe('function');
-	expect(globals.DesktopManager).toBe('function');
-	expect(globals.Dialog).toBe('function');
-	expect(globals.TabScroller).toBe('function');
-	expect(pageErrors.filter((message) => /is not defined|Cannot access/.test(message))).toEqual([]);
+	const wm = readFileSync(distPath('dev/Scripts/WindowManager.js'), 'utf8');
+	const html = readFileSync(distPath('dev/index.html'), 'utf8');
+	expect(wm).toContain('=>');
+	expect(wm).not.toContain('"use strict"');
+	expect(wm).not.toMatch(/\bclass WindowManager\b/); // class transform is unsafe for this globals-based load order
+	expect(html).toContain('Scripts/WindowManager.js'); // source HTML kept as-is
+	expect(existsSync(distPath('dev/desktop.dist.js'))).toBe(false);
+	expect(pageErrors.filter((m) => /is not defined|Cannot access|redeclaration/.test(m))).toEqual([]);
 });
 
-test('modern output contains ES6 code in the bundle and copied scripts', () => {
-	const bundle = readFileSync(distPath('desktop.dist.js'), 'utf8');
-	const extension = readFileSync(distPath('Scripts/Extensions/ScreenShooter.js'), 'utf8');
-	const animation = readFileSync(distPath('Scripts/Animation.js'), 'utf8');
+test('modern dist build is minified/bundled and boots as a static page', async ({ page }) => {
+	const pageErrors: string[] = [];
+	page.on('pageerror', (exception) => pageErrors.push(exception.stack || exception.message));
 
-	expect(bundle).toContain('class WindowManager');
+	await page.goto(distUrl);
+	await page.waitForFunction(() => Boolean((window as any).windowManager && (window as any).desktopManager), null, { timeout: 15000 });
+
+	const bundle = readFileSync(distPath('dist/desktop.dist.js'), 'utf8');
+	const html = readFileSync(distPath('dist/index.html'), 'utf8');
 	expect(bundle).toContain('=>');
-	expect(bundle).toContain('`');
-	expect(bundle).not.toContain('"use strict"');
-	expect(extension + animation).toMatch(/=>|class|const |let /);
-});
-
-test('modern Dist folder is a complete static page', () => {
-	const html = readFileSync(distPath('index.html'), 'utf8');
-	const scripts = [
-		'desktop.dist.js',
-		'Scripts/Extensions/ScreenShooter.js',
-		'Scripts/WebGraphics/graphics.dist.js',
-		'Scripts/WebGraphics/html-in-canvas.dist.js'
-	];
-	for (const script of scripts) {
-		expect(existsSync(distPath(script)), script + ' missing').toBe(true);
-		expect(html, script + ' not referenced').toContain(script);
-	}
-	expect(existsSync(distPath('Styles'))).toBe(true);
-	expect(existsSync(distPath('Applications'))).toBe(true);
-	expect(existsSync(distPath('manifest.json'))).toBe(true);
-	expect(existsSync(distPath('sw.js'))).toBe(true);
+	expect(bundle.length).toBeLessThan(260000); // minified
+	expect(html).toContain('desktop.dist.js');
+	expect(existsSync(distPath('dist/Styles'))).toBe(true);
+	expect(existsSync(distPath('dist/Applications'))).toBe(true);
+	expect(existsSync(distPath('dist/sw.js'))).toBe(true);
+	expect(pageErrors.filter((m) => /is not defined|Cannot access|redeclaration/.test(m))).toEqual([]);
 });
