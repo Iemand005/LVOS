@@ -252,17 +252,23 @@
 	/** @type {WindowSnap | null} */
 	var instance = null;
 
-	wm.registerExtension({
+	function ensure() {
+		if (!instance) instance = new WindowSnap();
+		if (!instance.element.parentNode) instance.init();
+		api.instance = instance;
+		return instance;
+	}
+
+	var api = {
 		id: "window-snap",
 		name: "Window Snap Indicator",
 		description: "Shows the snap preview overlay while dragging windows.",
 		enabled: true,
 		settings: {},
 		stylesheet: "./Scripts/Extensions/styles/WindowSnap.css",
+		instance: null,
 		onEnable: function() {
-			if (!instance) instance = new WindowSnap();
-			wm.windowSnap = instance;
-			instance.init();
+			ensure();
 		},
 		onDisable: function() {
 			if (instance && instance.element && instance.element.parentNode)
@@ -276,7 +282,40 @@
 				instance.element.className = "hidden";
 				instance.element.style.cssText = "";
 			}
-			wm.windowSnap = WindowManager.createNoopWindowSnap();
+		},
+		onWindowDragStart: function(dialog, direction, isTouch) {
+			var s = ensure();
+			s.moveToDialog(dialog, 0, direction, true, isTouch);
+			s.hidden = false;
+		},
+		onWindowResizeDragStart: function(dialog, direction, isTouch) {
+			var s = ensure();
+			s.moveToDialog(dialog, 20, direction, false, isTouch);
+		},
+		onWindowSnapZoneChange: function(dialog, snapZone, previousSnapZone, isTouch, direction) {
+			var s = ensure();
+			if (snapZone) {
+				if (previousSnapZone) s.hideBehind(dialog, !!isTouch);
+				s.snap(snapZone, dialog);
+			} else {
+				s.hideBehind(dialog, !!isTouch);
+			}
+		},
+		onWindowDragMove: function(dialog, info) {
+			var s = ensure();
+			if (!info.snapZone && info.isTouch && !s.following)
+				s.moveToDialog(dialog, 20, info.direction, false, true);
+			if (s.following) {
+				var origin = s.followOrigin;
+				if (origin) s.transform.move(dialog.left - origin.left, dialog.top - origin.top);
+			}
+		},
+		onWindowDragEnd: function(dialog, info) {
+			var s = ensure();
+			if (info.isTouch) s.hideBehind(dialog);
+			if (!dialog.maximized) s.hideBehind(dialog);
 		}
-	});
+	};
+
+	wm.registerExtension(api);
 })();

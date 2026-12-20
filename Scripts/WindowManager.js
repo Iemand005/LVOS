@@ -197,7 +197,6 @@ function WindowManager() {
 		} catch (ex) { console.warn(ex); }
 	};
 
-	this.windowSnap = WindowManager.createNoopWindowSnap();
 	/** @type {Map<Element, WindowGroup>} */
 	this.snapGroups = new Map();
 	/** @type {Extension[]} */
@@ -555,7 +554,6 @@ WindowManager.prototype.initializeDialogs = function() {
 	}
 	this.loadState();
 
-	if (this.windowSnap && typeof this.windowSnap.init === "function") this.windowSnap.init();
 };
 
 /**
@@ -611,12 +609,10 @@ WindowManager.prototype.windowActivationEvent = function(event, dialog, id) {
 	dialog.setClickOffset(event.clientX, event.clientY);
 	dialog.stopAnimating();
 	dialog.activate();
-	if (this.isTouchDrag) {
-		this.windowSnap.moveToDialog(dialog, 0, this.dragAction.direction, true, this.isTouchDrag);
-		this.windowSnap.hidden = false;
-	}
 	this._snapZone = "";
 	this._heightSnapReleased = false;
+	if (this.isTouchDrag && this.hasExtensionHook("onWindowDragStart"))
+		this.notifyExtensions("onWindowDragStart", dialog, this.dragAction.direction, true);
 	return dialog;
 };
 
@@ -666,25 +662,16 @@ WindowManager.prototype.handleWindowDrag = function(newX, newY, isTouch) {
 
 	var snap = !(window.desktopManager && window.desktopManager.isExposé);
 	if (snap) {
-
 		var snapZone = this.getGestureSnapZone(dialog, this.dragAction.direction, newX, newY);
-		if (snapZone) {
-			if (snapZone !== this._snapZone) {
-				if (this._snapZone) this.windowSnap.hideBehind(dialog, !!isTouch);
-				this._snapZone = snapZone;
-				this.windowSnap.snap(snapZone, dialog);
-			}
-		} 		else if (this._snapZone)
-			this._snapZone = "", this.windowSnap.hideBehind(dialog, !!isTouch);
-		else if (isTouch && !this.windowSnap.following)
-			this.windowSnap.moveToDialog(dialog, 20, this.dragAction.direction, false, true);
+		var previousSnapZone = this._snapZone;
+		if (snapZone !== previousSnapZone) {
+			this._snapZone = snapZone;
+			if (this.hasExtensionHook("onWindowSnapZoneChange"))
+				this.notifyExtensions("onWindowSnapZoneChange", dialog, snapZone, previousSnapZone, !!isTouch, this.dragAction.direction);
+		}
+		if (this.hasExtensionHook("onWindowDragMove"))
+			this.notifyExtensions("onWindowDragMove", dialog, { x: newX, y: newY, isTouch: !!isTouch, direction: this.dragAction.direction, snapZone: this._snapZone, previousSnapZone: previousSnapZone });
 	} else this.updateExposéDragScale(dialog, newX, newY);
-
-	// C: follow the window while following is accepted.
-	if (this.windowSnap.following) {
-		var followOrigin = this.windowSnap.followOrigin;
-		if (followOrigin) this.windowSnap.transform.move(dialog.left - followOrigin.left, dialog.top - followOrigin.top);
-	}
 
 	if (dialog.moveEvents && dialog.exchangeDialogMoveEvent) dialog.exchangeDialogMoveEvent(difference);
 };
@@ -1032,15 +1019,12 @@ WindowManager.prototype.disableDialogDrag = function() {
 
 		var snap = !(window.desktopManager && window.desktopManager.isExposé);
 		if (snap) {
-
 			var snapZone = this.getGestureSnapZone(activeDialog, dragDirection, this.pointerPosition.x, this.pointerPosition.y);
 			if (snapZone) this.snapDialog(activeDialog, snapZone);
-
-			if (this.isTouchDrag)
-				this.windowSnap.hideBehind(activeDialog), this.isTouchDrag = false;
-
-			if (!activeDialog.maximized) this.windowSnap.hideBehind(activeDialog);
+			if (this.hasExtensionHook("onWindowDragEnd"))
+				this.notifyExtensions("onWindowDragEnd", activeDialog, { snapZone: snapZone, direction: dragDirection, isTouch: !!this.isTouchDrag, snapped: !!snapZone });
 			this._snapZone = "";
+			this.isTouchDrag = false;
 		} else {
 			var desktopIndex = window.desktopManager.getDesktopIndexAt(this.pointerPosition.x, this.pointerPosition.y);
 			if (desktopIndex >= 0) activeDialog.dropIntoDesktop(desktopIndex);
@@ -1208,62 +1192,41 @@ WindowManager.prototype.syncExtensionStylesheet = function(ext, enabled) {
 
 /**
  * @param {Extension} ext
- * @param {ExtensionHook} hook
- * @param {Dialog} [dialog]
+ * @param {string} hook
+ * @param {...any} args
  */
-WindowManager.prototype.notifyExtension = function (ext, hook, dialog) {
-	var callback = ext && /** @type {((this: Extension, dialog?: Dialog) => void)} */(ext[hook]);
+WindowManager.prototype.notifyExtension = function (ext, hook) {
+	var callback = ext && ext[hook];
 	if (typeof callback !== "function") return;
-	try { callback.call(ext, dialog); }
+	try { return callback.apply(ext, Array.prototype.slice.call(arguments, 2)); }
 	catch (ex) { console.warn("Extension '" + (ext.id || "unknown") + "' failed on " + hook + ":", ex); }
 };
 
 /**
- * @overload
- * @param {NoArgHook} hook
- * @returns {void}
+ * @param {string} hook
+ * @param {...any} args
  */
-/**
- * @overload
- * @param {DialogHook} hook
- * @param {Dialog} dialog
- * @returns {void}
- */
-/**
- * @param {ExtensionHook} hook
- * @param {Dialog} [dialog]
- */
-WindowManager.prototype.notifyExtensions = function(hook, dialog) {
-	this.extensions.forEach(function (ext) { if (ext.enabled) this.notifyExtension(ext, hook, dialog); }, this);
+WindowManager.prototype.notifyExtensions = function(hook) {
+	var args = Array.prototype.slice.call(arguments, 1);
+	for (var i = 0; i < this.extensions.length; i++) {
+		var ext = this.extensions[i];
+		if (ext && ext.enabled) this.notifyExtension.apply(this, [ext, hook].concat(args));
+	}
 };
 
-/** @returns {WindowSnapLike} */
-WindowManager.createNoopWindowSnap = function() {
-	return {
-		_snapped: "",
-		followOrigin: null,
-		following: false,
-		hidden: true,
-		transform: { move: function() {} },
-		init: function() {},
-		moveToDialog: function(dialog, outset, direction, noAnimation, isTouch) {
-			this.following = false;
-			this.followOrigin = null;
-			if (isTouch && !direction) dialog.setDragScale(0.9);
-		},
-		hideBehind: function(dialog, keepScale) {
-			if (!keepScale) dialog.setDragScale(1);
-			this._snapped = "";
-			this.following = false;
-			this.followOrigin = null;
-		},
-		snap: function() {
-			this._snapped = "";
-			this.following = false;
-			this.followOrigin = null;
-		}
-	};
+/**
+ * @param {string} hook
+ * @returns {boolean}
+ */
+WindowManager.prototype.hasExtensionHook = function(hook) {
+	for (var i = 0; i < this.extensions.length; i++) {
+		var ext = this.extensions[i];
+		if (ext && ext.enabled && typeof ext[hook] === "function") return true;
+	}
+	return false;
 };
+
+
 
 //#endregion
 
@@ -1784,7 +1747,8 @@ Dialog.prototype._createSizers = function(createTouchSizers){
 		var pointerDown = function (ev) {
 			if (!self.activationHandler || !self.activationHandler(ev, id)) return;
 			windowManager.dragAction.set(id);
-			if (windowManager.isTouchDrag) windowManager.windowSnap.moveToDialog(self, 20, id, false, true);
+			if (windowManager.isTouchDrag && windowManager.hasExtensionHook("onWindowResizeDragStart"))
+				windowManager.notifyExtensions("onWindowResizeDragStart", self, id, true);
 			Helpers.cancelDomEvent(ev);
 		};
 		var pointerUp = function () { windowManager.disableDialogDrag(); };

@@ -175,7 +175,6 @@ interface WindowManager {
 	extensions: Extension[];
 	loaded: boolean;
 	isDragging: boolean;
-	windowSnap: WindowSnap;
 	installApp(url: string, title?: string, id?: string, iconUrl?: string, iconPixelated?: boolean): Dialog;
 	loadApp(application: Application): Dialog;
 	launchApp(application: Application): Dialog | null;
@@ -183,6 +182,8 @@ interface WindowManager {
 	openApp(application: Application): Dialog | null;
 	getExtension(id: string): Extension | null;
 	toggleExtensionEnabled(ext: Extension | null, enabled?: boolean): boolean;
+	hasExtensionHook(hook: string): boolean;
+	notifyExtensions(hook: string, ...args: any[]): void;
 }
 
 interface Dialog {

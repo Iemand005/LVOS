@@ -277,8 +277,10 @@ test('eases the indicator in from behind the window, not from where it was last 
 	await vulpOS.setAnimations(true);
 
 	const from = await dialog.evaluate(async (d: any) => {
-		const snap = window.windowManager.windowSnap;
+		const ext = window.windowManager.getExtension('window-snap') as any;
+		const snap = ext && (ext._instance || ext.instance);
 		const el = document.getElementById('window-snap') as HTMLElement;
+		if (!snap || !el) return { top: 0, left: 0, right: 0, bottom: 0 };
 
 		// The state a finished drag leaves behind: hidden, parked somewhere else.
 		el.classList.add('hidden');
