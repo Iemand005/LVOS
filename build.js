@@ -209,12 +209,12 @@ const BUNDLES = {
 	]
 };
 
-function resolveDist(modern = false) {
+function resolveDist(modern = false, variant = "") {
 	// Tests can build into a scratch folder so they never touch the real dist.
 	const outArg = process.argv.find((arg) => arg.startsWith("--out="));
 	if (outArg) return resolve(ROOT, outArg.slice("--out=".length));
 	// The ES6 build lives beside the normal one, as a self-contained static page.
-	if (modern) return MODERN_DIR;
+	if (modern) return variant ? join(MODERN_DIR, variant) : MODERN_DIR;
 	// Prefer the sibling LVOS-dist repo if it exists.
 	const sibling = join(ROOT, "Dist");
 	if (existsSync(sibling)) return sibling;
@@ -522,7 +522,7 @@ function removeLegacyPackedFiles(dist) {
  * too - there is no separate file left for them to live in.
  * @param {string} dist
  */
-async function writeUnityPage(dist, modern = false) {
+async function writeUnityPage(dist, modern = false, minify = true) {
 	const config = PAGES["index.html"];
 	const srcPath = join(ROOT, config.source);
 	if (!existsSync(srcPath)) {
@@ -540,7 +540,8 @@ async function writeUnityPage(dist, modern = false) {
 		}
 		cssParts.push(readFileSync(full, "utf8"));
 	}
-	const css = await minifyCss(cssParts.join("\n"));
+	const cssRaw = cssParts.join("\n");
+	const css = minify ? await minifyCss(cssRaw) : cssRaw;
 
 	/** @type {{code: string, nomodule: boolean}[]} */
 	const scripts = [];
@@ -568,7 +569,7 @@ async function writeUnityPage(dist, modern = false) {
 			code = transformJs(code, extra).code;
 		}
 		scripts.push({
-			code: await minifyJs(code),
+			code: minify ? await minifyJs(code) : escapeInlineScript(code),
 			nomodule: UNITY_NOMODULE_SCRIPTS.includes(extra)
 		});
 	}
@@ -590,7 +591,7 @@ if (existsSync(fcHtmlPath) && existsSync(fcCssPath)) {
 	// Replace the wallpaper iframe with the embedded table in the stripped source
 	stripped = stripped.replace(/<iframe id="wallpaper-frame"[\s\S]*?<\/iframe>/, tableContent);
 }
-let html = minifyHtml(stripped);
+let html = minify ? minifyHtml(stripped) : stripped;
 	const inlineScripts = scripts
 		.map((script) => "<script" + (script.nomodule ? " nomodule" : "") + ">" + script.code + "</script>")
 		.join("");
@@ -911,6 +912,100 @@ function applyIe8SpecificPatches(code) {
 
 	return code;
 }
+/**
+ * Run one build into `dist`.
+ * @param {{modern: boolean, minify: boolean, ie8: boolean, unity: boolean, withAssets: boolean, dist: string, label: string}} cfg
+ */
+function copySourceHtml(dist) {
+	for (const name of ["index.html", "mobile.html", "indexIE8.html"]) {
+		const src = join(ROOT, name);
+		if (existsSync(src)) {
+			cpSync(src, join(dist, name));
+			console.log("[copy] " + name + " -> " + join(dist, name));
+		}
+	}
+}
+
+async function buildVariant(cfg) {
+	const { modern, minify, ie8, unity, withAssets, dist, label, sourceHtml = false } = cfg;
+	console.log("Dist folder: " + dist + (label ? " [" + label + "]" : ""));
+	if (modern) console.log("[modern] Lebab ES6 transforms enabled (" + (minify ? "minified" : "readable") + ").");
+
+	/** @type {{line?: number, msg?: string, type?: string, file?: string}[]} */
+	const lebabWarnings = [];
+
+	if (!existsSync(dist)) mkdirSync(dist, { recursive: true });
+	removeLegacyPackedFiles(dist);
+
+	// Readable modern variant: keep source HTML/scripts layout (no bundling) so
+	// transpilation bugs can be traced back to the original file.
+	if (sourceHtml) {
+		if (withAssets) await copyAssets(dist, false, modern, lebabWarnings);
+		// Also copy the full Scripts/ tree transpiled (apps/extensions/load order
+		// depend on individual script files referenced by source HTML).
+		copyEntry(join(ROOT, "Scripts"), join(dist, "Scripts"), isDistFile, modern, lebabWarnings);
+		copySourceHtml(dist);
+		writeServiceWorker(dist, modern);
+		if (modern && lebabWarnings.length) {
+			console.log("[modern] " + lebabWarnings.length + " Lebab warnings (skipped/unsupported rewrites kept as-is).");
+		}
+		return;
+	}
+
+	for (const [outfile, files] of Object.entries(BUNDLES)) {
+		const group = readGroup(files, true, false, modern, lebabWarnings);
+		const result = await esbuild.transform(group.code, {
+			minify,
+			target: "esnext",
+			legalComments: "none"
+		});
+
+		const outPath = join(dist, outfile);
+		const bundleCode = result.code.replace(/(['"])\.\/Scripts\/sw\.js\1/g, "$1./sw.js$1");
+		writeFileSync(outPath, bundleCode);
+		const bytes = Buffer.byteLength(bundleCode);
+		console.log(
+			(minify ? "[dist] " : "[dev ] ") +
+			outfile.padEnd(20) +
+			" -> " +
+			(bytes / 1024).toFixed(1) + " KB (" + files.length + " files)"
+		);
+	}
+
+	for (const [outfile, files] of Object.entries(LIBRARIES)) {
+		const group = readGroup(files, true, false, modern, lebabWarnings);
+		const result = await esbuild.transform(group.code, {
+			minify,
+			target: "esnext",
+			legalComments: "none"
+		});
+		const outPath = join(dist, outfile);
+		mkdirSync(dirname(outPath), { recursive: true });
+		writeFileSync(outPath, result.code);
+		const bytes = Buffer.byteLength(result.code);
+		console.log(
+			(minify ? "[dist] " : "[dev ] ") +
+			outfile.padEnd(42) +
+			" -> " +
+			(bytes / 1024).toFixed(1) + " KB (" + files.length + " files)"
+		);
+	}
+
+	if (withAssets) await copyAssets(dist, minify, modern, lebabWarnings);
+	writePages(dist, false, minify);
+	writeServiceWorker(dist, modern);
+	if (unity) await writeUnityPage(dist, modern, minify);
+
+	if (modern && lebabWarnings.length) {
+		console.log("[modern] " + lebabWarnings.length + " Lebab warnings (skipped/unsupported rewrites kept as-is).");
+		for (const warning of lebabWarnings.slice(0, 10)) {
+			const where = warning.file ? basename(warning.file) + ":" + (warning.line || "?") : "?:?";
+			console.log("  - " + where + " " + (warning.msg || warning.type || "warning"));
+		}
+		if (lebabWarnings.length > 10) console.log("  ... " + (lebabWarnings.length - 10) + " more");
+	}
+}
+
 /** @typedef {{ ie8?: boolean, modern?: boolean }} BuildOptions */
 /** @param {BuildOptions} [options] */
 export default async function build(options) {
@@ -924,9 +1019,29 @@ export default async function build(options) {
 	}
 	const unity = !process.argv.includes("--no-unity");
 	const withAssets = !process.argv.includes("--no-assets");
-	const dist = resolveDist(modern);
+
+	if (modern) {
+		const outArg = process.argv.find((arg) => arg.startsWith("--out="));
+		if (outArg) {
+			// Explicit output: build a single variant (minified by default, or readable with --no-minify).
+			const dist = resolveDist(true);
+			await buildVariant({ modern: true, minify: !noMinify, ie8: false, unity: noMinify ? false : unity, withAssets, dist, label: noMinify ? "modern/dev" : "modern/dist" });
+			console.log("\nDone.");
+			return;
+		}
+		// Two variants:
+		// - Dist/modern/      : minified + same optimizations as the normal dist (ES6 step inserted).
+		// - Dist/modern/dev/  : readable ES6, HTML kept as-is, for debugging transpilation.
+		const distOut = resolveDist(true);
+		const devOut = resolveDist(true, "dev");
+		await buildVariant({ modern: true, minify: false, ie8: false, unity: false, withAssets, dist: devOut, label: "modern/dev", sourceHtml: true });
+		await buildVariant({ modern: true, minify: true, ie8: false, unity, withAssets, dist: distOut, label: "modern/dist" });
+		console.log("\nDone.");
+		return;
+	}
+
+	const dist = resolveDist(false);
 	console.log("Dist folder: " + dist);
-	if (modern) console.log("[modern] Lebab ES6 transforms enabled.");
 
 	/** @type {{line?: number, msg?: string, type?: string, file?: string}[]} */
 	const lebabWarnings = [];
@@ -935,7 +1050,7 @@ export default async function build(options) {
 	removeLegacyPackedFiles(dist);
 
 	for (const [outfile, files] of Object.entries(BUNDLES)) {
-		const group = readGroup(files, mergeProps, false, modern, lebabWarnings);
+		const group = readGroup(files, mergeProps, false, false, lebabWarnings);
 		const result = await esbuild.transform(group.code, {
 			minify: !noMinify,
 			target: "esnext",
@@ -959,7 +1074,7 @@ export default async function build(options) {
 
 		if (!ie8) continue;
 
-		const ie8Group = readGroup(files, mergeProps, true);
+		const ie8Group = readGroup(files, mergeProps, true, false, lebabWarnings);
 		const ie8Result = await esbuild.transform(ie8Group.code, {
 			minify: !noMinify,
 			target: "es5",
@@ -979,7 +1094,7 @@ export default async function build(options) {
 	}
 
 	for (const [outfile, files] of Object.entries(LIBRARIES)) {
-		const group = readGroup(files, mergeProps, false, modern, lebabWarnings);
+		const group = readGroup(files, mergeProps, false, false, lebabWarnings);
 		const result = await esbuild.transform(group.code, {
 			minify: !noMinify,
 			target: "esnext",
@@ -997,22 +1112,14 @@ export default async function build(options) {
 		);
 	}
 
-	if (withAssets) await copyAssets(dist, !noMinify, modern, lebabWarnings);
+	if (withAssets) await copyAssets(dist, !noMinify, false, lebabWarnings);
 	writePages(dist, ie8, !noMinify);
-	writeServiceWorker(dist, modern);
-	if (unity) await writeUnityPage(dist, modern);
-
-	if (modern && lebabWarnings.length) {
-		console.log("[modern] " + lebabWarnings.length + " Lebab warnings (most are skipped loop/arguments rewrites).");
-		for (const warning of lebabWarnings.slice(0, 10)) {
-			const where = warning.file ? basename(warning.file) + ":" + (warning.line || "?") : "?:?";
-			console.log("  - " + where + " " + (warning.msg || warning.type || "warning"));
-		}
-		if (lebabWarnings.length > 10) console.log("  ... " + (lebabWarnings.length - 10) + " more");
-	}
+	writeServiceWorker(dist, false);
+	if (unity) await writeUnityPage(dist, false);
 
 	console.log("\nDone.");
 }
+
 
 export {
 	BUNDLES,

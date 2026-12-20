@@ -3,7 +3,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { transform } from "lebab";
 
-/** All Lebab transforms: safe ones plus the ES6 rewrites we want in the modern build. */
+/**
+ * Default Lebab transforms for the modern build.
+ *
+ * We intentionally skip `class`, `let` and `commonjs`:
+ * - `class`/`let` create lexical (TDZ) bindings that break this globals-based
+ *   codebase when scripts are concatenated or loaded as separate <script> tags.
+ * - `commonjs` is not used by the browser sources.
+ * The remaining transforms still produce clear ES6 syntax (arrows, template
+ * literals, for-of, spread/rest, object methods/shorthand, default params, ...).
+ */
 export const ES6_TRANSFORMS = [
 	"arrow",
 	"arrow-return",
@@ -16,9 +25,6 @@ export const ES6_TRANSFORMS = [
 	"no-strict",
 	"exponent",
 	"multi-var",
-	"let",
-	"class",
-	"commonjs",
 	"template",
 	"default-param",
 	"includes"
