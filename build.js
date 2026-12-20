@@ -395,15 +395,15 @@ function writePage(dist, page, config, minify = true) {
 	console.log("[page] " + page + " -> scripts replaced with " + config.script);
 }
 
-function writePages(dist, ie8) {
-	for (const [page, config] of Object.entries(PAGES)) writePage(dist, page, config);
+function writePages(dist, ie8, minify = true) {
+	for (const [page, config] of Object.entries(PAGES)) writePage(dist, page, config, minify);
 
 	if (ie8) {
 		writePage(dist, "indexIE8.html", {
 			source: "indexIE8.html",
 			script: "desktop.ie8.dist.js",
 			extras: []
-		});
+		}, minify);
 	}
 }
 
