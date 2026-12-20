@@ -235,7 +235,7 @@
 		}, "top", function() {
 			Helpers.animateElement(el, function() {
 				el.classList.add("hidden");
-			}, "opacity");
+			});
 		});
 
 		// Record follow origin and enable following.
