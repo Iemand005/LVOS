@@ -50,10 +50,25 @@ let hadError = false;
 
 for (const input of inputs) {
 	const source = await fs.readFile(input, "utf8");
+
+	// Lebab uses recast, which chokes on this ASCII-art comment at the end of
+	// WindowManager.js (`/*\` ... `\*/`). Stash it while transforming; it is
+	// appended back unchanged afterwards.
+	let suffix = "";
+	let body = source;
+	const artStart = source.lastIndexOf("/*\\");
+	if (artStart !== -1) {
+		const artEnd = source.indexOf("*/", artStart + 3);
+		if (artEnd !== -1 && !source.slice(artEnd + 2).trim()) {
+			suffix = source.slice(artStart);
+			body = source.slice(0, artStart);
+		}
+	}
+
 	try {
-		const { code, warnings } = transform(source, transforms);
+		const { code, warnings } = transform(body, transforms);
 		const outPath = path.join(outDir, path.basename(input));
-		await fs.writeFile(outPath, code, "utf8");
+		await fs.writeFile(outPath, code + suffix, "utf8");
 		console.log(`OK  ${input} -> ${outPath}`);
 		if (warnings && warnings.length) {
 			console.log(`  Warnings (${warnings.length}):`);
