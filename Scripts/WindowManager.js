@@ -1190,27 +1190,6 @@ WindowManager.prototype.syncExtensionStylesheet = function(ext, enabled) {
 	if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
 };
 
-/**
- * Names of Extension members that are callable hooks.
- * @typedef {{
- *   [K in keyof Extension]-?: NonNullable<Extension[K]> extends (...a: any[]) => any ? K : never
- * }[keyof Extension]} HookName
- */
-
-/**
- * The callable type of a given hook.
- * @template {HookName} K
- * @typedef {Extract<NonNullable<Extension[K]>, (...a: any[]) => any>} HookFn
- */
-
-/**
- * @type {<K extends HookName>(
- *   this: WindowManager,
- *   ext: Extension | null | undefined,
- *   hook: K,
- *   ...args: Parameters<HookFn<K>>
- * ) => ReturnType<HookFn<K>> | undefined}
- */
 /** @type {WindowManager["notifyExtension"]} */
 WindowManager.prototype.notifyExtension = function (ext, hook, ...args) {
     var callback = /** @type {Function | undefined} */ (ext && ext[hook]);
@@ -1219,13 +1198,6 @@ WindowManager.prototype.notifyExtension = function (ext, hook, ...args) {
     catch (ex) { console.warn("Extension '" + (ext.id || "unknown") + "' failed on " + hook + ":", ex); }
 };
 
-/**
- * @type {<K extends HookName>(
- *   this: WindowManager,
- *   hook: K,
- *   ...args: Parameters<HookFn<K>>
- * ) => void}
- */
 /** @type {WindowManager["notifyExtensions"]} */
 WindowManager.prototype.notifyExtensions = function (hook, ...args) {
     for (var i = 0; i < this.extensions.length; i++) {
