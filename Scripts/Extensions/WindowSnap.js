@@ -257,7 +257,8 @@
 		return instance;
 	}
 
-	wm.registerExtension({
+	/** @type {Extension} */
+	var api = {
 		id: "window-snap",
 		name: "Window Snap Indicator",
 		description: "Shows the snap preview overlay while dragging windows.",
@@ -313,5 +314,7 @@
 			if (info.isTouch) s.hideBehind(dialog);
 			if (!dialog.maximized) s.hideBehind(dialog);
 		}
-	});
+	};
+	
+	wm.registerExtension(api);
 })();
