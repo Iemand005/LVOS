@@ -958,8 +958,9 @@ WindowManager.prototype.reflowSnapGroup = function (section) {
 		dialog.target.style.removeProperty("order");
 	}
 
-	var areaWidth = this.snapWidth(section).width;
-	var areaHeight = this.snapHeight(section);
+	var area = this.snapWidth(section);
+	var area.width = this.snapWidth(section).width;
+	var area.height = this.snapHeight(section);
 	var remaining = 1;
 	var offset = 0;
 	/** @type {HTMLElement | null} */
@@ -983,7 +984,7 @@ WindowManager.prototype.reflowSnapGroup = function (section) {
 		element.style.flex = width + " 1 0%";
 		if (tile.gap) usedSpacer = element;
 
-		if (member && !tile.gap) member._snapFrame = { x: offset * areaWidth, y: 0, width: width * areaWidth, height: areaHeight };
+		if (member && !tile.gap) member._snapFrame = { x: offset * area.width, y: 0, width: width * area.width, height: area.height };
 
 		offset += width;
 	}
