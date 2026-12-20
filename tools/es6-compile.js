@@ -13,7 +13,7 @@ function getArg(name, fallback = null) {
 	return fallback;
 }
 
-const outDir = getArg("out", "build/es6");
+const outDir = getArg("out", "Dist/modern");
 const transformsArg = getArg(
 	"transforms",
 	[
