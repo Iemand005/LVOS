@@ -1625,7 +1625,8 @@ function Dialog(application) {
  */
 Dialog.prototype.getElementByTagOrClassName = function (name, parent) {
 	var target = parent || this.target;
-	return target.getElementsByTagName(name)[0] || (target.getElementsByClassName && target.getElementsByClassName(name)[0]) || null;
+	var element = target.getElementsByTagName(name)[0] || (target.getElementsByClassName && target.getElementsByClassName(name)[0]) || null;
+	if (Helpers.isElement(element)) return element;
 };
 
 /** @param {HTMLElement} element */
