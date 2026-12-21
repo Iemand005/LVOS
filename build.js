@@ -292,6 +292,22 @@ async function minifyCssFilesInDir(dir) {
 }
 
 /** @param {string} dir */
+function stripHtmlCommentsInDir(dir) {
+	if (!existsSync(dir)) return 0;
+	let count = 0;
+	for (const entry of readdirSync(dir, { withFileTypes: true })) {
+		const full = join(dir, entry.name);
+		if (entry.isDirectory()) count += stripHtmlCommentsInDir(full);
+		else if (entry.isFile() && entry.name.endsWith(".html")) {
+			const code = readFileSync(full, "utf8").replace(/<!--[\s\S]*?-->/g, "");
+			writeFileSync(full, code);
+			count++;
+		}
+	}
+	return count;
+}
+
+/** @param {string} dir */
 async function minifyJsFilesInDir(dir) {
 	if (!existsSync(dir)) return 0;
 	let count = 0;
@@ -384,14 +400,18 @@ export async function copyAssets(dist, minify = true, modern = false, warnings =
 	}
 
 	if (minify) {
-		const cssRoots = [join(dist, "Styles"), join(dist, "Applications"), join(dist, "Scripts")];
+		const cssRoots = [join(dist, "Styles"), join(dist, "Applications"), join(dist, "Scripts"), join(dist, "ScrollTabs")];
 		let total = 0;
 		for (const root of cssRoots) total += await minifyCssFilesInDir(root);
 		console.log("[dist] minified " + total + " CSS files");
-		const jsRoots = [join(dist, "Scripts"), join(dist, "ScrollTabs")];
+		const jsRoots = [join(dist, "Scripts"), join(dist, "ScrollTabs"), join(dist, "Applications")];
 		let jsTotal = 0;
 		for (const root of jsRoots) jsTotal += await minifyJsFilesInDir(root);
 		console.log("[dist] minified " + jsTotal + " JS files");
+		const htmlRoots = [dist];
+		let htmlTotal = 0;
+		for (const root of htmlRoots) htmlTotal += stripHtmlCommentsInDir(root);
+		console.log("[dist] stripped comments from " + htmlTotal + " HTML files");
 	}
 }
 
