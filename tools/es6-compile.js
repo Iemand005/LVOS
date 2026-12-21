@@ -6,17 +6,18 @@ import { transform } from "lebab";
 /**
  * Default Lebab transforms for the modern build.
  *
- * We intentionally skip `let` and `commonjs`:
- * - `let` creates lexical (TDZ) bindings that break this globals-based
- *   codebase when scripts are concatenated or loaded as separate <script> tags.
+ * We now enable `let` (var -> let/const) in addition to the other transforms.
+ * The build demotes declarations that would create TDZ hazards (typeof guards,
+ * variables read before init) back to `var`.
+ * - `commonjs` is not used by the browser sources.
  * - `class` is enabled: constructor functions with prototype methods become
  *   classes. The build reorders/dedupes conflicting lexical declarations.
- * - `commonjs` is not used by the browser sources.
  * The remaining transforms still produce clear ES6 syntax (arrows, template
  * literals, for-of, spread/rest, object methods/shorthand, default params, ...).
  */
 export const ES6_TRANSFORMS = [
 	"class",
+	"let",
 	"arrow",
 	"arrow-return",
 	"for-of",

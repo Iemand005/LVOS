@@ -178,6 +178,11 @@ const LIBRARIES = {
 	]
 };
 
+// Top-level `let`/`const` names that cannot be safely hoisted to `let` because
+// they are read (including via `typeof`) before their declaration executes.
+// They are kept as `var` so the original hoisting semantics survive.
+const UNSAFE_LET_NAMES = new Set(["settings", "dockAppList"]);
+
 const BUNDLES = {
 	"desktop.dist.js": [
 		"CustomPrototypes.js", // shared prototypes + "use strict" prologue
@@ -771,6 +776,56 @@ function demoteLexicalDeclarations(source, entries, duplicateNames) {
 	return source;
 }
 
+/**
+ * Demote duplicate top-level `let`/`const` declarations to `var` across all JS
+ * files in a directory tree. Lebab's `let` transform turns `var` into `let`,
+ * but classic scripts share one global scope, so two files declaring the same
+ * `let` name collide at runtime. `var` (re)declarations are allowed.
+ */
+function demoteCrossFileLexicals(rootDir) {
+	if (!existsSync(rootDir)) return;
+	/** @type {string[]} */
+	const files = [];
+	function walk(dir) {
+		for (const entry of readdirSync(dir, { withFileTypes: true })) {
+			const full = join(dir, entry.name);
+			if (entry.isDirectory()) walk(full);
+			else if (/\.m?js$/i.test(entry.name)) files.push(full);
+		}
+	}
+	walk(rootDir);
+	/** @type {Map<string, string[]>} */
+	const owners = new Map();
+	/** @type {Map<string, {file: string, entries: ReturnType<typeof topLevelLexicalDeclarations>}[]>} */
+	const perFile = new Map();
+	for (const file of files) {
+		const src = readFileSync(file, "utf8");
+		const entries = topLevelLexicalDeclarations(src, file);
+		perFile.set(file, entries);
+		for (const entry of entries) {
+			if (!owners.has(entry.name)) owners.set(entry.name, []);
+			owners.get(entry.name).push(file);
+		}
+	}
+	const duplicates = new Set();
+	for (const [name, list] of owners) {
+		if (list.length > 1) duplicates.add(name);
+	}
+	const typeofNames = new Set();
+	for (const file of files) {
+		const src = readFileSync(file, "utf8");
+		for (const match of src.matchAll(/\btypeof\s+([A-Za-z_][\w$]*)/g)) typeofNames.add(match[1]);
+	}
+	const demoteNames = new Set([...duplicates, ...typeofNames, ...UNSAFE_LET_NAMES]);
+	if (demoteNames.size === 0) return;
+	for (const file of files) {
+		const src = readFileSync(file, "utf8");
+		const entries = perFile.get(file) || [];
+		const next = demoteLexicalDeclarations(src, entries, demoteNames);
+		if (next !== src) writeFileSync(file, next, "utf8");
+	}
+}
+
 function readGroup(files, mergeProps, ie8, modern = false, warnings = []) {
 	// IE8 has no custom elements or ES2015 built-ins, so the custom-element
 	// definitions (and their HTMLSpanElement/HTMLTimeElement base classes) are
@@ -818,8 +873,15 @@ function readGroup(files, mergeProps, ie8, modern = false, warnings = []) {
 			duplicates.add(name);
 			if (hasClass.get(name)) warnings.push({ msg: "Duplicate top-level class " + name, type: "lexical-collision" });
 		}
-		if (duplicates.size) {
-			for (const item of transformed) item.src = demoteLexicalDeclarations(item.src, topLevelLexicalDeclarations(item.src, item.file), duplicates);
+		// Names referenced via `typeof` or known to be read before init must stay
+		// `var` (hoisted) instead of becoming `let`.
+		const typeofNames = new Set();
+		for (const item of transformed) {
+			for (const match of item.src.matchAll(/\btypeof\s+([A-Za-z_][\w$]*)/g)) typeofNames.add(match[1]);
+		}
+		const demoteNames = new Set([...duplicates, ...typeofNames, ...UNSAFE_LET_NAMES]);
+		if (demoteNames.size) {
+			for (const item of transformed) item.src = demoteLexicalDeclarations(item.src, topLevelLexicalDeclarations(item.src, item.file), demoteNames);
 		}
 	}
 
@@ -943,6 +1005,7 @@ async function buildVariant(cfg) {
 		// Also copy the full Scripts/ tree transpiled (apps/extensions/load order
 		// depend on individual script files referenced by source HTML).
 		copyEntry(join(ROOT, "Scripts"), join(dist, "Scripts"), isDistFile, modern, lebabWarnings);
+		if (modern) demoteCrossFileLexicals(join(dist, "Scripts"));
 		// Build the deferred library bundles too, so the source-HTML page can load
 		// them (graphics.dist.js, html-in-canvas.dist.js, screen-shooter.dist.js).
 		for (const [outfile, files] of Object.entries(LIBRARIES)) {
@@ -1004,6 +1067,7 @@ async function buildVariant(cfg) {
 	}
 
 	if (withAssets) await copyAssets(dist, minify, modern, lebabWarnings);
+	if (modern) demoteCrossFileLexicals(join(dist, "Scripts"));
 	writePages(dist, false, minify);
 	writeServiceWorker(dist, modern);
 	if (unity) await writeUnityPage(dist, modern, minify);
