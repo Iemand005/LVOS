@@ -519,7 +519,7 @@ function VulpOS(flags) {
 	this.Helpers = Helpers;
 	/** @class */
 	this.UIBuilder = UIBuilder;
-	this.ContextMenu = (typeof ContextMenu !== "undefined") ? ContextMenu : null;
+	this.ContextMenu = (typeof window !== "undefined" && window.ContextMenu) ? window.ContextMenu : null;
 	/** Shared UI components (TabScroller, Tab, ...) sourced from WebUI. */
 	this.ui = /** @type {VulpOS["ui"]} */ ({});
 	/** Shared WebGraphics constructors, published by the deferred libraries. */

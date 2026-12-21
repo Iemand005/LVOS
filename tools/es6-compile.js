@@ -14,6 +14,7 @@ import { transform } from "lebab";
  * literals, for-of, spread/rest, object methods/shorthand, default params, ...).
  */
 export const ES6_TRANSFORMS = [
+	"class",
 	"arrow",
 	"arrow-return",
 	"for-of",
