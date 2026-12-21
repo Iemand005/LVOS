@@ -829,9 +829,6 @@ aside#charms form {
 	bottom: 0;
 
 	pointer-events: none;
-
-	
-	/* padding: 10px 0; */
 }
 
 desktop #launchpad {
@@ -861,7 +858,6 @@ desktop #launchpad {
 	position: absolute;
     min-width: 10px;
     min-height: 10px;
-    /* background: gray; */
 	display: none;
 }
 
@@ -878,7 +874,6 @@ desktop #launchpad {
 	margin: 0;
 	border-radius: 0;
 	border: none;
-	border-color: gray !Im;
 	border-color: gray !important;
 }
 
@@ -903,8 +898,6 @@ time {
 
 time span {
 	transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
-	/* transition: transform 0.6s cubic-bezier(0.33, 0.34, 0.19, 1.28);
-	transition: transform 0.6s cubic-bezier(0.42, 0.4, 0.19, 1.23); */
 	will-change: transform;
 	white-space: pre;
 	display: inline-block;
