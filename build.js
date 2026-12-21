@@ -292,15 +292,16 @@ async function minifyCssFilesInDir(dir) {
 }
 
 /** @param {string} dir */
-function stripHtmlCommentsInDir(dir) {
+function stripHtmlCommentsInDir(dir, skip = new Set(["dev"])) {
 	if (!existsSync(dir)) return 0;
 	let count = 0;
 	for (const entry of readdirSync(dir, { withFileTypes: true })) {
-		const full = join(dir, entry.name);
-		if (entry.isDirectory()) count += stripHtmlCommentsInDir(full);
-		else if (entry.isFile() && entry.name.endsWith(".html")) {
-			const code = readFileSync(full, "utf8").replace(/<!--[\s\S]*?-->/g, "");
-			writeFileSync(full, code);
+		if (entry.isDirectory()) {
+			if (skip.has(entry.name)) continue;
+			count += stripHtmlCommentsInDir(join(dir, entry.name), skip);
+		} else if (entry.isFile() && entry.name.endsWith(".html")) {
+			const code = readFileSync(join(dir, entry.name), "utf8").replace(/<!--[\s\S]*?-->/g, "");
+			writeFileSync(join(dir, entry.name), code);
 			count++;
 		}
 	}
