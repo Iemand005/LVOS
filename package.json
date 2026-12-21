@@ -11,6 +11,7 @@
 		"build:unity": "node build.js",
 		"build:modern": "node build.js --modern",
 		"build:stats": "node tools/build-stats.js",
+		"purgecss": "npx purgecss --config purgecss.config.js",
 		"build:stats:rebuild": "node tools/build-stats.js --rebuild",
 		"build:stats:json": "node tools/build-stats.js --json",
 		"analyze": "node analyze.js",
