@@ -1476,10 +1476,7 @@ function Dialog(application) {
 		if (doc && doc.readyState !== "complete" && application.src) this.openUrl(application.src);
 	} else if (application.src) this.openUrl(application.src);
 
-	if (this.windowTarget) {
-		this.windowTarget.dialog = this;
-		this.windowTarget.setViewTransitionName(this.id);
-	}
+	this.attachWindowTarget();
 
 	if (application.classes && typeof application.classes === "object")
 		application.classes.forEach(function (clazz) { target.classList.add(clazz); }, this); // `class` is a reserved keyword.
@@ -1631,13 +1628,19 @@ Dialog.prototype.getElementByTagOrClassName = function (name, parent) {
 /** @param {HTMLElement} element */
 Dialog.prototype.setParentElement = function(element) {
 	var target = this.target;
-	if (target.parentNode === element) return;
+	if (target.parentNode === element) {
+		this.attachWindowTarget();
+		return;
+	}
 
 	if (typeof element.moveBefore === "function" && target.isConnected) try {
-		return element.moveBefore(target, null);
+		element.moveBefore(target, null);
+		this.attachWindowTarget();
+		return;
 	} catch (ex) { console.warn("Not eligible for a move (e.g. a shadow root): use the compatible path.", ex); }
 
 	element.appendChild(target);
+	this.attachWindowTarget();
 };
 
 /** @param {number} i */
@@ -2049,6 +2052,17 @@ Object.defineProperty(Dialog.prototype, "windowTarget", {
 	}
 });
 
+/**
+ * The dialog template is cloned before the custom element upgrades, so this
+ * has to run again once the target is connected to the document.
+ */
+Dialog.prototype.attachWindowTarget = function() {
+	var target = this.windowTarget;
+	if (!target) return;
+	target.dialog = this;
+	target.setViewTransitionName(this.id);
+};
+
 /** @param {string} title */
 Dialog.prototype.setTitle = function(title) {
 	this._title = title;
@@ -2062,7 +2076,7 @@ Object.defineProperty(Dialog.prototype, "id", {
 		this._id = id;
 		windowManager.windows[id] = this;
 		this.target.setAttribute("id", id);
-		if (this.windowTarget) this.windowTarget.setViewTransitionName(id);
+		this.attachWindowTarget();
 	}
 });
 
