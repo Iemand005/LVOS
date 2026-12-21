@@ -71,6 +71,12 @@ Guidance for agents working in this repository (LVOS / VulpOS).
 - Multi-instance apps: set `multiple: true` on an app in `ProvisionedApps.js`.
   Icon clicks and drops then spawn extra windows (`WindowManager.spawnApp`) with
   unique ids (`app#2`, `app#3`, ...); plain apps keep reusing their one window.
+- `Scripts/WebComponents.js` is the ES6 exception: `Scripts/jsconfig.json`
+  (target ES2015, inherits the root config) is the nearest config for that file,
+  so the TS language server checks it with ES2015 while the rest of `Scripts/`
+  stays on the root ES5 `jsconfig.json`. Keep the file in the root project too —
+  `Types/overrides.d.ts` derives its custom-element types from its globals.
+  `npx tsc -p Scripts/jsconfig.json --noEmit` checks only the exception.
 - Windows / PowerShell: `head`, `tail`, `grep`, `sed`, `wc` are not available as
   commands. Use `rg`, `Get-Content`, `Select-Object`, and the dedicated file tools.
 - Desktop source order matters: `Reflector.js` must precede `DesktopManager.js`

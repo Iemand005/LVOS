@@ -14,7 +14,7 @@ class WindowElement extends HTMLDivElement {
 	toggleMaximizedVT(enable, onEnd) {
 		document.activeViewTransition?.skipTransition();
 		// The animation name is shared, so only the window starting now may own it.
-		for (const other of document.querySelectorAll('[is="window-div"]'))
+		for (const other of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[is="window-div"]')))
 			if (other !== this) other.style.viewTransitionName = "";
 
 		const toggle = () => this.classList.toggle("maximized", enable);

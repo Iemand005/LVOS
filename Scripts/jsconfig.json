@@ -1,0 +1,14 @@
+{
+	// ES6 exception: WebComponents.js uses class fields, optional chaining and
+	// iterable DOM collections. The rest of Scripts stays on the root ES5 config.
+	"extends": "../jsconfig.json",
+	"compilerOptions": {
+		"target": "ES2015"
+	},
+	"include": [
+		"WebComponents.js",
+		"../Types/types.d.ts",
+		"../Types/overrides.d.ts",
+		"../node_modules/com-types/lib.com.web.d.ts"
+	]
+}
