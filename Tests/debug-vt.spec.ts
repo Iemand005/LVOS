@@ -1,0 +1,20 @@
+import { test } from './VulpOSTester';
+
+test('debug vt state', async ({ vulpOS }) => {
+	const a = await vulpOS.installApp('cube-a', 'Cube A');
+	await vulpOS.launchWindow(a);
+	const info = await a.evaluate((dialog: any) => {
+		const target = dialog.target;
+		return {
+			id: dialog.id,
+			ctor: target.constructor.name,
+			hasDialog: 'dialog' in target,
+			dialogProp: target.dialog && target.dialog.id,
+			hasMethod: typeof target.setViewTransitionName,
+			name: target.style.viewTransitionName,
+			isConnected: target.isConnected,
+			vt: dialog.windowTarget ? 'yes' : 'no'
+		};
+	});
+	console.log(JSON.stringify(info, null, 2));
+});
