@@ -2979,6 +2979,7 @@ Dialog.prototype.getElementById = function(id) {
 Dialog.prototype.insertIntoDOM = function() {
 	var container = document.getElementById("window-section");
 	if (container) container.appendChild(this.target);
+	this.attachWindowTarget();
 };
 /**
  * @param {string} id The id of the element
