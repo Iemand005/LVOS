@@ -199,7 +199,7 @@ interface Vector {
 }
 
 interface WindowElement extends HTMLDivElement {
-	dialog?: Dialog;
+	dialog: Dialog | null;
 }
 
 interface Window {
