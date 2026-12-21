@@ -1,10 +1,26 @@
 
+/** @type {number} */
+let nextViewTransitionId = 0;
+
 class WindowElement extends HTMLDivElement {
 
 	constructor() {
 		super();
 		/** @type {Dialog | null} */
 		this.dialog = null;
+		/** @type {number} */
+		this._viewTransitionId = ++nextViewTransitionId;
+	}
+
+	/**
+	 * Give each window its own stable name so view transitions never have to
+	 * strip or restore names to avoid duplicates. The counter keeps the name
+	 * unique even if two ids sanitise to the same CSS identifier.
+	 * @param {string} id
+	 */
+	setViewTransitionName(id) {
+		const safe = String(id || "unk").replace(/[^a-zA-Z0-9_-]/g, "-");
+		this.style.viewTransitionName = `window-${safe}-${this._viewTransitionId}`;
 	}
 
 	/**
@@ -12,10 +28,9 @@ class WindowElement extends HTMLDivElement {
 	 * @param {() => void} [onEnd]
 	 */
 	toggleMaximizedVT(enable, onEnd) {
+		// The name is assigned once per window and stays put; no per-transition
+		// add/remove cycle and no shared-name duplicate to clean up.
 		document.activeViewTransition?.skipTransition();
-		// The animation name is shared, so only the window starting now may own it.
-		for (const other of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[is="window-div"]')))
-			if (other !== this) other.style.viewTransitionName = "";
 
 		const toggle = () => this.classList.toggle("maximized", enable);
 		if (!("startViewTransition" in document)) {
@@ -24,11 +39,9 @@ class WindowElement extends HTMLDivElement {
 			return;
 		}
 
-		this.style.viewTransitionName = "window-fullscreen";
 		var transition = document.startViewTransition(toggle);
 		transition.ready.catch(ev => console.warn("transition interrupted:", ev));
 		transition.finished.finally(() => {
-			this.style.viewTransitionName = "";
 			if (onEnd) onEnd();
 		});
 	}

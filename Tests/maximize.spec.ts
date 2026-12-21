@@ -80,8 +80,8 @@ test('maximize lands via view transitions (default path)', async ({ vulpOS }) =>
 	expect(Math.abs(restoredRect.y - before.y)).toBeLessThan(2);
 });
 
-/** Two windows maximised back-to-back must not share the view transition name. */
-test('rapid maximizes keep one view transition name and clean it up', async ({ page, vulpOS }) => {
+/** Each window keeps its own view-transition name across rapid maximizes. */
+test('rapid maximizes keep unique view transition names', async ({ page, vulpOS }) => {
 	const transitionErrors: string[] = [];
 	page.on('console', message => {
 		const text = message.text();
@@ -95,6 +95,16 @@ test('rapid maximizes keep one view transition name and clean it up', async ({ p
 	await vulpOS.launchWindow(b);
 	await vulpOS.setAnimations(true);
 
+	const names = () => page.evaluate(() => {
+		const first = window.windowManager.windows['cube-a'].target as HTMLElement;
+		const second = window.windowManager.windows['cube-b'].target as HTMLElement;
+		return [first.style.viewTransitionName, second.style.viewTransitionName];
+	});
+	const initial = await names();
+	expect(initial[0]).toMatch(/^window-cube-a-\d+$/);
+	expect(initial[1]).toMatch(/^window-cube-b-\d+$/);
+	expect(initial[0]).not.toBe(initial[1]);
+
 	await page.evaluate(() => {
 		(globalThis as any).vtStarts = 0;
 		const start = document.startViewTransition.bind(document);
@@ -106,11 +116,18 @@ test('rapid maximizes keep one view transition name and clean it up', async ({ p
 		window.windowManager.windows['cube-b'].maximize();
 	});
 
-	const pending = () => page.evaluate(() =>
-		Array.from(document.querySelectorAll('[is="window-div"]'))
-			.filter(el => (el as HTMLElement).style.viewTransitionName === 'window-fullscreen').length);
-	await expect.poll(pending).toBe(0);
+	await expect.poll(() => page.evaluate(() => [
+		window.windowManager.windows['cube-a'].maximizeAnimations,
+		window.windowManager.windows['cube-b'].maximizeAnimations
+	])).toEqual([0, 0]);
 
+	expect(await page.evaluate(() => {
+		const names = Array.from(document.querySelectorAll('[is="window-div"]'))
+			.map(el => (el as HTMLElement).style.viewTransitionName)
+			.filter(Boolean);
+		return names.length - new Set(names).size;
+	})).toBe(0);
+	expect(await names()).toEqual(initial);
 	expect(await page.evaluate(() => (globalThis as any).vtStarts)).toBe(2);
 	expect(transitionErrors).toEqual([]);
 });

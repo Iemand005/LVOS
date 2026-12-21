@@ -1476,7 +1476,10 @@ function Dialog(application) {
 		if (doc && doc.readyState !== "complete" && application.src) this.openUrl(application.src);
 	} else if (application.src) this.openUrl(application.src);
 
-	if (this.windowTarget) this.windowTarget.dialog = this;
+	if (this.windowTarget) {
+		this.windowTarget.dialog = this;
+		this.windowTarget.setViewTransitionName(this.id);
+	}
 
 	if (application.classes && typeof application.classes === "object")
 		application.classes.forEach(function (clazz) { target.classList.add(clazz); }, this); // `class` is a reserved keyword.
@@ -2059,6 +2062,7 @@ Object.defineProperty(Dialog.prototype, "id", {
 		this._id = id;
 		windowManager.windows[id] = this;
 		this.target.setAttribute("id", id);
+		if (this.windowTarget) this.windowTarget.setViewTransitionName(id);
 	}
 });
 
