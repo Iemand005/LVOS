@@ -280,8 +280,7 @@ body:not(.blur) .window > article {
 	transition: transform 600ms ease-out;
 }
 
-#windows,
-#metro {
+#windows {
 	position: absolute;
 	bottom: 0;
 	right: 0;
@@ -292,7 +291,6 @@ body:not(.blur) .window > article {
 #windows {
 	/* overflow: hidden; */
 	perspective: 900px;
-	justify-content: center;
 	display: flex;
 	flex-wrap: wrap;
 	overflow-y: scroll;
@@ -374,63 +372,12 @@ body:not(.blur) .window > article {
 	object-fit: cover;
 }
 
-article#metrobody {
-	pointer-events: none !important;
-}
 
-section#desktop[flipped] article#metrobody {
-	pointer-events: all !important;
-}
 
-#metro {
-	height: 100%;
-	width: 100%;
-	background: white;
-	display: flex;
-	/* align-content: center; */
-	justify-content: center;
-	align-items: center;
-	display: flex;
-
-	transform: rotateY(180deg);
-}
-
-#metro > * {
-	height: 100%;
-	width: 100%;
-}
-
-#metro > article {
-	pointer-events: none;
-}
-
-#windows,
-#metro {
+#windows {
 	transition: opacity 50ms ease-out 200ms;
 }
 
-#desktop:not([flipped]) #metroapplist {
-	display: none;
-}
-
-#desktop[flipped] > #windows {
-	translate: 0 0 1px;
-}
-
-#desktop[flipped] > #metro,
-#desktop > #windows {
-	opacity: 1;
-}
-
-#desktop:not([flipped]) > #metro {
-	opacity: 0;
-    pointer-events: none;
-
-}
-
-#desktop[flipped] #dockapplist {
-	z-index: 0 !important;
-}
 
 @media only screen and (max-width: 300px), (pointer: none), (pointer: coarse) {
 	body:not(.desktop) #desktop {
@@ -440,12 +387,6 @@ section#desktop[flipped] article#metrobody {
 	body:not(.desktop) #windows {
 		translate: 0 0 1px;
 		opacity: 0 !important;
-	}
-
-	body:not(.desktop) #metro {
-		opacity: 1 !important;
-		transform: rotateY(180deg);
-		pointer-events: auto !important;
 	}
 
 	body:not(.desktop) #dockapplist, body:not(.desktop) #dock {
@@ -521,79 +462,12 @@ aside#charms.open {
 	transition: transform 456ms cubic-bezier(0.53, 0.01, 0.27, 1), visibility 0s;
 }
 
-aside#metroapplist {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	width: 70px;
-	position: fixed;
-	z-index: 100000;
-	top: 0;
-	left: 0;
-	background: linear-gradient(90deg, #000000b8 70px, transparent);
-	background: linear-gradient(90deg, #000000c9, #ccc1c1b8 70px, transparent);
-	color: white;
-	padding-right: 19px;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	width: 70px;
-	/* display: table; */
-	position: fixed;
-	z-index: 100000;
-	top: 0;
-	left: 0;
-	background: linear-gradient(90deg, #000000c9, #ccc1c1b8 70px, transparent);
-	color: white;
-	padding-right: 19px;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	width: 109px;
-	/* display: table; */
-	position: fixed;
-	z-index: 100000;
-	top: 0;
-	left: 0;
-	background: linear-gradient(90deg, #000000c9, #ccc1c1b8 70px, transparent);
-	color: white;
-	padding-right: 19px;
-}
 
 #browserform {
 	height: 23px;
 }
 
-aside#metroapplist.bottom {
-	bottom: 0;
-	height: 76px;
-	top: unset;
-	width: 100%;
-	background: linear-gradient(0, #000000c9, #ccc1c1b8 70%, transparent);
-	flex-direction: row;
-	flex-wrap: wrap;
-	bottom: 0;
-	height: 43px;
-	top: unset;
-	width: 100%;
-	background: linear-gradient(0, #000000c9, #00000087 70%, transparent);
-	flex-direction: row;
-	flex-wrap: wrap;
-	align-content: flex-end;
-	padding: 15px 0;
-}
 
-aside#metroapplist > button {
-	color: white;
-
-	border-color: white;
-	color: black;
-	border-color: black;
-	background-color: #ffffffb0;
-}
 
 #overlay {
 	opacity: 0;
@@ -705,7 +579,6 @@ aside#metroapplist > button {
 
 main {
 	perspective: 1000px;
-	perspective: 1000px;
 	transform-style: preserve-3d;
 }
 
@@ -715,7 +588,6 @@ main {
 	position: absolute;
 	display: flex;
 	justify-content: center;
-	position: absolute;
 	pointer-events: all;
 	height: 50px;
 	bottom: 0;
@@ -851,9 +723,6 @@ desktop #launchpad {
 	background-color: transparent;
 }
 
-#metro {
-	display: none;
-}
 
 .context-menu {
 	position: absolute;
