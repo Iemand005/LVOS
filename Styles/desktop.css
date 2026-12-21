@@ -45,17 +45,18 @@ body.exposé {
 	view-timeline-inset: 100%;
 }
 
-body.exposé::before {
-	content: "";
-	display: block;
-	flex: 0 0 1px;
-	scroll-snap-align: start;
-}
-
+body.exposé::before,
 body.exposé::after {
 	content: "";
 	display: block;
 	flex: 0 0 1px;
+}
+
+body.exposé::before {
+	scroll-snap-align: start;
+}
+
+body.exposé::after {
 	margin-top: auto;
 	scroll-snap-align: end;
 }
