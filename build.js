@@ -291,6 +291,26 @@ async function minifyCssFilesInDir(dir) {
 	return count;
 }
 
+/** @param {string} dir */
+async function minifyJsFilesInDir(dir) {
+	if (!existsSync(dir)) return 0;
+	let count = 0;
+	for (const entry of readdirSync(dir, { withFileTypes: true })) {
+		const full = join(dir, entry.name);
+		if (entry.isDirectory()) count += await minifyJsFilesInDir(full);
+		else if (entry.isFile() && /\.m?js$/i.test(entry.name) && !/\.dist\.js$/i.test(entry.name)) {
+			const result = await esbuild.transform(readFileSync(full, "utf8"), {
+				minify: true,
+				target: "esnext",
+				legalComments: "none"
+			});
+			writeFileSync(full, result.code);
+			count++;
+		}
+	}
+	return count;
+}
+
 /** @param {{line?: number, msg?: string, type?: string, file?: string}[]} warnings */
 function recordTransformWarnings(warnings, file, result) {
 	for (const warning of result.warnings || []) warnings.push({ ...warning, file });
@@ -368,6 +388,10 @@ export async function copyAssets(dist, minify = true, modern = false, warnings =
 		let total = 0;
 		for (const root of cssRoots) total += await minifyCssFilesInDir(root);
 		console.log("[dist] minified " + total + " CSS files");
+		const jsRoots = [join(dist, "Scripts"), join(dist, "ScrollTabs")];
+		let jsTotal = 0;
+		for (const root of jsRoots) jsTotal += await minifyJsFilesInDir(root);
+		console.log("[dist] minified " + jsTotal + " JS files");
 	}
 }
 
@@ -445,7 +469,7 @@ function writePages(dist, ie8, minify = true) {
 	}
 }
 
-function writeServiceWorker(dist, modern = false) {
+function writeServiceWorker(dist, modern = false, minify = false) {
 	const hash = createHash("sha256");
 	const files = readdirSync(dist, { withFileTypes: true })
 		.filter(d => d.isFile() && d.name !== "sw.js")
@@ -454,7 +478,12 @@ function writeServiceWorker(dist, modern = false) {
 	const id = hash.digest("hex").slice(0, 10);
 	let sw = readFileSync(join(ROOT, "Scripts/sw.js"), "utf8");
 	if (modern) sw = transformJs(sw, "Scripts/sw.js").code;
-	writeFileSync(join(dist, "sw.js"), sw.replace("__BUILD_ID__", id));
+	sw = sw.replace("__BUILD_ID__", id);
+	if (minify) {
+		const result = esbuild.transformSync(sw, { minify: true, target: "esnext", legalComments: "none" });
+		sw = result.code;
+	}
+	writeFileSync(join(dist, "sw.js"), sw);
 }
 
 const UNITY_NOMODULE_SCRIPTS = ["Scripts/LegacyPolyfills.js", "Scripts/Animation.js"];
@@ -601,7 +630,7 @@ let html = minify ? minifyHtml(stripped) : stripped;
 		.join("");
 	html = html.replace(/<\/head>/i, "<style>" + css + "</style></head>");
 	// Append FrostedColours CSS after the existing inline style tag
-	const fcStyleBlock = "\n/* FrostedColours wallpaper */\n" + fcCss;
+	const fcStyleBlock = minify ? ("\n" + await minifyCss(fcCss)) : ("\n" + fcCss);
 	html = html.replace("</style></head>", fcStyleBlock + "</style></head>");
 	html = html.replace(/<\/body>/i, inlineScripts + "</body>");
 
@@ -1013,14 +1042,14 @@ async function buildVariant(cfg) {
 			const result = await esbuild.transform(group.code, {
 				minify: false,
 				target: "esnext",
-				legalComments: "none"
+				legalComments: "inline"
 			});
 			const outPath = join(dist, outfile);
 			mkdirSync(dirname(outPath), { recursive: true });
 			writeFileSync(outPath, result.code);
 		}
 		copySourceHtml(dist);
-		writeServiceWorker(dist, modern);
+		writeServiceWorker(dist, modern, minify);
 		if (modern && lebabWarnings.length) {
 			console.log("[modern] " + lebabWarnings.length + " Lebab warnings (skipped/unsupported rewrites kept as-is).");
 		}
@@ -1029,11 +1058,11 @@ async function buildVariant(cfg) {
 
 	for (const [outfile, files] of Object.entries(BUNDLES)) {
 		const group = readGroup(files, true, false, modern, lebabWarnings);
-		const result = await esbuild.transform(group.code, {
-			minify,
-			target: "esnext",
-			legalComments: "none"
-		});
+					const result = await esbuild.transform(group.code, {
+				minify,
+				target: "esnext",
+				legalComments: minify ? "none" : "inline"
+			});
 
 		const outPath = join(dist, outfile);
 		const bundleCode = result.code.replace(/(['"])\.\/Scripts\/sw\.js\1/g, "$1./sw.js$1");
@@ -1049,11 +1078,11 @@ async function buildVariant(cfg) {
 
 	for (const [outfile, files] of Object.entries(LIBRARIES)) {
 		const group = readGroup(files, true, false, modern, lebabWarnings);
-		const result = await esbuild.transform(group.code, {
-			minify,
-			target: "esnext",
-			legalComments: "none"
-		});
+					const result = await esbuild.transform(group.code, {
+				minify,
+				target: "esnext",
+				legalComments: minify ? "none" : "inline"
+			});
 		const outPath = join(dist, outfile);
 		mkdirSync(dirname(outPath), { recursive: true });
 		writeFileSync(outPath, result.code);
@@ -1069,7 +1098,7 @@ async function buildVariant(cfg) {
 	if (withAssets) await copyAssets(dist, minify, modern, lebabWarnings);
 	if (modern) demoteCrossFileLexicals(join(dist, "Scripts"));
 	writePages(dist, false, minify);
-	writeServiceWorker(dist, modern);
+	writeServiceWorker(dist, modern, minify);
 	if (unity) await writeUnityPage(dist, modern, minify);
 
 	if (modern && lebabWarnings.length) {
@@ -1131,7 +1160,7 @@ export default async function build(options) {
 		const result = await esbuild.transform(group.code, {
 			minify: !noMinify,
 			target: "esnext",
-			legalComments: "none"
+			legalComments: !noMinify ? "none" : "inline"
 		});
 
 		const outPath = join(dist, outfile);
@@ -1155,7 +1184,7 @@ export default async function build(options) {
 		const ie8Result = await esbuild.transform(ie8Group.code, {
 			minify: !noMinify,
 			target: "es5",
-			legalComments: "none"
+			legalComments: !noMinify ? "none" : "inline"
 		});
 		const ie8Outfile = outfile.replace(/\.dist\.js$/, ".ie8.dist.js");
 		const ie8Code = applyIe8SpecificPatches(quoteReservedProperties(ie8Result.code));
@@ -1175,7 +1204,7 @@ export default async function build(options) {
 		const result = await esbuild.transform(group.code, {
 			minify: !noMinify,
 			target: "esnext",
-			legalComments: "none"
+			legalComments: !noMinify ? "none" : "inline"
 		});
 		const outPath = join(dist, outfile);
 		mkdirSync(dirname(outPath), { recursive: true });
@@ -1191,7 +1220,7 @@ export default async function build(options) {
 
 	if (withAssets) await copyAssets(dist, !noMinify, false, lebabWarnings);
 	writePages(dist, ie8, !noMinify);
-	writeServiceWorker(dist, false);
+	writeServiceWorker(dist, false, !noMinify);
 	if (unity) await writeUnityPage(dist, false);
 
 	console.log("\nDone.");
