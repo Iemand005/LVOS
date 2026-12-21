@@ -477,7 +477,6 @@ content.animating,
 	right: 0 !important;
 	border: none !important;
 	border-radius: 0 !important;
-	z-index: 9999 !important;
 
 	width: 100% !important;
 	height: calc(100% - var(--taskbar-height, 0px)) !important;
@@ -521,7 +520,6 @@ body:not(.compositor-animations) .window.maximized:not(.scaled-max) {
 	width: auto !important;
 	border: none !important;
 	border-radius: 0 !important;
-	z-index: 9999 !important;
 	transform: none !important;
 }
 
