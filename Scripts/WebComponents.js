@@ -7,7 +7,10 @@ class WindowElement extends HTMLDivElement {
 		this.dialog = null;
 	}
 
-	/** @param {boolean} [enable] Enable maximization @param {() => void} [onEnd] */
+	/**
+	 * @param {boolean} [enable] Enable maximization
+	 * @param {() => void} [onEnd]
+	 */
 	toggleMaximizedVT(enable, onEnd) {
 		document.activeViewTransition?.skipTransition();
 		// The animation name is shared, so only the window starting now may own it.
