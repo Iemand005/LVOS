@@ -120,3 +120,6 @@ dragging a indow out of snap zone whiel it's animation of entering snapzone was 
 
 
 ES5 -> ES6 compilation into a folder to test if the ES6 compile works staticall. Then it can be compiled from ES6 to .br or .gz versions and hopefully that produces an even smaler output for modern brwozers!
+
+it would be nice if clicking on the taskbar would bring the clicked app window to the top of the window stackup
+cause if you have something else fullscreened it just opens it in the background
