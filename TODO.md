@@ -123,3 +123,5 @@ ES5 -> ES6 compilation into a folder to test if the ES6 compile works staticall.
 
 it would be nice if clicking on the taskbar would bring the clicked app window to the top of the window stackup
 cause if you have something else fullscreened it just opens it in the background
+
+magnifying glass app that uses th e html n canvas api trick then zooms in on anaread in a window so that window shows teh page zoomed in! it can also add graphics effects like invert colours or so :3 either with css or a shdader.
