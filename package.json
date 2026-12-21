@@ -10,6 +10,9 @@
 		"build:ie8": "node build.js --ie8",
 		"build:unity": "node build.js",
 		"build:modern": "node build.js --modern",
+		"build:stats": "node tools/build-stats.js",
+		"build:stats:rebuild": "node tools/build-stats.js --rebuild",
+		"build:stats:json": "node tools/build-stats.js --json",
 		"analyze": "node analyze.js",
 		"analyze:json": "node analyze.js --json"
 	},

@@ -36,6 +36,10 @@ Guidance for agents working in this repository (LVOS / VulpOS).
   returns `unity.html.br` when `Accept-Encoding` includes `br`, otherwise
   `unity.html.gz` for `gzip`, otherwise plain `unity.html`. Missing sidecars
   fall back to plain HTML.
+- `npm run build:stats` — prints source/artifact sizes with recomputed gzip/brotli,
+  ES6-compile cost and key comparisons. `npm run build:stats:rebuild` also times
+  clean builds in temp dirs; `npm run build:stats:json` emits machine-readable
+  output (all flags can be combined, plus `--with-assets` via `node tools/build-stats.js --rebuild --with-assets`).
 - `npm run analyze` — profiles the unity page's minified bytes by source file,
   top-level symbol and inline script/stylesheet (with gzip sizes). Use
   `node analyze.js --top=N` for more symbols (`--top=0` for all) and

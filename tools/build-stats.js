@@ -210,13 +210,17 @@ function measureBuilds() {
 		const desktop = fileReport("desktop", join(out, "desktop.dist.js"));
 		const mobile = fileReport("mobile", join(out, "mobile.dist.js"));
 		const sw = fileReport("sw", join(out, "sw.js"));
+		// --ie8 emits *.ie8.dist.js alongside the normal bundles.
+		const ie8Build = b.args.includes("--ie8");
+		const ie8Desktop = ie8Build ? fileReport("ie8 desktop", join(out, "desktop.ie8.dist.js")) : null;
+		const ie8Mobile = ie8Build ? fileReport("ie8 mobile", join(out, "mobile.ie8.dist.js")) : null;
 		const scriptsDir = dirStats(join(out, "Scripts"), (f, n) => /\.m?js$/i.test(n));
 		const totalJs = [desktop, mobile, sw].filter(r => !r.missing).reduce((s, r) => s + r.bytes, 0);
 		const totalGzip = [desktop, mobile, sw].filter(r => !r.missing).reduce((s, r) => s + r.gzip, 0);
 		const totalBrotli = [desktop, mobile, sw].filter(r => !r.missing).reduce((s, r) => s + r.brotli, 0);
 		results.push({
 			name: b.name, ok, ms: +msTotal.toFixed(1), error,
-			desktop, mobile, sw,
+			desktop, mobile, sw, ie8Desktop, ie8Mobile,
 			scriptsDir: scriptsDir.files ? scriptsDir : null,
 			totals: { jsBytes: totalJs, jsGzip: totalGzip, jsBrotli: totalBrotli }
 		});
@@ -332,9 +336,9 @@ if (report.builds) {
 	for (const b of report.builds) {
 		if (!b.ok) { console.log(`- ${b.name}: FAILED in ${ms(b.ms)}${b.error ? " :: " + b.error : ""}`); continue; }
 		console.log(`- ${b.name}: ${ms(b.ms)} | JS total raw ${bytes(b.totals.jsBytes)} gzip ${bytes(b.totals.jsGzip)} brotli ${bytes(b.totals.jsBrotli)}`);
-		for (const k of ["desktop", "mobile", "sw"]) {
+		for (const k of ["desktop", "mobile", "sw", "ie8Desktop", "ie8Mobile"]) {
 			const r = b[k]; if (!r || r.missing) continue;
-			console.log(`    ${k}: raw ${bytes(r.bytes)} gzip ${bytes(r.gzip)} (${pct(r.gzip, r.bytes)}) brotli ${bytes(r.brotli)} (${pct(r.brotli, r.bytes)})`);
+			console.log(`    ${r.label}: raw ${bytes(r.bytes)} gzip ${bytes(r.gzip)} (${pct(r.gzip, r.bytes)}) brotli ${bytes(r.brotli)} (${pct(r.brotli, r.bytes)})`);
 		}
 		if (b.scriptsDir) console.log(`    scripts dir: ${b.scriptsDir.files} JS files, raw ${bytes(b.scriptsDir.bytes)} (unbundled/readable layout)`);
 	}
