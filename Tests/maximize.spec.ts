@@ -116,10 +116,7 @@ test('rapid maximizes keep unique view transition names', async ({ page, vulpOS 
 		window.windowManager.windows['cube-b'].maximize();
 	});
 
-	await expect.poll(() => page.evaluate(() => [
-		window.windowManager.windows['cube-a'].maximizeAnimations,
-		window.windowManager.windows['cube-b'].maximizeAnimations
-	])).toEqual([0, 0]);
+	await expect.poll(() => page.evaluate(() => document.activeViewTransition === null)).toBe(true);
 
 	expect(await page.evaluate(() => {
 		const names = Array.from(document.querySelectorAll('[is="window-div"]'))
