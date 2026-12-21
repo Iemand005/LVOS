@@ -930,46 +930,6 @@ main > svg {
 	display: none;
 }
 
-@keyframes overlayopen {
-	from {
-		opacity: 1;
-	}
-	to {
-		opacity: 1;
-	}
-}
-@keyframes overlayclose {
-	from {
-		right: 0px;
-	}
-	to {
-		display: none;
-		right: -300px;
-	}
-}
-
-@keyframes metroflip {
-	from {
-		transform: rotateY(180deg);
-		opacity: 1;
-	}
-	to {
-		translate: 0 0 -1px;
-		opacity: 0;
-	}
-}
-
-@keyframes flop {
-	to {
-		transform: rotateY(180deg);
-		opacity: 1;
-	}
-	from {
-		translate: 0 0 1px;
-		opacity: 0;
-	}
-}
-
           /*******\
       /***         ***\
    /**                 **\
