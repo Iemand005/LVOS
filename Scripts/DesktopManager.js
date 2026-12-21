@@ -1125,9 +1125,11 @@ const vv = window.visualViewport;
 if (vv) {
 	var v = vv;
 	var updateZoomClass = function() {
+	  if (!document.body) return;
 	  document.body.classList.toggle('zoomed', v.scale > 1.01);
 	}
-	
+
 	v.addEventListener('resize', updateZoomClass);
-	updateZoomClass();
+	if (document.body) updateZoomClass();
+	else window.addEventListener('DOMContentLoaded', updateZoomClass, { once: true });
 }

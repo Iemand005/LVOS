@@ -2,9 +2,6 @@
 	var wm = window.windowManager;
 	if (!wm || typeof wm.registerExtension !== "function") return;
 
-	/** @type {number} */
-	WindowSnap.margin = 15;
-
 	function WindowSnap() {
 		this.element = document.createElement("div");
 		this.element.id = "window-snap";
@@ -22,6 +19,8 @@
 		get: function() { return this.element.classList.contains("hidden"); },
 		set: function(enable) { if (enable) this.element.classList.add("hidden"); else this.element.classList.remove("hidden"); }
 	});
+
+	WindowSnap.margin = 15;
 
 	WindowSnap.prototype.init = function() {
 		var snapParent = (windowManager && windowManager.getSnapContainer()) || document.getElementById("window-section") || document.getElementById("desktop") || document.body;

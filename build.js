@@ -181,7 +181,6 @@ const LIBRARIES = {
 const BUNDLES = {
 	"desktop.dist.js": [
 		"CustomPrototypes.js", // shared prototypes + "use strict" prologue
-		"physics.js",          // Vector
 		"Messenger.js",        // LVMessenger
 		"FileSystem.js",
 		"VulpOS.js",
@@ -944,6 +943,19 @@ async function buildVariant(cfg) {
 		// Also copy the full Scripts/ tree transpiled (apps/extensions/load order
 		// depend on individual script files referenced by source HTML).
 		copyEntry(join(ROOT, "Scripts"), join(dist, "Scripts"), isDistFile, modern, lebabWarnings);
+		// Build the deferred library bundles too, so the source-HTML page can load
+		// them (graphics.dist.js, html-in-canvas.dist.js, screen-shooter.dist.js).
+		for (const [outfile, files] of Object.entries(LIBRARIES)) {
+			const group = readGroup(files, true, false, modern, lebabWarnings);
+			const result = await esbuild.transform(group.code, {
+				minify: false,
+				target: "esnext",
+				legalComments: "none"
+			});
+			const outPath = join(dist, outfile);
+			mkdirSync(dirname(outPath), { recursive: true });
+			writeFileSync(outPath, result.code);
+		}
 		copySourceHtml(dist);
 		writeServiceWorker(dist, modern);
 		if (modern && lebabWarnings.length) {
