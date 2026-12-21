@@ -1,20 +1,12 @@
-import { test } from './VulpOSTester';
+import { test as base } from '@playwright/test';
 
-test('debug vt state', async ({ vulpOS }) => {
-	const a = await vulpOS.installApp('cube-a', 'Cube A');
-	await vulpOS.launchWindow(a);
-	const info = await a.evaluate((dialog: any) => {
-		const target = dialog.target;
-		return {
-			id: dialog.id,
-			ctor: target.constructor.name,
-			hasDialog: 'dialog' in target,
-			dialogProp: target.dialog && target.dialog.id,
-			hasMethod: typeof target.setViewTransitionName,
-			name: target.style.viewTransitionName,
-			isConnected: target.isConnected,
-			vt: dialog.windowTarget ? 'yes' : 'no'
-		};
-	});
-	console.log(JSON.stringify(info, null, 2));
+base('debug page errors', async ({ page }) => {
+	page.on('pageerror', err => console.log('PAGEERROR', err.message));
+	page.on('console', msg => { if (msg.type() === 'error') console.log('CONSOLE', msg.text()); });
+	await page.goto('http://localhost:3621/');
+	await page.waitForTimeout(3000);
+	console.log('STATE', await page.evaluate(() => ({
+		manager: typeof (window as any).windowManager,
+		flags: typeof (window as any).flags
+	})));
 });
