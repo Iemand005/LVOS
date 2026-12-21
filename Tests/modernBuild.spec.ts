@@ -47,7 +47,7 @@ test('modern dev build is readable ES6 and keeps source HTML/script layout', asy
 	const html = readFileSync(distPath('dev/index.html'), 'utf8');
 	expect(wm).toContain('=>');
 	expect(wm).not.toContain('"use strict"');
-	expect(wm).not.toMatch(/\bclass WindowManager\b/); // class transform is unsafe for this globals-based load order
+	expect(wm).toMatch(/\bclass WindowManager\b/); // class transform is now enabled for the modern build
 	expect(html).toContain('Scripts/WindowManager.js'); // source HTML kept as-is
 	expect(existsSync(distPath('dev/desktop.dist.js'))).toBe(false);
 	expect(pageErrors.filter((m) => /is not defined|Cannot access|redeclaration/.test(m))).toEqual([]);

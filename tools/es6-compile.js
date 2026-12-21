@@ -9,16 +9,14 @@ import { transform } from "lebab";
  * We intentionally skip `let` and `commonjs`:
  * - `let` creates lexical (TDZ) bindings that break this globals-based
  *   codebase when scripts are concatenated or loaded as separate <script> tags.
- * - `class` is now enabled; constructor functions that rely on hoisting or on
- *   being redeclared across files have been adjusted (moved after use, deduped).
+ * - `class` is enabled: constructor functions with prototype methods become
+ *   classes. The build reorders/dedupes conflicting lexical declarations.
  * - `commonjs` is not used by the browser sources.
  * The remaining transforms still produce clear ES6 syntax (arrows, template
  * literals, for-of, spread/rest, object methods/shorthand, default params, ...).
  */
 export const ES6_TRANSFORMS = [
-	// "class" intentionally omitted: class declarations are not hoisted, and this
-	// globals-based codebase relies on function hoisting across files. Transforming
-	// constructors (e.g. Vector, WindowManager) to classes breaks load order.
+	"class",
 	"arrow",
 	"arrow-return",
 	"for-of",
