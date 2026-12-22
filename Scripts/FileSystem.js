@@ -312,7 +312,7 @@ function createLocalStorageDriver(prefix) {
 		var store = storage();
 		var names = [];
 		var p = vfsNormalize(path);
-		var prefixKey = key(p === "/" ? "/" : p + "/");
+		var prefixKey = base + (p === "/" ? "/" : p + "/");
 		var i, k, rest, name, slash;
 		if (!store) return names;
 		for (i = 0; i < store.length; i++) {
