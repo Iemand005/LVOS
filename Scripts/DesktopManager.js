@@ -730,6 +730,26 @@ DesktopManager.getWallpaper = function () {
 	return document.getElementById("wallpaper");
 };
 
+/** Emit a wallpaper event to the sandboxed wallpaper iframe. */
+DesktopManager.emitWallpaperEvent = function (type, payload) {
+	var wallpaper = DesktopManager.getWallpaper();
+	if (!wallpaper) return;
+	var frame = wallpaper.querySelector("iframe, #wallpaper-frame");
+	if (frame && frame.contentWindow) {
+		try { frame.contentWindow.postMessage(JSON.stringify({ type: "wallpaper-event", data: { event: type, payload: payload } }), "*"); } catch (ex) { }
+	}
+};
+
+(function () {
+	if (typeof window === "undefined") return;
+	window.addEventListener("mousemove", function (e) {
+		DesktopManager.emitWallpaperEvent("mousemove", { x: e.clientX, y: e.clientY });
+	});
+	window.addEventListener("click", function (e) {
+		DesktopManager.emitWallpaperEvent("click", { x: e.clientX, y: e.clientY });
+	});
+})();
+
 /**
  * @param {string} url
  * @param {string} [blurredUrl]
