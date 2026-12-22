@@ -539,6 +539,7 @@ DesktopManager.prototype.enableExposé = function() {
     this.addDesktop("Main", windowSection);
     this.addDesktop();
     this.addDesktop();
+	this.installWallpaperVisibilitySync();
 	if (window.os && window.os._layoutReady) this.populateDesktopShortcuts();
 };
 
@@ -559,6 +560,7 @@ DesktopManager.prototype.disableExposé = function() {
     this.scrollTabs = null;
     this.desktops = [];
     this.gapDesktop = null;
+    DesktopManager.emitWallpaperEvent("visibility", { active: true, index: 0 });
 };
 
 /**
@@ -730,14 +732,75 @@ DesktopManager.getWallpaper = function () {
 	return document.getElementById("wallpaper");
 };
 
-/** Emit a wallpaper event to the sandboxed wallpaper iframe. */
+DesktopManager.getWallpaperFrameIn = function (container) {
+	if (!container || !container.querySelector) return null;
+	var frame = container.querySelector("#wallpaper iframe, iframe#wallpaper-frame, iframe.wallpaper-frame");
+	if (!frame) frame = container.querySelector("iframe");
+	return frame;
+};
+
+/** Emit a wallpaper event to the active desktop's sandboxed wallpaper iframe. */
 DesktopManager.emitWallpaperEvent = function (type, payload) {
-	var wallpaper = DesktopManager.getWallpaper();
-	if (!wallpaper) return;
-	var frame = wallpaper.querySelector("iframe, #wallpaper-frame");
+	var frame = null;
+	var dm = window.desktopManager;
+	if (dm && dm.scrollTabs && dm.desktops && dm.desktops.length) {
+		var active = dm.desktops[dm.desktopIndex];
+		if (active) frame = DesktopManager.getWallpaperFrameIn(active.target);
+	}
+	if (!frame) {
+		var wallpaper = DesktopManager.getWallpaper();
+		if (wallpaper) frame = wallpaper.querySelector ? wallpaper.querySelector("iframe, #wallpaper-frame") : null;
+	}
 	if (frame && frame.contentWindow) {
 		try { frame.contentWindow.postMessage(JSON.stringify({ type: "wallpaper-event", data: { event: type, payload: payload } }), "*"); } catch (ex) { }
 	}
+};
+
+/** Tell wallpapers which desktop is active so off-screen ones can pause. */
+DesktopManager.syncWallpaperVisibility = function () {
+	var dm = window.desktopManager;
+	var activeIndex = dm && typeof dm.desktopIndex === "number" ? dm.desktopIndex : 0;
+	// The first desktop is #window-section (no .window-section class); cloned
+	// desktops created by createDesktop() do have .window-section. Use the
+	// DesktopManager's ordered list so indices always match desktopIndex.
+	var sections = dm && dm.desktops && dm.desktops.length
+		? dm.desktops.map(function (d) { return d && d.target; })
+		: (document.querySelectorAll ? Array.prototype.slice.call(document.querySelectorAll("#window-section, .window-section")) : []);
+	if (!sections || !sections.length) {
+		// No desktop sections (or not initialized) - treat the primary wallpaper as active.
+		DesktopManager.emitWallpaperEvent("visibility", { active: true, index: 0 });
+		return;
+	}
+	for (var i = 0; i < sections.length; i++) {
+		var frame = DesktopManager.getWallpaperFrameIn(sections[i]);
+		if (frame && frame.contentWindow) {
+			try { frame.contentWindow.postMessage(JSON.stringify({ type: "wallpaper-event", data: { event: "visibility", payload: { active: i === activeIndex, index: i } } }), "*"); } catch (ex) { }
+		}
+	}
+};
+
+DesktopManager.prototype.installWallpaperVisibilitySync = function () {
+	if (this._wallpaperVisibilityInstalled) return;
+	this._wallpaperVisibilityInstalled = true;
+	var sync = function () { try { DesktopManager.syncWallpaperVisibility(); } catch (ex) { } };
+	if (typeof TabScroller !== "undefined" && TabScroller.prototype && !TabScroller.prototype.__wallpaperVisibilityHooked) {
+		var orig = TabScroller.prototype.activateTab;
+		TabScroller.prototype.activateTab = function (index, smooth, syncHash) {
+			var r = orig.apply(this, arguments);
+			sync();
+			return r;
+		};
+		TabScroller.prototype.__wallpaperVisibilityHooked = true;
+	}
+	if (typeof document !== "undefined") {
+		document.addEventListener("visibilitychange", sync);
+		window.addEventListener("resize", sync);
+		document.addEventListener("load", function (e) {
+			var t = e && e.target;
+			if (t && t.tagName === "IFRAME") sync();
+		}, true);
+	}
+	setTimeout(sync, 0);
 };
 
 (function () {
