@@ -49,3 +49,6 @@
 [submodule "VulpAPI"]
 	path = VulpAPI
 	url = https://github.com/Iemand005/VulpAPI
+[submodule "Applications/GalaxyWallpaper"]
+	path = Applications/GalaxyWallpaper
+	url = https://github.com/Iemand005/GalaxyWallpaper
