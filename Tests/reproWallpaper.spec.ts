@@ -2,7 +2,7 @@ import { test, expect } from './VulpOSTester';
 
 test.use({ headless: true, channel: 'chrome' });
 
-test('ancestors after settings', async ({ page, vulpOS }) => {
+test('main wallpaper after settings', async ({ page, vulpOS }) => {
 	await vulpOS.assertWindowManagerExists();
 	page.on('console', m => { if (m.type() === 'error') console.log('CONSOLEERR', m.text()); });
 
@@ -17,18 +17,13 @@ test('ancestors after settings', async ({ page, vulpOS }) => {
 	await frame.locator('#root button').nth(1).click();
 	await frame.locator('#content select').selectOption('registered:galaxy');
 
-	await page.waitForTimeout(3000);
+	await page.waitForTimeout(4000);
 	const info = await page.evaluate(() => {
-		const f = document.getElementById('wallpaper-frame') as HTMLElement;
-		const chain = [];
-		let el: HTMLElement | null = f;
-		while (el) {
-			const cs = getComputedStyle(el);
-			chain.push({ tag: el.tagName, id: el.id, className: el.className, transform: cs.transform, position: cs.position, rect: el.getBoundingClientRect() });
-			el = el.parentElement;
-		}
-		// also check body classes and scroll
-		return { bodyClass: document.body.className, scrollX: window.scrollX, scrollY: window.scrollY, chain };
+		const w = document.querySelectorAll('#wallpaper')[0];
+		const f = w.querySelector('iframe') as HTMLIFrameElement | null;
+		let content = null;
+		try { content = f?.contentDocument?.body?.innerHTML?.slice(0, 80) ?? null; } catch (e) { content = 'cross-origin/err'; }
+		return { src: f?.src, content };
 	});
-	console.log('INFO', JSON.stringify(info));
+	console.log('MAIN', JSON.stringify(info));
 });
