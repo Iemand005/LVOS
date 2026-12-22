@@ -18,6 +18,17 @@ var allowUpdateRateLimit = false;
 var defaultWindowWidth = 640;
 var defaultWindowHeight = 480;
 
+var capabilities = {
+	supportsTransitions: true,
+	supportsTransform: true,
+	supportsPointer: typeof window !== "undefined" && "PointerEvent" in window  && !("MSPointerEvent" in window)
+};
+(function () {
+	var style = document.createElement("div").style;
+	capabilities.supportsTransitions = ("transition" in style ||"WebkitTransition" in style ||"MozTransition" in style ||"OTransition" in style ||"msTransition" in style);
+	capabilities.supportsTransform = ( "transform" in style || "webkitTransform" in style || "msTransform" in style || "mozTransform" in style || "OTransform" in style);
+})();
+
 if (!capabilities.supportsTransform) useTransform = false;
 if (document.documentMode && document.documentMode < 9) allowUpdateRateLimit = false;
 if (document.documentMode && document.documentMode < 8) useScale = true;
