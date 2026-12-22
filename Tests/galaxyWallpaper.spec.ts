@@ -11,16 +11,13 @@ async function booted(page: import('@playwright/test').Page) {
 async function galaxyFrames(page: import('@playwright/test').Page): Promise<Map<number, Frame>> {
 	const result = new Map<number, Frame>();
 	for (const frame of page.frames()) {
-		console.log('FRAME', frame.url());
 		if (!frame.url().includes('GalaxyWallpaper')) continue;
 		const idx = await frame.evaluate(() => {
 			const el = window.frameElement;
-			if (!el || !window.parent || !window.parent.document) return -1;
-			const sections = Array.from(window.parent.document.querySelectorAll('.window-section'));
-			console.log('DIAG', el.tagName, el.id, sections.length, sections.map((s) => s.contains(el)));
-			return sections.indexOf(el.closest('.window-section'));
-		}).catch((e) => { console.log('EVAL ERR', String(e)); return -1; });
-		console.log('IDX', idx);
+			const dm = (window.parent as any).desktopManager;
+			if (!el || !dm || !dm.desktops) return -1;
+			return dm.desktops.findIndex((d: any) => d && d.target && d.target.contains(el));
+		}).catch(() => -1);
 		if (idx >= 0) result.set(idx, frame);
 	}
 	return result;
@@ -65,34 +62,39 @@ test('galaxy wallpaper pauses on off-screen desktops and resumes when selected',
 		dm.applyRegisteredWallpaper('galaxy');
 		dm.desktopIndex = 0;
 		// Simulate galaxy as the default wallpaper cloned onto every desktop.
-		Array.from(document.querySelectorAll('.window-section')).forEach((s) => {
-			const frame = s.querySelector<HTMLIFrameElement>('#wallpaper iframe');
-			if (frame && frame.getAttribute('src') !== src) frame.src = src;
+		dm.desktops.forEach((d: any, i: number) => {
+			if (i === 0) return;
+			const host = d.target.querySelector('#wallpaper');
+			if (!host) return;
+			host.innerHTML = '';
+			const frame = document.createElement('iframe');
+			frame.id = 'wallpaper-frame';
+			frame.src = src;
+			host.appendChild(frame);
 		});
 	});
 
 	// Wait for all three desktop wallpaper iframes to have loaded the galaxy app.
 	await page.waitForFunction(() => {
-		return document.querySelectorAll('.window-section').length >= 3 &&
-			Array.from(document.querySelectorAll('.window-section'))
-				.every((s) => {
-					const f = s.querySelector<HTMLIFrameElement>('#wallpaper iframe');
-					return f && f.contentWindow && (f.contentWindow as any).galaxy;
-				});
+		const dm = (window as any).desktopManager;
+		return dm.desktops.length >= 3 && dm.desktops.every((d: any) => {
+			const f = d.target.querySelector('#wallpaper iframe');
+			return f && f.contentWindow && (f.contentWindow as any).galaxy;
+		});
 	}, null, { timeout: 20000 });
 
 	const frames = await galaxyFrames(page);
-	expect(frames.size).toBeGreaterThanOrEqual(3);
+	expect(frames.size).toBe(3);
 	for (const frame of frames.values()) await instrument(frame);
 
 	// Deterministic wait for the host visibility sync to mark desktop 0 active.
 	await page.waitForFunction(() => {
-		const g = document.querySelectorAll('.window-section')[0]?.querySelector<HTMLIFrameElement>('#wallpaper iframe')?.contentWindow as any;
+		const dm = (window as any).desktopManager;
+		const g = dm.desktops[0].target.querySelector('#wallpaper iframe')?.contentWindow as any;
 		return g && g.galaxy && !g.galaxy._hiddenByDesktop;
 	}, null, { timeout: 10000 });
 
 	const first = await snapshot(page);
-	expect(first.length).toBe(3);
 	expect(first[0].paused).toBe(false);
 	expect(first[1].paused).toBe(true);
 	expect(first[2].paused).toBe(true);
@@ -107,7 +109,8 @@ test('galaxy wallpaper pauses on off-screen desktops and resumes when selected',
 	// Switch to the second desktop: only its wallpaper may animate.
 	await page.evaluate(() => { (window as any).desktopManager.desktopIndex = 1; });
 	await page.waitForFunction(() => {
-		const g = document.querySelectorAll('.window-section')[1]?.querySelector<HTMLIFrameElement>('#wallpaper iframe')?.contentWindow as any;
+		const dm = (window as any).desktopManager;
+		const g = dm.desktops[1].target.querySelector('#wallpaper iframe')?.contentWindow as any;
 		return g && g.galaxy && !g.galaxy._hiddenByDesktop;
 	}, null, { timeout: 10000 });
 	const midBefore = await snapshot(page);
@@ -131,40 +134,18 @@ test('galaxy accent color keeps following live aura color changes', async ({ vul
 	});
 
 	await page.waitForFunction(() => {
-		const f = document.querySelector<HTMLIFrameElement>('#window-section #wallpaper iframe');
+		const dm = (window as any).desktopManager;
+		const f = dm.desktops[0].target.querySelector('#wallpaper iframe');
 		return f && f.contentWindow && (f.contentWindow as any).galaxy;
 	}, null, { timeout: 20000 });
 
-	console.log('MAIN DIAG', await page.evaluate(() => ({
-		ancestry: (() => { const f = document.querySelector('iframe'); const a = []; let n = f; while (n && a.length < 8) { a.push(n.tagName + '#' + n.id + '.' + n.className); n = n.parentElement; } return a; })(),
-		sectionCount: document.querySelectorAll('.window-section').length,
-		wallpaperCount: document.querySelectorAll('#wallpaper').length,
-		exposeFlag: (window as any).flags.exposeAndDesktops,
-		scrollTabs: !!(window as any).desktopManager.scrollTabs,
-		desktops: (window as any).desktopManager.desktops.length,
-		bodyClass: document.body.className,
-		iframes: Array.from(document.querySelectorAll('iframe')).map((f) => ({
-			src: f.getAttribute('src'),
-			id: f.id,
-			inSection: Array.from(document.querySelectorAll('.window-section')).indexOf(f.closest('.window-section')),
-			hasGalaxy: !!f.contentWindow && !!(f.contentWindow as any).galaxy,
-			sandbox: f.getAttribute('sandbox'),
-		})),
-	})));
-	console.log('OLD DIAG', await page.evaluate(() => Array.from(document.querySelectorAll('iframe')).map((f) => ({
-		src: f.getAttribute('src'),
-		id: f.id,
-		inSection: Array.from(document.querySelectorAll('.window-section')).indexOf(f.closest('.window-section')),
-		hasGalaxy: !!f.contentWindow && !!(f.contentWindow as any).galaxy,
-		sandbox: f.getAttribute('sandbox'),
-	}))));
 	const active = (await galaxyFrames(page)).get(0);
 	expect(active).toBeTruthy();
 	await instrument(active!);
 
 	await page.waitForFunction(() => {
-		const g = (document.querySelector<HTMLIFrameElement>('#window-section #wallpaper iframe')?.contentWindow as any)?.galaxy;
-		return g && !g.paused;
+		const g = (window as any).desktopManager.desktops[0].target.querySelector('#wallpaper iframe')?.contentWindow as any;
+		return g && g.galaxy && !g.galaxy.paused;
 	}, null, { timeout: 10000 });
 
 	const colors = [{ r: 255, g: 85, b: 0 }, { r: 0, g: 255, b: 170 }];
