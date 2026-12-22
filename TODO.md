@@ -139,3 +139,6 @@ and then I need an app store thing where the apps can be put up on and installed
 
 
 make minimizing actually ork, and pop out is a 4th button/5th button with tweaker, and ppop our or pop out can be a right click option, and not all apps can pop out, like files shouldnt'eb able to apps that rely on the OS to function sholdn't idk if I can shoudl make files work without the OS if I can make the loader inject the depenedencies ioutside of OS contexti t can techncialyl do it and then you can rbwoser files in a new window or tb would be honestly so cool
+
+taskbar abilitiy to be on any side of the screen
+and also awwaa h apps should open on th currently open desktop not on the frst one, actiev desktop is the target desktop tp launch on. and i forgot what else there was
