@@ -1287,7 +1287,7 @@ if (wallpaper) {
 	wallpaper.ondrop = function(ev) { ev.preventDefault(); };
 }
 
-const vv = window.visualViewport;
+var vv = window.visualViewport;
 
 if (vv) {
 	var v = vv;

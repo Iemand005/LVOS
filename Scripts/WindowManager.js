@@ -1577,7 +1577,7 @@ function Dialog(application) {
 		var data = JSON.stringify(dragState);
 		var transfer = event.dataTransfer;
 
-		let useFallback = flags.ieDropCompatibleMode;
+		var useFallback = flags.ieDropCompatibleMode;
 
 		if (!useFallback) {
 			try {
