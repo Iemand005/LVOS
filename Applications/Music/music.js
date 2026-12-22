@@ -521,6 +521,16 @@ function MusicApp(visualizerElement) {
 
 window.musicApp = null;
 
+// Obtain the VulpOS object through the VulpAPI so audio data can be reported to the OS.
+var musicOs = null;
+try {
+	if (typeof Loader !== "undefined" && typeof Loader.onVulpOS === "function") {
+		Loader.onVulpOS(function (os) {
+			musicOs = os || null;
+		});
+	}
+} catch (ex) { console.warn("Music app could not reach VulpOS:", ex); }
+
 /**
  * Setter used by the wasm Aura bridge: the game engine forwards a colour
  * through Module.onAuraColor; this pushes it to the same WebAura instance the
@@ -1623,7 +1633,7 @@ MusicApp.prototype.animateFrame = function(time) {
 
 	// Push the live frequency bins up into the OS object for apps that register.
 	try {
-		var parentOs = (typeof window !== "undefined" && window.parent && window.parent !== window && window.parent.os) ? window.parent.os : (typeof os !== "undefined" ? os : null);
+		var parentOs = musicOs || ((typeof window !== "undefined" && window.parent && window.parent !== window && window.parent.os) ? window.parent.os : (typeof os !== "undefined" ? os : null));
 		if (parentOs && typeof parentOs.pushAudioVisualizerData === "function")
 			parentOs.pushAudioVisualizerData({ frequencyBins: freqData, timeDomain: timeData, binCount: freqData.length, timestamp: time });
 	} catch (pushEx) { /* ignore cross-origin / unavailable OS */ }
