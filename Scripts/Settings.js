@@ -539,7 +539,16 @@ var SettingsService = {
 	/** @param {string} dataUrl */
 	applyWallpaperDataUrl: function (dataUrl) { applyWallpaperDataUrl(dataUrl); notifySettingsChange(); },
 	/** @param {string} url @param {boolean} [useProxy] */
-	installApp: function (url, useProxy) { installAppFromUrl(!!useProxy, url); }
+	installApp: function (url, useProxy) { installAppFromUrl(!!useProxy, url); },
+
+	/** Persist one of the experimental flags toggled from the Settings app. */
+	/** @param {string} key @param {boolean} enabled */
+	setFlag: function (key, enabled) {
+		if (typeof key !== "string" || typeof flags === "undefined" || !(key in flags)) return;
+		flags[key] = !!enabled;
+		settings.saveFlags(flags);
+		notifySettingsChange();
+	}
 };
 
 if (typeof VulpOS !== "undefined") VulpOS.prototype.settings = SettingsService;

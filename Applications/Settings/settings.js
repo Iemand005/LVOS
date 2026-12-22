@@ -124,7 +124,8 @@ Loader.onVulpOS(function (os) {
 	addSection(advanced, "Flags", Object.keys(os.flags).map(function (key) {
 		if (key.charAt(0) === "_") return undefined;
 		return { label: os.Helpers.formatCamelCase(key), state: os.flags[key] || false, onInput: function (enabled) {
-			os.flags[key] = enabled;
+			os.flags[key] = !!enabled;
+			if (api && typeof api.setFlag === "function") api.setFlag(key, !!enabled);
 		} };
 	}));
 
