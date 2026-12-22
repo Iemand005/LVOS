@@ -523,6 +523,7 @@ window.musicApp = null;
 
 // Obtain the VulpOS object through the VulpAPI so audio data can be reported to the OS.
 var musicOs = null;
+var musicAuraColor = null;
 try {
 	if (typeof Loader !== "undefined" && typeof Loader.onVulpOS === "function") {
 		Loader.onVulpOS(function (os) {
@@ -542,6 +543,7 @@ try {
  * @param {number} b 0-255
  */
 MusicApp.prototype.setAuraColor = function (r, g, b) {
+	musicAuraColor = { r: r, g: g, b: b };
 	if (!aura || !aura.device) return;
 	if (auraBoomEnabled && auraBoomSmoothed > 0.001) {
 		// map smoothed 0..1 through a curve so mid values stay tinted and only
@@ -1635,7 +1637,7 @@ MusicApp.prototype.animateFrame = function(time) {
 	try {
 		var parentOs = musicOs || ((typeof window !== "undefined" && window.parent && window.parent !== window && window.parent.os) ? window.parent.os : (typeof os !== "undefined" ? os : null));
 		if (parentOs && typeof parentOs.pushAudioVisualizerData === "function")
-			parentOs.pushAudioVisualizerData({ frequencyBins: freqData, timeDomain: timeData, binCount: freqData.length, timestamp: time });
+			parentOs.pushAudioVisualizerData({ frequencyBins: freqData, timeDomain: timeData, binCount: freqData.length, timestamp: time, color: musicAuraColor || getRainbowRGB(this.rotation) });
 	} catch (pushEx) { /* ignore cross-origin / unavailable OS */ }
 
 	const count = audioVisualiser.frequencyBinCount;
