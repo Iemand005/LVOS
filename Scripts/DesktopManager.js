@@ -801,6 +801,44 @@ DesktopManager.prototype.clearWallpaperContent = function() {
 };
 
 /**
+ * Set the wallpaper to an arbitrary HTMLElement (no iframe).
+ * @param {HTMLElement} element
+ */
+DesktopManager.prototype.setWallpaper = function(element) {
+	var wallpaper = DesktopManager.getWallpaper();
+	if (!wallpaper) return;
+	this.clearWallpaperContent();
+	if (element instanceof HTMLElement) wallpaper.appendChild(element);
+};
+
+/**
+ * Fetch an application URL and parse its raw HTML into an HTMLElement.
+ * @param {string} url
+ * @returns {Promise<HTMLElement>}
+ */
+DesktopManager.fetchAppHtml = function(url) {
+	return fetch(url).then(function(res) { return res.text(); }).then(function(html) {
+		var parser = new DOMParser();
+		var doc = parser.parseFromString(html, "text/html");
+		var container = document.createElement("div");
+		if (doc && doc.body) container.innerHTML = doc.body.innerHTML;
+		else container.innerHTML = html;
+		return container;
+	});
+};
+
+/**
+ * Set the wallpaper from raw HTML (no iframe).
+ * @param {string} html
+ */
+DesktopManager.prototype.setWallpaperHtml = function(html) {
+	var wallpaper = DesktopManager.getWallpaper();
+	if (!wallpaper) return;
+	this.clearWallpaperContent();
+	wallpaper.innerHTML = (typeof html === "string") ? html : "";
+};
+
+/**
  * Apply one of the registered (provisioned) wallpaper apps, e.g. Frosted Colours or Horizon Background.
  * @param id
  */

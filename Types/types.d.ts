@@ -330,6 +330,11 @@ declare function DesktopManager(): {
 	new (): DesktopManager;
 
 	windowBounds: Bounds;
+	fetchAppHtml(url: string): Promise<HTMLElement>;
+}
+interface DesktopManager {
+	setWallpaper(element: HTMLElement): void;
+	setWallpaperHtml(html: string): void;
 }
 declare function Dialog(): void;
 
