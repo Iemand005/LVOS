@@ -76,8 +76,15 @@ Helpers.fetchAppHtml = function(url) {
 		var parser = new DOMParser();
 		var doc = parser.parseFromString(html, "text/html");
 		var container = document.createElement("div");
-		if (doc && doc.body) container.innerHTML = doc.body.innerHTML;
-		else container.innerHTML = html;
+		var head = doc.head || doc;
+		if (head && head.querySelectorAll) {
+			var styleNodes = head.querySelectorAll("style, link[rel='stylesheet']");
+			for (var i = 0; i < styleNodes.length; i++) container.appendChild(styleNodes[i].cloneNode(true));
+		}
+		var tmp = document.createElement("div");
+		if (doc && doc.body) tmp.innerHTML = doc.body.innerHTML;
+		else tmp.innerHTML = html;
+		while (tmp.firstChild) container.appendChild(tmp.firstChild);
 		return container;
 	});
 };
