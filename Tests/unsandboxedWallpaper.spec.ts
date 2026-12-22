@@ -13,6 +13,19 @@ test('galaxy wallpaper loads unsandboxed into DOM', async ({ vulpOS }) => {
 	const page = vulpOS.page;
 	await booted(page);
 
+	const result = await page.evaluate(async () => {
+		const am = (window as any).appManager;
+		const app = am ? am.getApp('galaxy') : null;
+		const url = app && (app.distSrc || app.src);
+		try {
+			const html = await (window as any).Helpers.fetchHtmlString(url);
+			return { url, ok: true, length: html.length };
+		} catch (e: any) {
+			return { url, ok: false, error: String(e) };
+		}
+	});
+	console.log('fetch result:', JSON.stringify(result));
+
 	await page.evaluate(() => (window as any).desktopManager.applyRegisteredWallpaper('galaxy'));
 
 	await page.waitForTimeout(5000);
