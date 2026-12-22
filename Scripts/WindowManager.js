@@ -612,10 +612,17 @@ WindowManager.prototype.windowActivationEvent = function(event, dialog, id) {
 			captureTarget.removeEventListener("lostpointercapture", stopDrag, false);
 			windowManager.disableDialogDrag();
 		};
-		captureTarget.addEventListener("pointerup", stopDrag, false);
-		captureTarget.addEventListener("pointercancel", stopDrag, false);
-		captureTarget.addEventListener("lostpointercapture", stopDrag, false);
+		window.addEventListener("pointerup", stopDrag, false);
+		window.addEventListener("pointercancel", stopDrag, false);
+		window.addEventListener("lostpointercapture", stopDrag, false);
 	} catch (ex) { console.warn(ex); }
+	else {
+		var stopDrag = function() {
+			window.removeEventListener("mouseup", stopDrag, false);
+			windowManager.disableDialogDrag();
+		};
+		window.addEventListener("mouseup", stopDrag, false);
+	}
 	this.activeDialog = dialog;
 	this.isTouchDrag = event && "pointerType" in event && event.pointerType === "touch";
 	this.enableDialogDrag();
