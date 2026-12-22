@@ -127,3 +127,5 @@ cause if you have something else fullscreened it just opens it in the background
 magnifying glass app that uses th e html n canvas api trick then zooms in on anaread in a window so that window shows teh page zoomed in! it can also add graphics effects like invert colours or so :3 either with css or a shdader.
 
 wordle game would be funcan I embed th one from new york times or whatever
+
+I should get back to that long running idea of fetching html from an app and injecting it inline to give apps an unsandboxed environment (if trusted) which would help wallpapers for example be able to capture mouse events together with the desktop folder view so that they can haave mouse move + click go to wallpaper if not on a file!
