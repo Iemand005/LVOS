@@ -136,3 +136,6 @@ and when that's done imma add music app API so that the wallpaper can capture th
 and with the raw unsandboxed app loading feature imma try to add, I can get even tighter integration features, even cross origin integration features
 so that third party devs can make wallpaper apps that do all the fancy stuff, and their page can be loaded unsandboxed and get access to everything
 and then I need an app store thing where the apps can be put up on and installed from and be marked as eligible to run unsandboxed for security
+
+
+make minimizing actually ork, and pop out is a 4th button/5th button with tweaker, and ppop our or pop out can be a right click option, and not all apps can pop out, like files shouldnt'eb able to apps that rely on the OS to function sholdn't idk if I can shoudl make files work without the OS if I can make the loader inject the depenedencies ioutside of OS contexti t can techncialyl do it and then you can rbwoser files in a new window or tb would be honestly so cool
