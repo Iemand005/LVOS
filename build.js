@@ -1014,6 +1014,26 @@ function applyIe8SpecificPatches(code) {
  * Run one build into `dist`.
  * @param {{modern: boolean, minify: boolean, ie8: boolean, unity: boolean, withAssets: boolean, dist: string, label: string}} cfg
  */
+function firstElement(html) {
+	html = html.trim();
+	const openMatch = html.match(/^<([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>/);
+	if (!openMatch) return null;
+	const tag = openMatch[1].toLowerCase();
+	const tokenRegex = new RegExp("</?" + tag + "\\b[^>]*>", "gi");
+	let depth = 0;
+	let match;
+	let end = -1;
+	tokenRegex.lastIndex = 0;
+	while ((match = tokenRegex.exec(html)) !== null) {
+		if (match.index < openMatch.index) continue;
+		if (match[0].startsWith("</")) depth--;
+		else depth++;
+		if (depth === 0) { end = tokenRegex.lastIndex; break; }
+	}
+	if (end === -1) return null;
+	return html.slice(0, end);
+}
+
 function embedDefaultWallpaper(html) {
 	return html.replace(/<iframe\b[^>]*id=["']wallpaper-frame["'][^>]*>[\s\S]*?<\/iframe>/i, (match) => {
 		const srcMatch = match.match(/src=["']([^"']+)["']/i);
@@ -1025,9 +1045,9 @@ function embedDefaultWallpaper(html) {
 		const fcHtml = readFileSync(filePath, "utf8");
 		const bodyMatch = fcHtml.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
 		if (!bodyMatch) return match;
-		const firstChildMatch = bodyMatch[1].trim().match(/<[a-zA-Z][^>]*>[\s\S]*?<\/[a-zA-Z][^>]*>/);
-		if (!firstChildMatch) return match;
-		return firstChildMatch[0];
+		const first = firstElement(bodyMatch[1]);
+		if (!first) return match;
+		return first;
 	});
 }
 
