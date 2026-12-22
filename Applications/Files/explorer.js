@@ -56,7 +56,11 @@
 				toAdd.forEach(function (c) { el.classList.add(c); });
 			}
 			applyTo(view);
-			view.querySelectorAll("ul").forEach(applyTo);
+			var lists = view.querySelectorAll("ul");
+			for (var i = 0; i < lists.length; i++) {
+				applyTo(lists[i], i, lists);
+			}
+
 		}
 		function normalizePath(path) {
 			if (!os || !os.fs || typeof os.fs.normalize !== "function") return path || "/";
