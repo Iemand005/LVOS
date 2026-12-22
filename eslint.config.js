@@ -89,6 +89,10 @@ export default defineConfig(
 				{
 					selector: "CallExpression[callee.property.name='addEventListener'][arguments.length=2]",
 					message: "addEventListener requires a third options parameter for Netscape."
+				},
+				 {
+					selector: "TemplateLiteral",
+					message: "THINK OF THE IE"
 				}
 			]
 		}
