@@ -115,6 +115,7 @@ type Flags = Record<string, any> & {
 	useScale: boolean;
 	compositorResize: boolean;
 	useViewTransitionMaximize: boolean;
+	unsandboxedWallpapers: boolean;
 	preserveMaximizeAspect: boolean;
 	exposeAndDesktops: boolean;
 	enableExtensions: boolean;

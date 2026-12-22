@@ -828,6 +828,24 @@ DesktopManager.prototype.setWallpaperHtml = function(html) {
  */
 DesktopManager.prototype.applyRegisteredWallpaper = function(id) {
 	this.clearWallpaperContent();
+	if (typeof flags !== "undefined" && flags.unsandboxedWallpapers) {
+		var app = (typeof appManager !== "undefined" && typeof appManager.getApp === "function") ? appManager.getApp(id) : null;
+		var url = app && (app.distSrc || app.src);
+		if (url && typeof Helpers !== "undefined" && typeof Helpers.fetchHtmlString === "function") {
+			var self = this;
+			Helpers.fetchHtmlString(url).then(function(html) {
+				self.setWallpaperHtml(html);
+			}).catch(function(err) {
+				console.warn("Unsandboxed wallpaper failed, falling back to iframe", err);
+				self.clearWallpaperContent();
+				var frame = self.ensureWallpaperFrame();
+				if (!frame) return;
+				if (typeof appManager !== "undefined" && typeof appManager.setWallpaper === "function") appManager.setWallpaper(id);
+				else frame.src = url;
+			});
+			return;
+		}
+	}
 	var frame = this.ensureWallpaperFrame();
 	if (!frame) return;
 	if (typeof appManager !== "undefined" && typeof appManager.setWallpaper === "function")

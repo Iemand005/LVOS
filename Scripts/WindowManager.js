@@ -51,6 +51,7 @@ var flags = (function() {
 		/** @type {boolean} */ 	verboseLogs: false,
 		/** @type {boolean} */ 	loadDialogs: false,
 		/** @type {boolean} */ 	desktopButtons: true,
+		/** @type {boolean} */ 	unsandboxedWallpapers: true,
 
 		get noBlurFullscreen() { return _noBlurFullscreen || false; },
 		set noBlurFullscreen(value) {
