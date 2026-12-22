@@ -129,3 +129,10 @@ magnifying glass app that uses th e html n canvas api trick then zooms in on ana
 wordle game would be funcan I embed th one from new york times or whatever
 
 I should get back to that long running idea of fetching html from an app and injecting it inline to give apps an unsandboxed environment (if trusted) which would help wallpapers for example be able to capture mouse events together with the desktop folder view so that they can haave mouse move + click go to wallpaper if not on a file!
+
+I wanna make it so that mouse moves go through the wallpaper and add like the raw app loading thing I was wanting to make for a while
+and while I'm at it I can also make clicks on the dekstp actually route to the wallpaper apps if they sign up for the events and if the click isn't on a file on the desktop or an app
+and when that's done imma add music app API so that the wallpaper can capture the music app's streams and processed visualizer data, and it goes through the VulpAPI into the wallpaper and the wallpaper will react to the music app
+and with the raw unsandboxed app loading feature imma try to add, I can get even tighter integration features, even cross origin integration features
+so that third party devs can make wallpaper apps that do all the fancy stuff, and their page can be loaded unsandboxed and get access to everything
+and then I need an app store thing where the apps can be put up on and installed from and be marked as eligible to run unsandboxed for security
