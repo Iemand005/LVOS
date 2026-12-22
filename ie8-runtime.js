@@ -67,11 +67,12 @@ if (!String.prototype.trim) {
 		return this.replace(/^\s+|\s+$/g, "");
 	};
 }
-/* IE8 classList polyfill – installed only when the native implementation is absent. */
-(function() {
-	if (typeof document === "undefined" || !document.createElement) return;
+/* IE8 classList polyfill - installed only when the native implementation is absent. */
+var __lvosEnsureClassList = (function() {
+	function noopEnsureClassList(elem) { return elem; }
+	if (typeof document === "undefined" || !document.createElement) return noopEnsureClassList;
 	var testEl = document.createElement("div");
-	if (testEl.classList) return; // already supported
+	if (testEl.classList) return noopEnsureClassList; // already supported
 	/* Split a class string into a non-empty token array. */
 	function tokens(el) {
 		var raw = el.className || "";
@@ -127,10 +128,10 @@ if (!String.prototype.trim) {
 			configurable: true
 		});
 	} catch(e) {}
-	/* Expose for transformed property reads so classList is available on every element access. */
-	if (typeof window !== "undefined") window.__lvosEnsureClassList = ensureClassList;
-	else if (typeof global !== "undefined") global.__lvosEnsureClassList = ensureClassList;
+	return ensureClassList;
 })();
+if (typeof window !== "undefined") window.__lvosEnsureClassList = __lvosEnsureClassList;
+else if (typeof global !== "undefined") global.__lvosEnsureClassList = __lvosEnsureClassList;
 function __lvosCapitalize(name) {
 	var text = String(name);
 	return text.charAt(0).toUpperCase() + text.slice(1);
