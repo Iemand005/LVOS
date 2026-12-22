@@ -775,7 +775,10 @@ DesktopManager.prototype.applyWallpaperImage = function(url, blurredUrl, onError
 DesktopManager.prototype.ensureWallpaperFrame = function() {
 	var wallpaper = DesktopManager.getWallpaper();
 	if (!wallpaper) return null;
-	var frame = document.getElementById("wallpaper-frame");
+	// Scope the lookup to this wallpaper container: the document contains several
+	// wallpaper frames (desktop + exposé views) sharing the same id, so a global
+	// lookup would grab one in the wrong view.
+	var frame = wallpaper.querySelector ? wallpaper.querySelector("iframe, #wallpaper-frame") : null;
 	if (frame instanceof HTMLIFrameElement) return frame;
 	frame = document.createElement("iframe");
 	frame.id = "wallpaper-frame";

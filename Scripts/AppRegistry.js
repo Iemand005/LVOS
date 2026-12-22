@@ -188,7 +188,11 @@ AppManager.prototype.createApp = function(url, title, id, iconUrl, iconPixelated
 
 /** @param {string} id */
 AppManager.prototype.setWallpaper = function(id) {
-	var wallpaperFrame = document.getElementById("wallpaper-frame");
+	// Use the frame that lives in the main (first) wallpaper container; other
+	// views keep their own frames with the same id.
+	var wallpaper = document.getElementById("wallpaper");
+	var wallpaperFrame = wallpaper && wallpaper.querySelector ? wallpaper.querySelector("iframe") : null;
+	if (!(wallpaperFrame instanceof HTMLIFrameElement)) wallpaperFrame = document.getElementById("wallpaper-frame");
 	if (!(wallpaperFrame instanceof HTMLIFrameElement)) return;
 
 	var app = this.getApp(id);
