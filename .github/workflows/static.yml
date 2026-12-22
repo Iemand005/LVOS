@@ -21,6 +21,7 @@ env:
     Scripts/WebAudioVisualizer
     Scripts/WebMedia
     Scripts/WebUI
+    Scripts/VulpAPI
     Applications/FrostedColours
 
 jobs:
