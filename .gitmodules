@@ -46,3 +46,6 @@
 [submodule "Scripts/WebUI"]
 	path = Scripts/WebUI
 	url = https://github.com/Iemand005/WebUI
+[submodule "VulpAPI"]
+	path = VulpAPI
+	url = https://github.com/Iemand005/VulpAPI

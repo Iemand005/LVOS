@@ -37,7 +37,13 @@ export default defineConfig(
 				VulpOS: "readonly",
 				Loader: "readonly",
 				Cursor: "readonly",
-				Transformable: "readonly"
+				Transformable: "readonly",
+				GraphicsBase: "readonly",
+				Graphics: "readonly",
+				Graphics2D: "readonly",
+				Graphics3D: "readonly",
+				CanvasMaker: "readonly",
+				ScreenShooter: "readonly"
 			}
 		},
 
