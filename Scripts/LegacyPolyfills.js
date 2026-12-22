@@ -880,3 +880,24 @@ if (!Array.prototype.find) {
 		return undefined;
 	};
 }
+
+(function () {
+  function replaceChildrenPolyfill() {
+    while (this.firstChild) {
+      this.removeChild(this.firstChild);
+    }
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < arguments.length; i++) {
+      var arg = arguments[i];
+      frag.appendChild(arg instanceof Node ? arg : document.createTextNode(String(arg)));
+    }
+    this.appendChild(frag);
+  }
+
+  if (window.Element && !Element.prototype.replaceChildren) {
+    Element.prototype.replaceChildren = replaceChildrenPolyfill;
+  }
+  if (window.DocumentFragment && !DocumentFragment.prototype.replaceChildren) {
+    DocumentFragment.prototype.replaceChildren = replaceChildrenPolyfill;
+  }
+})();
