@@ -2804,7 +2804,7 @@ Dialog.prototype.updateBodyOffset = function () {
  * @param {number} height
  */
 Dialog.prototype.resizeBody = function (width, height) {
-	const offset = this.updateBodyOffset();
+	var offset = this.updateBodyOffset();
 	this.resize(width + offset.width, height + offset.height);
 };
 /**
@@ -2812,7 +2812,7 @@ Dialog.prototype.resizeBody = function (width, height) {
  * @param {number} y
  */
 Dialog.prototype.moveBody = function (x, y) {
-	const offset = this.updateBodyOffset();
+	var offset = this.updateBodyOffset();
 	this.move(x + offset.x, y + offset.y);
 };
 /**
