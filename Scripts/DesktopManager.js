@@ -586,6 +586,7 @@ DesktopManager.prototype.addOrMoveDesktopGap = function() {
 /** @param {string} theme */
 function setTheme(theme) {
         document.body.classList.add(theme);
+	if (theme === "glass" && typeof window.injectGlassFilters === "function") window.injectGlassFilters();
     window.windowManager.synchronizeStates();
 }
 

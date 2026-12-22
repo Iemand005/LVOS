@@ -195,6 +195,7 @@ const BUNDLES = {
 		"ElementPicker.js",
 		"WebUI/UI.js",
 		"WebComponents.js",
+		"GlassFilters.js",
 		"DesktopManager.js",
 		"Settings.js",
 		"ProvisionedApps.js",
