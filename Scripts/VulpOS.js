@@ -2132,7 +2132,11 @@ Helpers.createList = function (items) {
 			label.appendChild(document.createTextNode(item.label));
 
 			var input = document.createElement("input");
-			input.type = item.type || "text";
+			try {
+				input.type = item.type || "text";
+			} catch(ex) {
+				console.warn("Couldn't craeate an input file dof this type because it rpolly doens't exist in this rbwoser: ", ex);
+			}
 			var isNumeric = item.type === "number" || item.type === "range";
 			if (isNumeric) {
 				if (typeof item.min === "number") input.min = String(item.min);
