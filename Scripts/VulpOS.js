@@ -85,6 +85,16 @@ Helpers.fetchAppHtml = function(url) {
 		if (doc && doc.body) tmp.innerHTML = doc.body.innerHTML;
 		else tmp.innerHTML = html;
 		while (tmp.firstChild) container.appendChild(tmp.firstChild);
+		if (doc && doc.querySelectorAll) {
+			var scriptNodes = doc.querySelectorAll("script");
+			for (var s = 0; s < scriptNodes.length; s++) {
+				var oldScript = scriptNodes[s];
+				var newScript = document.createElement("script");
+				if (oldScript.src) newScript.src = oldScript.src;
+				else newScript.textContent = oldScript.textContent;
+				container.appendChild(newScript);
+			}
+		}
 		return container;
 	});
 };

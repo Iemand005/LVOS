@@ -808,7 +808,13 @@ DesktopManager.prototype.setWallpaper = function(element) {
 	var wallpaper = DesktopManager.getWallpaper();
 	if (!wallpaper) return;
 	this.clearWallpaperContent();
-	if (element instanceof HTMLElement) wallpaper.appendChild(element);
+	var target = wallpaper;
+	if (typeof document.createElement("div").attachShadow === "function") {
+		var host = document.createElement("div");
+		wallpaper.appendChild(host);
+		target = host.attachShadow({ mode: "open" });
+	}
+	if (element instanceof HTMLElement) target.appendChild(element);
 };
 
 /**
@@ -820,17 +826,33 @@ DesktopManager.prototype.setWallpaperHtml = function(html) {
 	if (!wallpaper) return;
 	this.clearWallpaperContent();
 	if (typeof html !== "string") return;
+	var target = wallpaper;
+	if (typeof document.createElement("div").attachShadow === "function") {
+		var host = document.createElement("div");
+		wallpaper.appendChild(host);
+		target = host.attachShadow({ mode: "open" });
+	}
 	var parser = new DOMParser();
 	var doc = parser.parseFromString(html, "text/html");
 	var head = (doc && doc.head) ? doc.head : null;
 	if (head && head.querySelectorAll) {
 		var styleNodes = head.querySelectorAll("style, link[rel='stylesheet']");
-		for (var i = 0; i < styleNodes.length; i++) wallpaper.appendChild(styleNodes[i].cloneNode(true));
+		for (var i = 0; i < styleNodes.length; i++) target.appendChild(styleNodes[i].cloneNode(true));
 	}
 	var tmp = document.createElement("div");
 	if (doc && doc.body) tmp.innerHTML = doc.body.innerHTML;
 	else tmp.innerHTML = html;
-	while (tmp.firstChild) wallpaper.appendChild(tmp.firstChild);
+	while (tmp.firstChild) target.appendChild(tmp.firstChild);
+	if (doc && doc.querySelectorAll) {
+		var scriptNodes = doc.querySelectorAll("script");
+		for (var s = 0; s < scriptNodes.length; s++) {
+			var oldScript = scriptNodes[s];
+			var newScript = document.createElement("script");
+			if (oldScript.src) newScript.src = oldScript.src;
+			else newScript.textContent = oldScript.textContent;
+			target.appendChild(newScript);
+		}
+	}
 };
 
 /**
