@@ -812,22 +812,6 @@ DesktopManager.prototype.setWallpaper = function(element) {
 };
 
 /**
- * Fetch an application URL and parse its raw HTML into an HTMLElement.
- * @param {string} url
- * @returns {Promise<HTMLElement>}
- */
-DesktopManager.fetchAppHtml = function(url) {
-	return fetch(url).then(function(res) { return res.text(); }).then(function(html) {
-		var parser = new DOMParser();
-		var doc = parser.parseFromString(html, "text/html");
-		var container = document.createElement("div");
-		if (doc && doc.body) container.innerHTML = doc.body.innerHTML;
-		else container.innerHTML = html;
-		return container;
-	});
-};
-
-/**
  * Set the wallpaper from raw HTML (no iframe).
  * @param {string} html
  */

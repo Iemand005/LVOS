@@ -56,6 +56,22 @@ Helpers.getSiteName = function(url) {
 	var name = parts && (parts.length >= 2 ? parts[parts.length - 2] : parts[0]);
 	return name ? name.charAt(0).toUpperCase() + name.slice(1) : null;
 };
+
+/**
+ * Download a URL and parse its raw HTML into an HTMLElement.
+ * @param {string} url
+ * @returns {Promise<HTMLElement>}
+ */
+Helpers.fetchAppHtml = function(url) {
+	return fetch(url).then(function(res) { return res.text(); }).then(function(html) {
+		var parser = new DOMParser();
+		var doc = parser.parseFromString(html, "text/html");
+		var container = document.createElement("div");
+		if (doc && doc.body) container.innerHTML = doc.body.innerHTML;
+		else container.innerHTML = html;
+		return container;
+	});
+};
 /**
  * @param {any} [object]
  * @returns {object is HTMLElement}

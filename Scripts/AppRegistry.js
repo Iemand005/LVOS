@@ -94,6 +94,13 @@ AppManager.prototype.getApp = function(id) {
 	return this._apps[id] || null;
 };
 
+/** @param {Application} app */
+AppManager.prototype.fetchAppHtml = function(app) {
+	var url = app && (app.distSrc || app.src);
+	if (!url || typeof Helpers === "undefined" || typeof Helpers.fetchAppHtml !== "function") return Promise.resolve(null);
+	return Helpers.fetchAppHtml(url);
+};
+
 /** @param {string} id */
 AppManager.prototype.removeApp = function(id) {
 	if (!id) return;

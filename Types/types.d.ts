@@ -186,6 +186,7 @@ interface AppManager {
 	addApp(app: Application): void;
 	getApp(id: string): Application | undefined;
 	getAppForFileType(extension: string): Application | undefined;
+	fetchAppHtml(app: Application): Promise<HTMLElement | null>;
 }
 
 interface WindowSnap {
@@ -330,7 +331,6 @@ declare function DesktopManager(): {
 	new (): DesktopManager;
 
 	windowBounds: Bounds;
-	fetchAppHtml(url: string): Promise<HTMLElement>;
 }
 interface DesktopManager {
 	setWallpaper(element: HTMLElement): void;
