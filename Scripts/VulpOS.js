@@ -58,12 +58,21 @@ Helpers.getSiteName = function(url) {
 };
 
 /**
+ * Fetch a URL and return its HTML as a string.
+ * @param {string} url
+ * @returns {Promise<string>}
+ */
+Helpers.fetchHtmlString = function(url) {
+	return fetch(url).then(function(res) { return res.text(); });
+};
+
+/**
  * Download a URL and parse its raw HTML into an HTMLElement.
  * @param {string} url
  * @returns {Promise<HTMLElement>}
  */
 Helpers.fetchAppHtml = function(url) {
-	return fetch(url).then(function(res) { return res.text(); }).then(function(html) {
+	return Helpers.fetchHtmlString(url).then(function(html) {
 		var parser = new DOMParser();
 		var doc = parser.parseFromString(html, "text/html");
 		var container = document.createElement("div");
