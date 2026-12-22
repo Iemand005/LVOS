@@ -387,6 +387,7 @@ export async function copyAssets(dist, minify = true, modern = false, warnings =
 		{ from: "Scripts/WebUI", to: "Scripts/WebUI" },
 		{ from: "Scripts/LegacyPolyfills.js", to: "Scripts/LegacyPolyfills.js" },
 		{ from: "Scripts/LVOSLoader.js", to: "Scripts/LVOSLoader.js" },
+		{ from: "Scripts/VulpAPI.js", to: "Scripts/VulpAPI.js" },
 		{ from: "Scripts/Messenger.js", to: "Scripts/Messenger.js" },
 		{ from: "Scripts/Animation.js", to: "Scripts/Animation.js" },
 		{ from: "ScrollTabs", to: "ScrollTabs" },
