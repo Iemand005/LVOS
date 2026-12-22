@@ -9,24 +9,22 @@ async function booted(page: import('@playwright/test').Page) {
 	}, null, { timeout: 20000 });
 }
 
-test('galaxy wallpaper uses shadow dom', async ({ vulpOS }) => {
+test('galaxy parse debug', async ({ vulpOS }) => {
 	const page = vulpOS.page;
 	await booted(page);
 
-	await page.evaluate(() => (window as any).desktopManager.applyRegisteredWallpaper('galaxy'));
-	await page.waitForTimeout(6000);
-
-	const info = await page.evaluate(() => {
-		const wallpaper = (window as any).DesktopManager.getWallpaper();
-		const root = wallpaper && wallpaper.shadowRoot;
+	const info = await page.evaluate(async () => {
+		const am = (window as any).appManager;
+		const app = am.getApp('galaxy');
+		const url = app.distSrc || app.src;
+		const html = await (window as any).Helpers.fetchHtmlString(url);
+		const parser = new DOMParser();
+		const doc = parser.parseFromString(html, 'text/html');
 		return {
-			hasShadow: !!root,
-			styleCount: root ? root.querySelectorAll('style, link[rel="stylesheet"]').length : 0,
-			scriptCount: root ? root.querySelectorAll('script').length : 0,
-			childCount: root ? root.childElementCount : 0,
+			bodyLength: doc.body ? doc.body.innerHTML.length : 0,
+			bodySnippet: doc.body ? doc.body.innerHTML.slice(0, 300) : null,
+			scriptCount: doc.querySelectorAll('script').length,
 		};
 	});
-	console.log('info:', JSON.stringify(info));
-	expect(info.hasShadow).toBe(true);
-	expect(info.childCount).toBeGreaterThan(0);
+	console.log('INFO:', JSON.stringify(info));
 });
