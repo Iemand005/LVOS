@@ -36,7 +36,7 @@ Helpers.loadScript = function (url, callback) {
 	script.onload = callback;
 
 	document.head.appendChild(script);
-}
+};
 
 /** @param {Event} event */
 Helpers.cancelDomEvent = function(event) {
@@ -385,11 +385,25 @@ Transformable.prototype.applyTransform = function() {
 
 /** @param {boolean} [animate] */
 Transformable.prototype.update = function(animate) { if (animate) Helpers.animateElement(this.target, this.applyTransform, "transform", undefined, this, 1000); else this.applyTransform(); };
-/** @param {number} x @param {number} y @param {boolean} [animate] */
+/**
+ * @param {number} x @param {number} y @param {boolean} [animate]
+ * @param y
+ * @param animate
+ */
 Transformable.prototype.move = function(x, y, animate) { this._transform.x = x; this._transform.y = y; this.update(animate); };
-/** @param {number} [x] @param {number} [y] @param {boolean} [update] @param {boolean} [animate] */
+/**
+ * @param {number} [x] @param {number} [y] @param {boolean} [update] @param {boolean} [animate]
+ * @param y
+ * @param update
+ * @param animate
+ */
 Transformable.prototype.scale = function(x, y, update, animate) { this._transform.scaleX = x || 1; this._transform.scaleY = y || 1; if (update) this.update(animate); };
-/** @param {number} x @param {number} [y] @param {number} [z] @param {boolean} [animate] */
+/**
+ * @param {number} x @param {number} [y] @param {number} [z] @param {boolean} [animate]
+ * @param y
+ * @param z
+ * @param animate
+ */
 Transformable.prototype.rotate = function(x, y, z, animate) {
 	if (y === undefined && z === undefined) this._transform.rotate = x;
 	else this._transform.rotateX = x, this._transform.rotateY = y, this._transform.rotateZ = z;
@@ -400,7 +414,7 @@ Transformable.prototype.rotate = function(x, y, z, animate) {
  * @param {HTMLElement} container
  * @param {boolean} clearChildren
  */
-function UIBuilder(container, clearChildren) {	
+function UIBuilder(container, clearChildren) {
 	this.container = container;
 	this.UI = UI;
 	if (clearChildren) { while (container.firstChild) container.removeChild(container.firstChild); }
@@ -436,7 +450,12 @@ UIBuilder.prototype.addNavList = function (items, container) {
 };
 
 
-/** @param {{ name: string, icon: string, appId?: string, onFileClick?: Function, onFileDoubleClick?: Function }[]} files */
+/**
+ * @param {{ name: string, icon: string, appId?: string, onFileClick?: Function, onFileDoubleClick?: Function }[]} files
+ * @param onFileClick
+ * @param onFileDoubleClick
+ * @param layout
+ */
 	UIBuilder.prototype.addFileView = function (files, onFileClick, onFileDoubleClick, layout) {
 	var builder = this.addList(files.map(function (file) {
 		return {
@@ -476,7 +495,7 @@ UIBuilder.prototype.addNotificationView = function (n) {
  * Shared handle for the optional WebGraphics libraries. The libraries are
  * loaded deferred, after the OS object exists, and publish their constructors
  * here so apps can request them without depending on load order.
- * @constructor
+ * @class
  */
 function GraphicsAPIBridge() {
 	/** @type {boolean} */
@@ -599,6 +618,7 @@ function VulpOS(flags) {
  * Convenience for apps: request the shared graphics API, optionally with a
  * callback that runs as soon as the deferred graphics bundle is ready.
  * @param {(api: GraphicsAPI)=>void} [cb]
+ * @param doc
  */
 VulpOS.prototype.createContextMenu = function (doc) {
 	doc = doc || document;
@@ -1225,7 +1245,11 @@ VulpOS.prototype.open = function (path) {
 	return true;
 };
 
-/** @param {string} path @param {any} [args] @param {VfsCallback<any>} [cb] */
+/**
+ * @param {string} path @param {any} [args] @param {VfsCallback<any>} [cb]
+ * @param args
+ * @param cb
+ */
 VulpOS.prototype.openFile = function (path, args, cb) {
 	var self = this;
 	var callback = typeof cb === "function" ? cb : function () {};
@@ -1329,7 +1353,10 @@ function closestFolderContent(element) {
 	return null;
 }
 
-/** @param {Element | null} element @param {ParentNode} [scope] */
+/**
+ * @param {Element | null} element @param {ParentNode} [scope]
+ * @param scope
+ */
 Helpers.selectFileItem = function (element, scope) {
 	var root = scope || closestFolderContent(element) || document;
 	var selected = root.querySelectorAll(".file-item.selected");
@@ -1340,7 +1367,11 @@ Helpers.selectFileItem = function (element, scope) {
 	if (element) element.classList.add("selected");
 };
 
-/** @param {DOMRect} rect @param {boolean} additive @param {ParentNode} [scope] */
+/**
+ * @param {DOMRect} rect @param {boolean} additive @param {ParentNode} [scope]
+ * @param additive
+ * @param scope
+ */
 Helpers.selectFileItemsInRect = function (rect, additive, scope) {
 	var items = (scope || document).querySelectorAll(".file-item");
 	for (var i = 0; i < items.length; i++) {
