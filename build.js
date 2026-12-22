@@ -633,28 +633,13 @@ async function writeUnityPage(dist, modern = false, minify = true) {
 	let stripped = src
 		.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
 		.replace(/<link\b[^>]*>/gi, (tag) => (/rel\s*=\s*["']stylesheet["']/i.test(tag) ? "" : tag));
-// Embed FrostedColours wallpaper HTML and CSS before minification so they get minified too
-const fcHtmlPath = join(ROOT, "Applications/FrostedColours/index.html");
-const fcCssPath = join(ROOT, "Applications/FrostedColours/style.css");
-let fcCss = "";
-if (existsSync(fcHtmlPath) && existsSync(fcCssPath)) {
-	const fcHtml = readFileSync(fcHtmlPath, "utf8");
-	fcCss = readFileSync(fcCssPath, "utf8");
-	// Extract the <table> element from FrostedColours index.html
-	const tableRegex = /<table>[\s\S]*?<\/table>/;
-	const tableMatch = fcHtml.match(tableRegex);
-	const tableContent = tableMatch ? tableMatch[0] : "";
-	// Replace the wallpaper iframe with the embedded table in the stripped source
-	stripped = stripped.replace(/<iframe id="wallpaper-frame"[\s\S]*?<\/iframe>/, tableContent);
-}
+// Embed default wallpaper HTML before minification so it gets minified too
+stripped = embedDefaultWallpaper(stripped);
 let html = minify ? minifyHtml(stripped) : stripped;
 	const inlineScripts = scripts
 		.map((script) => "<script" + (script.nomodule ? " nomodule" : "") + ">" + script.code + "</script>")
 		.join("");
 	html = html.replace(/<\/head>/i, "<style>" + css + "</style></head>");
-	// Append FrostedColours CSS after the existing inline style tag
-	const fcStyleBlock = minify ? ("\n" + await minifyCss(fcCss)) : ("\n" + fcCss);
-	html = html.replace("</style></head>", fcStyleBlock + "</style></head>");
 	html = html.replace(/<\/body>/i, inlineScripts + "</body>");
 
 	const htmlBytes = Buffer.from(html, "utf8");
@@ -1029,12 +1014,35 @@ function applyIe8SpecificPatches(code) {
  * Run one build into `dist`.
  * @param {{modern: boolean, minify: boolean, ie8: boolean, unity: boolean, withAssets: boolean, dist: string, label: string}} cfg
  */
+function embedDefaultWallpaper(html) {
+	return html.replace(/<iframe\b[^>]*id=["']wallpaper-frame["'][^>]*>[\s\S]*?<\/iframe>/i, (match) => {
+		const srcMatch = match.match(/src=["']([^"']+)["']/i);
+		if (!srcMatch) return match;
+		const src = srcMatch[1];
+		if (/^https?:/i.test(src)) return match;
+		const filePath = join(ROOT, src);
+		if (!existsSync(filePath)) return match;
+		const fcHtml = readFileSync(filePath, "utf8");
+		const bodyMatch = fcHtml.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+		if (!bodyMatch) return match;
+		const firstChildMatch = bodyMatch[1].trim().match(/<[a-zA-Z][^>]*>[\s\S]*?<\/[a-zA-Z][^>]*>/);
+		if (!firstChildMatch) return match;
+		return firstChildMatch[0];
+	});
+}
+
 function copySourceHtml(dist) {
 	for (const name of ["index.html", "mobile.html", "indexIE8.html"]) {
 		const src = join(ROOT, name);
 		if (existsSync(src)) {
-			cpSync(src, join(dist, name));
-			console.log("[copy] " + name + " -> " + join(dist, name));
+			if (name === "index.html") {
+				const html = embedDefaultWallpaper(readFileSync(src, "utf8"));
+				writeFileSync(join(dist, name), html, "utf8");
+				console.log("[copy] " + name + " -> " + join(dist, name));
+			} else {
+				cpSync(src, join(dist, name));
+				console.log("[copy] " + name + " -> " + join(dist, name));
+			}
 		}
 	}
 }
