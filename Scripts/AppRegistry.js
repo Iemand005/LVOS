@@ -209,7 +209,7 @@ AppManager.prototype.setWallpaper = function(id) {
 		if (app && app.distSrc) wallpaperFrame.src = app.distSrc;
 	};
 
-	wallpaperFrame.style.opacity = "0";
+	wallpaperFrame.classList.remove("wallpaper-loaded");
 	wallpaperFrame.src = isLocal ? app.src : app.distSrc || app.src;
 };
 /**

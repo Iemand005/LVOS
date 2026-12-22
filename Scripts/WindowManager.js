@@ -46,7 +46,7 @@ var flags = (function() {
 		/** @type {boolean} */ 	useDragOverlay: true,
 		/** @type {boolean} */ 	broadcastWindowMoves: !document.documentMode,
 		/** @type {boolean} */ 	useAnimations: true,
-		/** @type {boolean} */ 	ieDropCompatibleMode: true,
+		/** @type {boolean} */ 	ieDropCompatibleMode: false,
 		/** @type {boolean} */ 	bootAnimation: true,
 		/** @type {boolean} */ 	verboseLogs: false,
 		/** @type {boolean} */ 	loadDialogs: false,

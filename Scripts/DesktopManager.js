@@ -810,9 +810,7 @@ DesktopManager.prototype.ensureWallpaperFrame = function() {
 	frame = document.createElement("iframe");
 	frame.id = "wallpaper-frame";
 	frame.frameBorder = "0";
-	frame.style.opacity = "0";
-	frame.style.transition = "opacity 0.6s ease";
-	frame.addEventListener("load", function () { frame.style.opacity = "1"; });
+	frame.addEventListener("load", function () { frame.classList.add("wallpaper-loaded"); });
 	wallpaper.appendChild(frame);
 	return frame;
 };
@@ -903,7 +901,7 @@ DesktopManager.prototype.applyRegisteredWallpaper = function(id) {
 				var frame = self.ensureWallpaperFrame();
 				if (!frame) return;
 				if (typeof appManager !== "undefined" && typeof appManager.setWallpaper === "function") appManager.setWallpaper(id);
-				else { frame.style.opacity = "0"; frame.src = url; }
+				else { frame.classList.remove("wallpaper-loaded"); frame.src = url; }
 			});
 			return;
 		}
