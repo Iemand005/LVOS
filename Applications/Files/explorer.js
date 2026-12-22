@@ -128,7 +128,7 @@
 			if (token !== navigationToken || currentPath !== path) return;
 			function draw(icons) {
 				if (token !== navigationToken || currentPath !== path) return;
-				view.replaceChildren();
+				view.innerHTML = "";
 				os.to(view).addFileView(entries.map(function (entry) {
 					return {
 						name: entry.name,
@@ -176,7 +176,8 @@
 			os.fs.readdir(p, function (err, names) {
 				if (token !== navigationToken || currentPath !== p) return;
 				if (err) {
-					view.replaceChildren();
+					view.innerHTML = "";
+
 					setStatus("Could not read " + p);
 					return;
 				}
