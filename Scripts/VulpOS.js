@@ -15,6 +15,13 @@ var capabilities = {
 	capabilities.supportsTransitions = ("transition" in style ||"WebkitTransition" in style ||"MozTransition" in style ||"OTransition" in style ||"msTransition" in style);
 	capabilities.supportsTransform = ( "transform" in style || "webkitTransform" in style || "msTransform" in style || "mozTransform" in style || "OTransform" in style);
 })();
+
+function VfsError(code, path) {
+	this.code = code;
+	this.path = path;
+	this.message = code + (path ? ": " + path : "");
+}
+
 /** @class */
 function Helpers() {}
 
