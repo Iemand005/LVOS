@@ -275,7 +275,6 @@ body:not(.blur) .window > article {
 	-webkit-user-drag: none;
 	-webkit-user-select: none;
 	user-select: none;
-	pointer-events: none;
 
 	animation-timeline: --page-scroll;
 }
