@@ -142,3 +142,5 @@ make minimizing actually ork, and pop out is a 4th button/5th button with tweake
 
 taskbar abilitiy to be on any side of the screen
 and also awwaa h apps should open on th currently open desktop not on the frst one, actiev desktop is the target desktop tp launch on. and i forgot what else there was
+
+make settings app preview awllpapers before applying I'll just want a preview window in the top to not lag too much right? and yeah I alsow ant a sreensaver thing so it must be a ui compiler thing library funciton that can be reused for the screensaver picker as well in tsettings
