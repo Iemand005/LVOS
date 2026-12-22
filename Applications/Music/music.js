@@ -1621,6 +1621,13 @@ MusicApp.prototype.animateFrame = function(time) {
 	const timeData = audioVisualiser.timeDomainData;
 	this.pushBinsToWasm(freqData, timeData);
 
+	// Push the live frequency bins up into the OS object for apps that register.
+	try {
+		var parentOs = (typeof window !== "undefined" && window.parent && window.parent !== window && window.parent.os) ? window.parent.os : (typeof os !== "undefined" ? os : null);
+		if (parentOs && typeof parentOs.pushAudioVisualizerData === "function")
+			parentOs.pushAudioVisualizerData({ frequencyBins: freqData, timeDomain: timeData, binCount: freqData.length, timestamp: time });
+	} catch (pushEx) { /* ignore cross-origin / unavailable OS */ }
+
 	const count = audioVisualiser.frequencyBinCount;
 
 	var total = 0;

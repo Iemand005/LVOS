@@ -566,6 +566,19 @@ function VulpOS(flags) {
 	this.ui = /** @type {VulpOS["ui"]} */ ({});
 	/** Shared WebGraphics constructors, published by the deferred libraries. */
 	this.graphics = new GraphicsAPIBridge;
+	this._audioVisualizerData = null;
+	this._audioVisualizerListeners = [];
+	Object.defineProperty(this, "audioVisualizerData", {
+		get: function () { return this._audioVisualizerData; },
+		set: function (value) { this._audioVisualizerData = value; this._notifyAudioVisualizerListeners(value); }
+	});
+	var self = this;
+	this.audioVisualizer = {
+		get data() { return self._audioVisualizerData; },
+		register: function (cb) { return self.registerAudioVisualizer(cb); },
+		unregister: function (cb) { self.unregisterAudioVisualizer(cb); },
+		push: function (data) { self.pushAudioVisualizerData(data); }
+	};
 	this._layoutReady = false;
 	this._layoutQueue = [];
 	this._layoutWatchers = {};
@@ -607,6 +620,42 @@ VulpOS.prototype.createContextMenu = function (doc) {
 VulpOS.prototype.requestGraphics = function (cb) {
 	if (typeof cb === "function") this.graphics.whenReady(cb);
 	return this.graphics;
+};
+
+/**
+ * Push a live audio visualizer data packet into the OS object. Music app calls
+ * this every frame with its frequency bins; registered apps receive the packet.
+ * @param {{frequencyBins?: Uint8Array, timeDomain?: Uint8Array, binCount?: number, timestamp?: number}} data
+ */
+VulpOS.prototype.pushAudioVisualizerData = function (data) {
+	this.audioVisualizerData = data;
+};
+
+/** Register a callback that receives audio visualizer data packets from the OS. */
+/** @param {(data: any) => void} callback @returns {() => void} */
+VulpOS.prototype.registerAudioVisualizer = function (callback) {
+	if (typeof callback !== "function") return function () {};
+	this._audioVisualizerListeners.push(callback);
+	if (this._audioVisualizerData) {
+		try { callback(this._audioVisualizerData); } catch (ex) { console.warn("Audio visualizer listener failed:", ex); }
+	}
+	var self = this;
+	return function () { self.unregisterAudioVisualizer(callback); };
+};
+
+/** @param {(data: any) => void} callback */
+VulpOS.prototype.unregisterAudioVisualizer = function (callback) {
+	this._audioVisualizerListeners = this._audioVisualizerListeners.filter(function (cb) { return cb !== callback; });
+};
+
+/** Alias for registerAudioVisualizer. */
+VulpOS.prototype.onAudioVisualizerData = VulpOS.prototype.registerAudioVisualizer;
+
+VulpOS.prototype._notifyAudioVisualizerListeners = function (data) {
+	var listeners = this._audioVisualizerListeners.slice();
+	for (var i = 0; i < listeners.length; i++) {
+		try { listeners[i](data); } catch (ex) { console.warn("Audio visualizer listener failed:", ex); }
+	}
 };
 
 VulpOS.prototype._initFileSystem = function () {
