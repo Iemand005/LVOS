@@ -748,7 +748,7 @@ DesktopManager.emitWallpaperEvent = function (type, payload) {
 	});
 	window.addEventListener("mousemove", function (e) {
 		if (Math.abs(e.clientX - downX) > 5 || Math.abs(e.clientY - downY) > 5) moved = true;
-		DesktopManager.emitWallpaperEvent("mousemove", { x: e.clientX, y: e.clientY });
+		DesktopManager.emitWallpaperEvent("mousemove", { x: e.clientX, y: e.clientY, buttons: e.buttons });
 	});
 	window.addEventListener("click", function (e) {
 		if (moved) return;
