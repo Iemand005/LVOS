@@ -22,6 +22,8 @@ function VfsError(code, path) {
 	this.message = code + (path ? ": " + path : "");
 }
 
+var fileItemCounter = 0;
+
 //#region Helpers
 
 /** @class */
@@ -363,28 +365,27 @@ Helpers.formatCamelCase = function (text) {
 };
 
 
-var fileItemCounter = 0;
 Helpers.dragOrigin = "lvos-" + Date.now() + "-" + Math.floor(Math.random() * 1000000000);
 
 /**
  * @param {Node | null} element
  * @returns {HTMLElement | null}
  */
-function closestFolderContent(element) {
+Helpers.closestFolderContent = function(element) {
 	while (element && element.nodeType === 1) {
 		var html = /** @type {HTMLElement} */ (element);
 		if (html.classList && html.classList.contains("folder-content")) return html;
 		element = element.parentNode;
 	}
 	return null;
-}
+};
 
 /**
  * @param {Element | null} element @param {ParentNode} [scope]
  * @param scope
  */
 Helpers.selectFileItem = function (element, scope) {
-	var root = scope || closestFolderContent(element) || document;
+	var root = scope || Helpers.closestFolderContent(element) || document;
 	var selected = root.querySelectorAll(".file-item.selected");
 	for (var i = 0; i < selected.length; i++) {
 		var selectedItem = selected[i];
@@ -598,7 +599,7 @@ UIBuilder.prototype.addNavList = function (items, container) {
 			onFileDoubleClick: file.onFileDoubleClick || onFileDoubleClick
 		};
 	}));
-	var folder = closestFolderContent(this.container);
+	var folder = Helpers.closestFolderContent(this.container);
 	if (folder) {
 		Helpers.installFolderSelector(folder);
 		Helpers.prepareFileDropTarget(folder);
@@ -1608,8 +1609,6 @@ Helpers.getImageUrlFromDrop = function (ev) {
 	return Helpers.isImageUrl(source) ? source : null;
 };
 
-Helpers.closestFolderContent = closestFolderContent;
-
 function hasFilePayload(ev) {
 	var types = ev.dataTransfer && ev.dataTransfer.types;
 	if (!types) return false;
@@ -1775,7 +1774,7 @@ window.addEventListener("drop", function (ev) {
 	var payload;
 	try { payload = JSON.parse(raw); } catch (ex) { Helpers.logDroppedData(ev, "window: bad json"); return; }
 
-	var folder = closestFolderContent(ev.target) || document.getElementById("desktop-folder") || document.body;
+	var folder = Helpers.closestFolderContent(ev.target) || document.getElementById("desktop-folder") || document.body;
 	var fromThisDocument = !payload.origin || payload.origin === Helpers.dragOrigin;
 	var source = null;
 	if (fromThisDocument && payload.id) {
