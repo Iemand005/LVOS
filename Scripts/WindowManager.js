@@ -3075,7 +3075,7 @@ window.addEventListener("drop", function(e) { e.preventDefault(); }, false);
 var os = "VulpOS" in window &&  window.VulpOS ? new VulpOS(flags) : null;
 window.os = os;
 /** @type {WindowManager} */
-var windowManager = os.wm;
+var windowManager = os ? os.wm : new WindowManager;
 window.windowManager = windowManager;
 windowManager.isWindowUpdatesEnabled = true;
 
