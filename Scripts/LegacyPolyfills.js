@@ -273,7 +273,134 @@ if (!String.prototype.repeat) String.prototype.repeat = function (e) {
     /*let*/var result = "";
     for (/*let*/var i = 0; i < e; i++) result += this;
     return result;
-}
+};
+
+(function () {
+  // IE11 has a partial Map, so check for .values() to detect full ES6 support
+  if (typeof window.Map === "function" && typeof window.Map.prototype.values === "function") {
+    return;
+  }
+
+  function sameValueZero(a, b) {
+    return a === b || (a !== a && b !== b); // Handles NaN === NaN
+  }
+
+  function createIterator(items, kind) {
+    var index = 0;
+    var iterator = {
+      next: function () {
+        if (index >= items.length) {
+          return { value: undefined, done: true };
+        }
+        var item = items[index++];
+        if (kind === "keys") return { value: item.key, done: false };
+        if (kind === "values") return { value: item.value, done: false };
+        return { value: [item.key, item.value], done: false };
+      }
+    };
+    if (typeof Symbol === "function" && Symbol.iterator) {
+      iterator[Symbol.iterator] = function () { return iterator; };
+    }
+    return iterator;
+  }
+
+  function MapPolyfill(iterable) {
+    if (!(this instanceof MapPolyfill)) {
+      throw new TypeError("Constructor Map requires 'new'");
+    }
+    this._items = [];
+    this.size = 0;
+
+    if (iterable != null) {
+      if (Array.isArray(iterable)) {
+        for (var i = 0; i < iterable.length; i++) {
+          var pair = iterable[i];
+          if (typeof pair !== "object" || pair === null) {
+            throw new TypeError("Iterator value is not an entry object");
+          }
+          this.set(pair[0], pair[1]);
+        }
+      } else if (typeof iterable.forEach === "function") {
+        var self = this;
+        iterable.forEach(function (val, key) {
+          self.set(key, val);
+        });
+      }
+    }
+  }
+
+  MapPolyfill.prototype._findIndex = function (key) {
+    for (var i = 0; i < this._items.length; i++) {
+      if (sameValueZero(this._items[i].key, key)) {
+        return i;
+      }
+    }
+    return -1;
+  };
+
+  MapPolyfill.prototype.get = function (key) {
+    var idx = this._findIndex(key);
+    return idx === -1 ? undefined : this._items[idx].value;
+  };
+
+  MapPolyfill.prototype.set = function (key, value) {
+    if (key === 0) key = 0; // Normalize -0 to +0 per ES6 spec
+    var idx = this._findIndex(key);
+    if (idx === -1) {
+      this._items.push({ key: key, value: value });
+      this.size = this._items.length;
+    } else {
+      this._items[idx].value = value;
+    }
+    return this;
+  };
+
+  MapPolyfill.prototype.has = function (key) {
+    return this._findIndex(key) !== -1;
+  };
+
+  MapPolyfill.prototype["delete"] = function (key) {
+    var idx = this._findIndex(key);
+    if (idx === -1) return false;
+    this._items.splice(idx, 1);
+    this.size = this._items.length;
+    return true;
+  };
+
+  MapPolyfill.prototype.clear = function () {
+    this._items.length = 0;
+    this.size = 0;
+  };
+
+  MapPolyfill.prototype.forEach = function (callback, thisArg) {
+    if (typeof callback !== "function") {
+      throw new TypeError(callback + " is not a function");
+    }
+    for (var i = 0; i < this._items.length; i++) {
+      var item = this._items[i];
+      callback.call(thisArg, item.value, item.key, this);
+    }
+  };
+
+  MapPolyfill.prototype.keys = function () {
+    return createIterator(this._items.slice(), "keys");
+  };
+
+  MapPolyfill.prototype.values = function () {
+    return createIterator(this._items.slice(), "values");
+  };
+
+  MapPolyfill.prototype.entries = function () {
+    return createIterator(this._items.slice(), "entries");
+  };
+
+  if (typeof Symbol === "function" && Symbol.iterator) {
+    MapPolyfill.prototype[Symbol.iterator] = MapPolyfill.prototype.entries;
+  }
+
+  window.Map = MapPolyfill;
+})();
+
 
 if (typeof URLSearchParams == "undefined") {
     window.URLSearchParams = function (search) {
@@ -346,6 +473,7 @@ if (typeof Array.from != "function") {
             writable: true
         });
     } catch (ex) {
+		console.warn("have to warn or the minifier takes out the param whch breaks ie8", ex);
         Array.from = arrayFromPolyfill;
     }
 }
