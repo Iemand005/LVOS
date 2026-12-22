@@ -742,10 +742,16 @@ DesktopManager.emitWallpaperEvent = function (type, payload) {
 
 (function () {
 	if (typeof window === "undefined") return;
+	var downX = 0, downY = 0, moved = false;
+	window.addEventListener("mousedown", function (e) {
+		downX = e.clientX; downY = e.clientY; moved = false;
+	});
 	window.addEventListener("mousemove", function (e) {
+		if (Math.abs(e.clientX - downX) > 5 || Math.abs(e.clientY - downY) > 5) moved = true;
 		DesktopManager.emitWallpaperEvent("mousemove", { x: e.clientX, y: e.clientY });
 	});
 	window.addEventListener("click", function (e) {
+		if (moved) return;
 		DesktopManager.emitWallpaperEvent("click", { x: e.clientX, y: e.clientY });
 	});
 })();
