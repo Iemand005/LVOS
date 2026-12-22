@@ -555,7 +555,7 @@ GraphicsAPIBridge.prototype._resolveScreenshot = function () {
 /** @param {Flags} flags */
 function VulpOS(flags) {
 	this.wm = new WindowManager;
-	this.fs = if ("OmniFS" in window && window.OmniFS) new OmniFS();
+	this.fs = ("OmniFS" in window && window.OmniFS) ? new OmniFS(): null;
 	this.am = window.appManager;
 	this.flags = flags;
 	this.Helpers = Helpers;
