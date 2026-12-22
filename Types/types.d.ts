@@ -1,4 +1,6 @@
 
+/// <reference path="../VulpAPI/VulpAPI.d.ts" />
+
 interface Array<T> {
 	forEach<U>(callbackfn: (this: U, value: T, index: number, array: T[]) => void, thisArg?: U): void;
 }
@@ -98,7 +100,6 @@ interface Graphics2D extends GraphicsBase {
 }
 }
 
-type MessageType = "dialog-state" | "open" | "window-size" | "window-move" | "window-open" | "window-close" | "window-maximize" | "windowMove" | "mouseUp" | "launchOverlay" | "prepareToLaunchOverlay" | "readyToLaunchOverlay" | "identify" | "identity" | "pip" | "visualizers" | "theme" | "settings-change" | "os" | "register-file-handler" | "mount-directory" | "get-mounted-directory";
 
 type Flags = Record<string, any> & {
 	aeroSnap: boolean;
