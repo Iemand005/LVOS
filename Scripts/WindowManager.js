@@ -3042,7 +3042,7 @@ var fullscreenBlurWatchInstalled = false;
 function updateFullscreenBlurState() {
 	var anyFullscreen = !!document.querySelector(".window.open.maximized");
 	document.body.classList.toggle("no-blur", anyFullscreen && flags.noBlurFullscreen === true);
-	ensureFullscreenBlurWatch();
+	// ensureFullscreenBlurWatch();
 }
 
 function ensureFullscreenBlurWatch() {

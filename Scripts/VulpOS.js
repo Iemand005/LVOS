@@ -489,6 +489,129 @@ Helpers.installFolderSelector = function (folder) {
 	}, false);
 };
 
+
+Helpers.addDesktopFile = function (file, clientX, clientY, onFileClick, onFileDoubleClick, folder) {
+	folder = folder || document.getElementById("desktop-folder");
+	if (!folder || !file) return null;
+	var list = Helpers.createList([{
+		label: typeof file === "string" ? fileNameFromSource(file) : (file.name || "file"),
+		icon: "Assets/icon-192.png",
+		onFileClick: onFileClick,
+		onFileDoubleClick: onFileDoubleClick || defaultFileDoubleClick
+	}]);
+	var element = list.firstChild;
+	if (!element) return null;
+	element.lvFile = file;
+	placeFileElement(element, folder, clientX, clientY);
+	return element;
+};
+
+Helpers.getDesktopFile = function (element) {
+	return element ? element.lvFile : null;
+};
+
+Helpers.getFileExtension = function (value) {
+	var name = "";
+
+	if (typeof value === "string") name = value;
+	else if (value && typeof value === "object") {
+		if (typeof File !== "undefined" && value instanceof File) name = value.name;
+		else if (typeof value.pathname === "string") name = value.pathname;
+		else if (typeof value.href === "string") name = value.href;
+		else if (typeof value.name === "string") name = value.name;
+	}
+
+	if (!name) return "";
+	name = name.split(/[?#]/, 1)[0].replace(/\\/g, "/");
+	name = name.substring(name.lastIndexOf("/") + 1);
+
+	var dot = name.lastIndexOf(".");
+	if (dot <= 0 || dot === name.length - 1) return "";
+	return name.substring(dot + 1).toLowerCase();
+};
+
+Helpers.isImageUrl = function (value) {
+	if (typeof value !== "string") return false;
+	var trimmed = value.trim();
+	if (!trimmed) return false;
+	if (/^data:image\//i.test(trimmed)) return true;
+	return ["jpg", "jpeg", "png", "webp", "gif"].indexOf(Helpers.getFileExtension(trimmed)) !== -1;
+};
+
+Helpers.getImageUrlFromDrop = function (ev) {
+	var dt = ev && ev.dataTransfer;
+	if (!dt || isRealFileDrag(ev) || hasFilePayload(ev)) return null;
+
+	function read(type) {
+		try { return dt.getData(type) || ""; } catch (ex) { return ""; }
+	}
+
+	function firstLine(value) {
+		var line = String(value || "").split(/\r?\n/, 1)[0];
+		return line ? line.trim() : "";
+	}
+
+	var direct = [
+		read("text/x-moz-url"),
+		read("URL"),
+		read("text/uri-list"),
+		read("text/plain"),
+		read("Text")
+	];
+
+	for (var i = 0; i < direct.length; i++) {
+		var candidate = firstLine(direct[i]);
+		if (candidate && Helpers.isImageUrl(candidate)) return candidate;
+	}
+
+	var html = read("text/html");
+	if (!html) return null;
+
+	var match = html.match(/<img\b[^>]*\bsrc\s*=\s*(["'])(.*?)\1/i) ||
+		html.match(/<img\b[^>]*\bsrc\s*=\s*([^\s>]+)/i);
+	var source = match ? (match[2] || match[1] || "") : "";
+	if (!source) return null;
+
+	source = source.replace(/&amp;/gi, "&").trim();
+	return Helpers.isImageUrl(source) ? source : null;
+};
+
+function hasFilePayload(ev) {
+	var types = ev.dataTransfer && ev.dataTransfer.types;
+	if (!types) return false;
+	try { return Array.prototype.indexOf.call(types, "application/x-lvos-file") !== -1; }
+	catch (ex) { return false; }
+}
+
+function isRealFileDrag(ev) {
+	var types = ev.dataTransfer && ev.dataTransfer.types;
+	if (!types) return false;
+	for (var i = 0; i < types.length; i++)
+		if (String(types[i]).toLowerCase() === "files") return true;
+	return false;
+}
+
+Helpers.hasLvosFilePayload = hasFilePayload;
+Helpers.isRealFileDrag = isRealFileDrag;
+
+Helpers.logDroppedData = function (ev, label) {
+	try {
+		var dt = ev && ev.dataTransfer;
+		console.log("[drop debug]", label || "unknown drop", {
+			types: dt && dt.types ? Array.prototype.slice.call(dt.types) : null,
+			files: dt && dt.files ? Array.prototype.map.call(dt.files, function (f) { return { name: f.name, type: f.type, size: f.size }; }) : null,
+			items: dt && dt.items ? Array.prototype.map.call(dt.items, function (it) { return { kind: it.kind, type: it.type }; }) : null
+		});
+		if (dt && dt.types) {
+			for (var i = 0; i < dt.types.length; i++) {
+				var t = dt.types[i];
+				try { console.log("[drop debug] getData(" + t + "):", dt.getData(t)); }
+				catch (e) { console.log("[drop debug] getData(" + t + ") failed:", e); }
+			}
+		}
+	} catch (e) { console.warn("[drop debug] failed:", e); }
+};
+
 //#endregion
 
 /**
@@ -1523,127 +1646,6 @@ function defaultFileDoubleClick(file) {
 	if (typeof os !== "undefined" && os && typeof os.open === "function") os.open(file);
 }
 
-Helpers.addDesktopFile = function (file, clientX, clientY, onFileClick, onFileDoubleClick, folder) {
-	folder = folder || document.getElementById("desktop-folder");
-	if (!folder || !file) return null;
-	var list = Helpers.createList([{
-		label: typeof file === "string" ? fileNameFromSource(file) : (file.name || "file"),
-		icon: "Assets/icon-192.png",
-		onFileClick: onFileClick,
-		onFileDoubleClick: onFileDoubleClick || defaultFileDoubleClick
-	}]);
-	var element = list.firstChild;
-	if (!element) return null;
-	element.lvFile = file;
-	placeFileElement(element, folder, clientX, clientY);
-	return element;
-};
-
-Helpers.getDesktopFile = function (element) {
-	return element ? element.lvFile : null;
-};
-
-Helpers.getFileExtension = function (value) {
-	var name = "";
-
-	if (typeof value === "string") name = value;
-	else if (value && typeof value === "object") {
-		if (typeof File !== "undefined" && value instanceof File) name = value.name;
-		else if (typeof value.pathname === "string") name = value.pathname;
-		else if (typeof value.href === "string") name = value.href;
-		else if (typeof value.name === "string") name = value.name;
-	}
-
-	if (!name) return "";
-	name = name.split(/[?#]/, 1)[0].replace(/\\/g, "/");
-	name = name.substring(name.lastIndexOf("/") + 1);
-
-	var dot = name.lastIndexOf(".");
-	if (dot <= 0 || dot === name.length - 1) return "";
-	return name.substring(dot + 1).toLowerCase();
-};
-
-Helpers.isImageUrl = function (value) {
-	if (typeof value !== "string") return false;
-	var trimmed = value.trim();
-	if (!trimmed) return false;
-	if (/^data:image\//i.test(trimmed)) return true;
-	return ["jpg", "jpeg", "png", "webp", "gif"].indexOf(Helpers.getFileExtension(trimmed)) !== -1;
-};
-
-Helpers.getImageUrlFromDrop = function (ev) {
-	var dt = ev && ev.dataTransfer;
-	if (!dt || isRealFileDrag(ev) || hasFilePayload(ev)) return null;
-
-	function read(type) {
-		try { return dt.getData(type) || ""; } catch (ex) { return ""; }
-	}
-
-	function firstLine(value) {
-		var line = String(value || "").split(/\r?\n/, 1)[0];
-		return line ? line.trim() : "";
-	}
-
-	var direct = [
-		read("text/x-moz-url"),
-		read("URL"),
-		read("text/uri-list"),
-		read("text/plain"),
-		read("Text")
-	];
-
-	for (var i = 0; i < direct.length; i++) {
-		var candidate = firstLine(direct[i]);
-		if (candidate && Helpers.isImageUrl(candidate)) return candidate;
-	}
-
-	var html = read("text/html");
-	if (!html) return null;
-
-	var match = html.match(/<img\b[^>]*\bsrc\s*=\s*(["'])(.*?)\1/i) ||
-		html.match(/<img\b[^>]*\bsrc\s*=\s*([^\s>]+)/i);
-	var source = match ? (match[2] || match[1] || "") : "";
-	if (!source) return null;
-
-	source = source.replace(/&amp;/gi, "&").trim();
-	return Helpers.isImageUrl(source) ? source : null;
-};
-
-function hasFilePayload(ev) {
-	var types = ev.dataTransfer && ev.dataTransfer.types;
-	if (!types) return false;
-	try { return Array.prototype.indexOf.call(types, "application/x-lvos-file") !== -1; }
-	catch (ex) { return false; }
-}
-
-function isRealFileDrag(ev) {
-	var types = ev.dataTransfer && ev.dataTransfer.types;
-	if (!types) return false;
-	for (var i = 0; i < types.length; i++)
-		if (String(types[i]).toLowerCase() === "files") return true;
-	return false;
-}
-
-Helpers.hasLvosFilePayload = hasFilePayload;
-Helpers.isRealFileDrag = isRealFileDrag;
-
-Helpers.logDroppedData = function (ev, label) {
-	try {
-		var dt = ev && ev.dataTransfer;
-		console.log("[drop debug]", label || "unknown drop", {
-			types: dt && dt.types ? Array.prototype.slice.call(dt.types) : null,
-			files: dt && dt.files ? Array.prototype.map.call(dt.files, function (f) { return { name: f.name, type: f.type, size: f.size }; }) : null,
-			items: dt && dt.items ? Array.prototype.map.call(dt.items, function (it) { return { kind: it.kind, type: it.type }; }) : null
-		});
-		if (dt && dt.types) {
-			for (var i = 0; i < dt.types.length; i++) {
-				var t = dt.types[i];
-				try { console.log("[drop debug] getData(" + t + "):", dt.getData(t)); }
-				catch (e) { console.log("[drop debug] getData(" + t + ") failed:", e); }
-			}
-		}
-	} catch (e) { console.warn("[drop debug] failed:", e); }
-};
 
 window.addEventListener("dragover", function (ev) {
 	if (!hasFilePayload(ev)) return;
