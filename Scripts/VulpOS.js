@@ -22,6 +22,8 @@ function VfsError(code, path) {
 	this.message = code + (path ? ": " + path : "");
 }
 
+//#region Helpers
+
 /** @class */
 function Helpers() {}
 
@@ -359,6 +361,134 @@ Helpers.formatCamelCase = function (text) {
     var result = text.replace(/([A-Z])/g, " $1");
     return result.charAt(0).toUpperCase() + result.slice(1);
 };
+
+
+var fileItemCounter = 0;
+Helpers.dragOrigin = "lvos-" + Date.now() + "-" + Math.floor(Math.random() * 1000000000);
+
+/**
+ * @param {Node | null} element
+ * @returns {HTMLElement | null}
+ */
+function closestFolderContent(element) {
+	while (element && element.nodeType === 1) {
+		var html = /** @type {HTMLElement} */ (element);
+		if (html.classList && html.classList.contains("folder-content")) return html;
+		element = element.parentNode;
+	}
+	return null;
+}
+
+/**
+ * @param {Element | null} element @param {ParentNode} [scope]
+ * @param scope
+ */
+Helpers.selectFileItem = function (element, scope) {
+	var root = scope || closestFolderContent(element) || document;
+	var selected = root.querySelectorAll(".file-item.selected");
+	for (var i = 0; i < selected.length; i++) {
+		var selectedItem = selected[i];
+		if (selectedItem && selectedItem !== element) selectedItem.classList.remove("selected");
+	}
+	if (element) element.classList.add("selected");
+};
+
+/**
+ * @param {DOMRect} rect @param {boolean} additive @param {ParentNode} [scope]
+ * @param additive
+ * @param scope
+ */
+Helpers.selectFileItemsInRect = function (rect, additive, scope) {
+	var items = (scope || document).querySelectorAll(".file-item");
+	for (var i = 0; i < items.length; i++) {
+		var item = items[i];
+		if (!item) continue;
+		var itemRect = item.getBoundingClientRect();
+		var hit = !(itemRect.right < rect.left || itemRect.left > rect.right || itemRect.bottom < rect.top || itemRect.top > rect.bottom);
+		if (hit) item.classList.add("selected");
+		else if (!additive) item.classList.remove("selected");
+	}
+};
+
+/**
+ * Installs the rubber-band selector on a folder view. The listeners live on the
+ * folder's own document so views hosted in frames work the same as the desktop.
+ * @param {HTMLElement} folder
+ */
+Helpers.installFolderSelector = function (folder) {
+	if (!folder || folder.getAttribute("data-file-selector") === "installed") return;
+	folder.setAttribute("data-file-selector", "installed");
+
+	var doc = folder.ownerDocument;
+	var selector = /** @type {HTMLElement} */ (folder.querySelector(".selector") || doc.createElement("div"));
+	var pointer = !!capabilities.supportsPointer;
+	var downEvent = pointer ? "pointerdown" : "mousedown";
+	var moveEvent = pointer ? "pointermove" : "mousemove";
+	var upEvent = pointer ? "pointerup" : "mouseup";
+	var startX = 0;
+	var startY = 0;
+	var additive = false;
+	var dragging = false;
+
+	/** @param {Event} ev */
+	var localPoint = function (ev) {
+		var mouse = /** @type {MouseEvent} */ (ev);
+		var rect = folder.getBoundingClientRect();
+		return { x: mouse.clientX - rect.left, y: mouse.clientY - rect.top };
+	};
+
+	/** @param {Event} ev */
+	var onMove = function (ev) {
+		if (!dragging) return;
+		var mouse = /** @type {MouseEvent} */ (ev);
+		var rect = folder.getBoundingClientRect();
+		var fromX = startX - rect.left;
+		var fromY = startY - rect.top;
+		var toX = mouse.clientX - rect.left;
+		var toY = mouse.clientY - rect.top;
+
+		Helpers.translateElement(selector, Math.min(fromX, toX), Math.min(fromY, toY));
+		selector.style.width = Helpers.toPixels(Math.abs(toX - fromX));
+		selector.style.height = Helpers.toPixels(Math.abs(toY - fromY));
+		Helpers.selectFileItemsInRect(selector.getBoundingClientRect(), additive, folder);
+	};
+
+	var onUp = function () {
+		if (!dragging) return;
+		dragging = false;
+		doc.removeEventListener(moveEvent, onMove, false);
+		doc.removeEventListener(upEvent, onUp, false);
+
+		var dragged = parseFloat(selector.style.width) > 3 || parseFloat(selector.style.height) > 3;
+		if (!dragged) Helpers.selectFileItem(null, folder);
+		if (selector.parentNode) selector.parentNode.removeChild(selector);
+	};
+
+	selector.className = "selector";
+	selector.style.left = "0";
+	selector.style.top = "0";
+
+	folder.addEventListener(downEvent, /** @param {Event} ev */ function (ev) {
+		var mouse = /** @type {MouseEvent} */ (ev);
+		if (mouse.button !== undefined && mouse.button !== 0) return;
+		additive = !!(mouse.shiftKey || mouse.ctrlKey || mouse.metaKey);
+		if (!additive) Helpers.selectFileItem(null, folder);
+		startX = mouse.clientX;
+		startY = mouse.clientY;
+
+		var point = localPoint(mouse);
+		Helpers.translateElement(selector, point.x, point.y);
+		selector.style.width = "0px";
+		selector.style.height = "0px";
+		if (selector.parentNode !== folder) folder.appendChild(selector);
+
+		dragging = true;
+		doc.addEventListener(moveEvent, onMove, false);
+		doc.addEventListener(upEvent, onUp, false);
+	}, false);
+};
+
+//#endregion
 
 /**
  * @class
@@ -1337,130 +1467,6 @@ VulpOS.prototype.pushNotification = function (notification) {
 };
 
 
-var fileItemCounter = 0;
-Helpers.dragOrigin = "lvos-" + Date.now() + "-" + Math.floor(Math.random() * 1000000000);
-
-/**
- * @param {Node | null} element
- * @returns {HTMLElement | null}
- */
-function closestFolderContent(element) {
-	while (element && element.nodeType === 1) {
-		var html = /** @type {HTMLElement} */ (element);
-		if (html.classList && html.classList.contains("folder-content")) return html;
-		element = element.parentNode;
-	}
-	return null;
-}
-
-/**
- * @param {Element | null} element @param {ParentNode} [scope]
- * @param scope
- */
-Helpers.selectFileItem = function (element, scope) {
-	var root = scope || closestFolderContent(element) || document;
-	var selected = root.querySelectorAll(".file-item.selected");
-	for (var i = 0; i < selected.length; i++) {
-		var selectedItem = selected[i];
-		if (selectedItem && selectedItem !== element) selectedItem.classList.remove("selected");
-	}
-	if (element) element.classList.add("selected");
-};
-
-/**
- * @param {DOMRect} rect @param {boolean} additive @param {ParentNode} [scope]
- * @param additive
- * @param scope
- */
-Helpers.selectFileItemsInRect = function (rect, additive, scope) {
-	var items = (scope || document).querySelectorAll(".file-item");
-	for (var i = 0; i < items.length; i++) {
-		var item = items[i];
-		if (!item) continue;
-		var itemRect = item.getBoundingClientRect();
-		var hit = !(itemRect.right < rect.left || itemRect.left > rect.right || itemRect.bottom < rect.top || itemRect.top > rect.bottom);
-		if (hit) item.classList.add("selected");
-		else if (!additive) item.classList.remove("selected");
-	}
-};
-
-/**
- * Installs the rubber-band selector on a folder view. The listeners live on the
- * folder's own document so views hosted in frames work the same as the desktop.
- * @param {HTMLElement} folder
- */
-Helpers.installFolderSelector = function (folder) {
-	if (!folder || folder.getAttribute("data-file-selector") === "installed") return;
-	folder.setAttribute("data-file-selector", "installed");
-
-	var doc = folder.ownerDocument;
-	var selector = /** @type {HTMLElement} */ (folder.querySelector(".selector") || doc.createElement("div"));
-	var pointer = !!capabilities.supportsPointer;
-	var downEvent = pointer ? "pointerdown" : "mousedown";
-	var moveEvent = pointer ? "pointermove" : "mousemove";
-	var upEvent = pointer ? "pointerup" : "mouseup";
-	var startX = 0;
-	var startY = 0;
-	var additive = false;
-	var dragging = false;
-
-	/** @param {Event} ev */
-	var localPoint = function (ev) {
-		var mouse = /** @type {MouseEvent} */ (ev);
-		var rect = folder.getBoundingClientRect();
-		return { x: mouse.clientX - rect.left, y: mouse.clientY - rect.top };
-	};
-
-	/** @param {Event} ev */
-	var onMove = function (ev) {
-		if (!dragging) return;
-		var mouse = /** @type {MouseEvent} */ (ev);
-		var rect = folder.getBoundingClientRect();
-		var fromX = startX - rect.left;
-		var fromY = startY - rect.top;
-		var toX = mouse.clientX - rect.left;
-		var toY = mouse.clientY - rect.top;
-
-		Helpers.translateElement(selector, Math.min(fromX, toX), Math.min(fromY, toY));
-		selector.style.width = Helpers.toPixels(Math.abs(toX - fromX));
-		selector.style.height = Helpers.toPixels(Math.abs(toY - fromY));
-		Helpers.selectFileItemsInRect(selector.getBoundingClientRect(), additive, folder);
-	};
-
-	var onUp = function () {
-		if (!dragging) return;
-		dragging = false;
-		doc.removeEventListener(moveEvent, onMove, false);
-		doc.removeEventListener(upEvent, onUp, false);
-
-		var dragged = parseFloat(selector.style.width) > 3 || parseFloat(selector.style.height) > 3;
-		if (!dragged) Helpers.selectFileItem(null, folder);
-		if (selector.parentNode) selector.parentNode.removeChild(selector);
-	};
-
-	selector.className = "selector";
-	selector.style.left = "0";
-	selector.style.top = "0";
-
-	folder.addEventListener(downEvent, /** @param {Event} ev */ function (ev) {
-		var mouse = /** @type {MouseEvent} */ (ev);
-		if (mouse.button !== undefined && mouse.button !== 0) return;
-		additive = !!(mouse.shiftKey || mouse.ctrlKey || mouse.metaKey);
-		if (!additive) Helpers.selectFileItem(null, folder);
-		startX = mouse.clientX;
-		startY = mouse.clientY;
-
-		var point = localPoint(mouse);
-		Helpers.translateElement(selector, point.x, point.y);
-		selector.style.width = "0px";
-		selector.style.height = "0px";
-		if (selector.parentNode !== folder) folder.appendChild(selector);
-
-		dragging = true;
-		doc.addEventListener(moveEvent, onMove, false);
-		doc.addEventListener(upEvent, onUp, false);
-	}, false);
-};
 
 function dockFileElement(element) {
 	element.classList.remove("placed");
