@@ -309,6 +309,18 @@ function stripHtmlCommentsInDir(dir, skip = new Set(["dev"])) {
 	return count;
 }
 
+function minifyJsOptions(fileName = "") {
+	const legacy = basename(fileName).toLowerCase() === "legacypolyfills.js";
+	return {
+		minify: true,
+		// LegacyPolyfills.js targets old IE (nomodule); optional catch binding
+		// (`catch {}`) is invalid there, so keep ES5-compatible catch syntax.
+		target: legacy ? "es5" : "esnext",
+		legalComments: "none",
+		...(legacy ? { supported: { "optional-catch-binding": false } } : {})
+	};
+}
+
 /** @param {string} dir */
 async function minifyJsFilesInDir(dir) {
 	if (!existsSync(dir)) return 0;
@@ -317,11 +329,7 @@ async function minifyJsFilesInDir(dir) {
 		const full = join(dir, entry.name);
 		if (entry.isDirectory()) count += await minifyJsFilesInDir(full);
 		else if (entry.isFile() && /\.m?js$/i.test(entry.name) && !/\.dist\.js$/i.test(entry.name)) {
-			const result = await esbuild.transform(readFileSync(full, "utf8"), {
-				minify: true,
-				target: "esnext",
-				legalComments: "none"
-			});
+			const result = await esbuild.transform(readFileSync(full, "utf8"), minifyJsOptions(full));
 			writeFileSync(full, result.code);
 			count++;
 		}
@@ -520,12 +528,8 @@ function escapeInlineScript(code) {
 }
 
 /** @param {string} code */
-async function minifyJs(code) {
-	const result = await esbuild.transform(code, {
-		minify: true,
-		target: "esnext",
-		legalComments: "none"
-	});
+async function minifyJs(code, fileName = "") {
+	const result = await esbuild.transform(code, minifyJsOptions(fileName));
 	return escapeInlineScript(result.code);
 }
 
@@ -625,7 +629,7 @@ async function writeUnityPage(dist, modern = false, minify = true) {
 			code = transformJs(code, extra).code;
 		}
 		scripts.push({
-			code: minify ? await minifyJs(code) : escapeInlineScript(code),
+			code: minify ? await minifyJs(code, extra) : escapeInlineScript(code),
 			nomodule: UNITY_NOMODULE_SCRIPTS.includes(extra)
 		});
 	}
