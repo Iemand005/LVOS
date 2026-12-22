@@ -1,11 +1,11 @@
-  // iFrame <-> mainFrame LVMessenger
- // Lasse Lauwerys (c) 2026
+// iFrame <-> mainFrame LVMessenger
+// Lasse Lauwerys (c) 2026
 // 8/1/2024 -> patch 11/1/2024, added origin identifier without CORS -> patch 01/02/2026, don't parse if not a string, did other stuff ya kno -> patch 08/03/2026, remove duplicate function
 
 "use strict";
 
 /** @class */
-function LVMessenger(){}
+function LVMessenger() { }
 
 /**
  * @param {Window | BroadcastChannel} target
@@ -13,8 +13,8 @@ function LVMessenger(){}
  * @param {*} data
  * @param {string} [id]
  */
-LVMessenger.broadcast = function (target, type, data, id){
-	if(target && "JSON" in window) target.postMessage(JSON.stringify({type: type, data: data, id: id}), "*");
+LVMessenger.broadcast = function (target, type, data, id) {
+	if (target && "JSON" in window) target.postMessage(JSON.stringify({ type: type, data: data, id: id }), "*");
 };
 
 /**
@@ -35,7 +35,7 @@ LVMessenger.receive = function (callback, destroyWhenType) {
 					/** @type {Identity} */
 					var identity = { name: "LVOS" };
 					if (ev.source instanceof Window && typeof ev.source.postMessage === "function")
-						LVMessenger.broadcast(ev.source, "identity",  identity);
+						LVMessenger.broadcast(ev.source, "identity", identity);
 					else console.warn("Couldn't send identity request!", ev);
 					break;
 			}
@@ -119,7 +119,7 @@ LVMessenger.broadcastToChild = function (type, iFrame, message) {
 /** @param {()=>void} callback */
 LVMessenger.onHostBeingLVOS = function (callback) {
 	try {
-		LVMessenger.receive(function(type, data) {
+		LVMessenger.receive(function (type, data) {
 			if (type === "identity" && data.name === "LVOS") callback();
 		}, "identity");
 		LVMessenger.broadcastToParent("identify");
@@ -128,8 +128,8 @@ LVMessenger.onHostBeingLVOS = function (callback) {
 	}
 };
 
-LVMessenger.registerThemeChangeHandler = function() {
-	LVMessenger.receive(function(message, data) {
+LVMessenger.registerThemeChangeHandler = function () {
+	LVMessenger.receive(function (message, data) {
 		if (message === "theme")
 			document.body.className = data.className;
 	});
@@ -140,7 +140,7 @@ LVMessenger.registerThemeChangeHandler = function() {
  * @param {string} [source]
  * @returns {HTMLIFrameElement | null}
  */
-LVMessenger.getFrameForSource = function(source) {
+LVMessenger.getFrameForSource = function (source) {
 	if (!source) return null;
 	var wm = window.windowManager;
 	if (wm) {
@@ -158,7 +158,7 @@ LVMessenger.getFrameForSource = function(source) {
  * Put a mobile app frame into fullscreen, keeping the app's fullscreen styling in sync.
  * @param {HTMLIFrameElement} frame
  */
-LVMessenger.fullscreenFrame = function(frame) {
+LVMessenger.fullscreenFrame = function (frame) {
 	if (!frame) return;
 	LVMessenger.broadcastToChild("prepareToLaunchOverlay", frame);
 	try {
@@ -174,9 +174,9 @@ LVMessenger.fullscreenFrame = function(frame) {
 	try {
 		if (typeof frame.requestFullscreen === "function") {
 			var request = frame.requestFullscreen();
-			if (request && typeof request["catch"] === "function") request["catch"](function() {});
+			if (request && typeof request["catch"] === "function") request["catch"](function () { });
 		} else if (typeof frame.msRequestFullscreen === "function") frame.msRequestFullscreen();
-	} catch (ex) {}
+	} catch (ex) { }
 };
 
 function getDialogForSource(source) {
@@ -256,7 +256,7 @@ function messageReceived(type, data, source) {
 				var overlay = Helpers.getOverlay();
 				if (!overlay) break;
 
-				overlay.ontransitionend = function() {
+				overlay.ontransitionend = function () {
 					if (!dialog) return;
 					dialog.messageFrame("prepareToLaunchOverlay");
 					if (dialog.frame) {
@@ -266,7 +266,7 @@ function messageReceived(type, data, source) {
 					}
 					if (!overlay) return;
 					overlay.ontransitionend = null;
-					if (typeof overlay.requestFullscreen === "function") overlay.requestFullscreen()["catch"](function() {});
+					if (typeof overlay.requestFullscreen === "function") overlay.requestFullscreen()["catch"](function () { });
 					if (dialog.body) overlay.appendChild(dialog.body);
 					window.setTimeout(overlay.classList.add.bind(overlay.classList, "shown"), 500);
 				};
@@ -365,15 +365,15 @@ Loader.loadScript = function (url, onLoad) {
 Loader.onLoad = null;
 
 /** @param {(os: VulpOS)=>void} callback */
-Loader.onVulpOS = function(callback) {
-	Loader.onLoad = function() { LVMessenger.get("os", callback); };
+Loader.onVulpOS = function (callback) {
+	Loader.onLoad = function () { LVMessenger.get("os", callback); };
 };
 
 /**
  * Best-effort: inject legacy polyfills for runtimes that clearly need them.
  * This keeps standalone/legacy app pages working even if they forgot the script tag.
  */
-Loader.injectPolyfills = function() {
+Loader.injectPolyfills = function () {
 	var src = (Loader._script && Loader._script.src) || "";
 	var dir = src.substring(0, src.lastIndexOf("/") + 1);
 	var hasPromise = typeof Promise !== "undefined";
@@ -431,7 +431,7 @@ Loader.onReady(function () {
 			Loader.loadScript(scriptDir + "VulpAPI.js", function () {
 				console.log("VulpAPI.js loaded!");
 
-if(Loader.onLoad)			Loader.onLoad();
+				if (Loader.onLoad) Loader.onLoad();
 
 				if (hasTheme) LVMessenger.registerThemeChangeHandler();
 			});
