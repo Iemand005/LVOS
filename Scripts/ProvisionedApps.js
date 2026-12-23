@@ -76,6 +76,7 @@ var applications = [
 	provisionedApp("Photos", "photos", "./Applications/Photos/photos.html", { fileTypes: ["jpg", "jpeg", "png", "webp", "gif"] }),
 	provisionedApp("Frosted Colors", "colors", "Applications/FrostedColours/index.html", { distSrc: "https://iemand005.github.io/FrostedColours", wallpaper: true }),
 	provisionedApp("Galaxy", "galaxy", "Applications/GalaxyWallpaper/index.html", { distSrc: "Applications/GalaxyWallpaper/docs/index.html", altUrls: ["https://iemand005.github.io/GalaxyWallpaper"], wallpaper: true }),
+	provisionedApp("Fluids", "fluids", "https://iemand005.github.io/FluidJS/", { wallpaper: true }),
 	provisionedApp("Calculator", "calculator", "./Applications/Calculator/calculator.html", { minWidth: 180, minHeight: 40 }),
 	provisionedApp("Color Tool", "colortool", "./Applications/ColorTool/colors.html", { minWidth: 180, minHeight: 240 }),
 	provisionedApp("Example", "0", "./example.html"),
