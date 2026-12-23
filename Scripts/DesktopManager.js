@@ -241,7 +241,8 @@ var onLoad = function () {
 			{ name: "Konk", icon: "Assets/icon-192.png"},
 			{ name: "Kink", icon: "Assets/icon-192.png"},
 			{ name: "Kenk", icon: "Assets/icon-192.png"},
-			{ name: "Kank", icon: "Assets/icon-192.png"}
+			{ name: "Kank", icon: "Assets/icon-192.png"},
+			{ name: "Kunk", icon: "Assets/icon-192.png"}
 		]);
 
 	contextMenu = new ContextMenu;
