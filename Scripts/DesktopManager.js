@@ -561,7 +561,7 @@ DesktopManager.prototype.disableExposé = function() {
     this.scrollTabs = null;
     this.desktops = [];
     this.gapDesktop = null;
-    DesktopManager.emitWallpaperEvent("visibility", { active: true, index: 0 });
+    DesktopManager.syncWallpaperVisibility();
 };
 
 /**
@@ -740,24 +740,6 @@ DesktopManager.getWallpaperFrameIn = function (container) {
 	return frame;
 };
 
-/** Emit a wallpaper event to the active desktop's sandboxed wallpaper iframe. */
-DesktopManager.emitWallpaperEvent = function (type, payload) {
-	var frame = null;
-	var dm = window.desktopManager;
-	if (dm && dm.scrollTabs && dm.desktops && dm.desktops.length) {
-		var active = dm.desktops[dm.desktopIndex];
-		if (active) frame = DesktopManager.getWallpaperFrameIn(active.target);
-	}
-	if (!frame) {
-		var wallpaper = DesktopManager.getWallpaper();
-		if (wallpaper) frame = wallpaper.querySelector ? wallpaper.querySelector("iframe, #wallpaper-frame") : null;
-	}
-	if (frame && frame.contentWindow) {
-		console.log("Emitting")
-		try { frame.contentWindow.postMessage(JSON.stringify({ type: "wallpaper-event", data: { event: type, payload: payload } }), "*"); } catch (ex) { }
-	}
-};
-
 /** Tell wallpapers which desktop is active so off-screen ones can pause. */
 DesktopManager.syncWallpaperVisibility = function () {
 	var dm = window.desktopManager;
@@ -769,14 +751,18 @@ DesktopManager.syncWallpaperVisibility = function () {
 		? dm.desktops.map(function (d) { return d && d.target; })
 		: (document.querySelectorAll ? Array.prototype.slice.call(document.querySelectorAll("#window-section, .window-section")) : []);
 	if (!sections || !sections.length) {
-		// No desktop sections (or not initialized) - treat the primary wallpaper as active.
-		DesktopManager.emitWallpaperEvent("visibility", { active: true, index: 0 });
+		var frame0 = DesktopManager.getWallpaperFrameIn(document.getElementById("window-section") || document);
+		if (frame0 && frame0.contentWindow) {
+			try { frame0.contentWindow.postMessage({ type: "os-event", name: "wallpaper-visibility", detail: { active: true, index: 0 } }, "*"); } catch (ex) { }
+		}
 		return;
 	}
 	for (var i = 0; i < sections.length; i++) {
 		var frame = DesktopManager.getWallpaperFrameIn(sections[i]);
 		if (frame && frame.contentWindow) {
-			try { frame.contentWindow.postMessage(JSON.stringify({ type: "wallpaper-event", data: { event: "visibility", payload: { active: i === activeIndex, index: i } } }), "*"); } catch (ex) { }
+			try {
+				frame.contentWindow.postMessage({ type: "os-event", name: "wallpaper-visibility", detail: { active: i === activeIndex, index: i } }, "*");
+			} catch (ex) { }
 		}
 	}
 };
@@ -807,17 +793,38 @@ DesktopManager.prototype.installWallpaperVisibilitySync = function () {
 
 (function () {
 	if (typeof window === "undefined") return;
+
+	function activeWallpaperFrame() {
+		var dm = window.desktopManager;
+		if (dm && dm.scrollTabs && dm.desktops && dm.desktops.length) {
+			var active = dm.desktops[dm.desktopIndex];
+			if (active) return DesktopManager.getWallpaperFrameIn(active.target);
+		}
+		var wallpaper = DesktopManager.getWallpaper();
+		return wallpaper && wallpaper.querySelector ? wallpaper.querySelector("iframe, #wallpaper-frame") : null;
+	}
+
+	function forwardToWallpaper(type, e) {
+		var frame = activeWallpaperFrame();
+		if (!frame || !frame.contentWindow) return;
+		try {
+			frame.contentWindow.postMessage({
+				type: "os-event",
+				name: type,
+				detail: { clientX: e.clientX, clientY: e.clientY, x: e.clientX, y: e.clientY, buttons: e.buttons, button: e.button }
+			}, "*");
+		} catch (ex) { }
+	}
+
 	var downX = 0, downY = 0, moved = false;
-	window.addEventListener("mousedown", function (e) {
-		downX = e.clientX; downY = e.clientY; moved = false;
-	});
+	window.addEventListener("mousedown", function (e) { downX = e.clientX; downY = e.clientY; moved = false; });
 	window.addEventListener("mousemove", function (e) {
 		if (Math.abs(e.clientX - downX) > 5 || Math.abs(e.clientY - downY) > 5) moved = true;
-		DesktopManager.emitWallpaperEvent("mousemove", { x: e.clientX, y: e.clientY, buttons: e.buttons });
+		forwardToWallpaper("mousemove", e);
 	});
 	window.addEventListener("click", function (e) {
 		if (moved) return;
-		DesktopManager.emitWallpaperEvent("click", { x: e.clientX, y: e.clientY });
+		forwardToWallpaper("click", e);
 	});
 })();
 

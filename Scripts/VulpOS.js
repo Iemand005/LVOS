@@ -932,6 +932,31 @@ VulpOS.prototype.unregisterAudioVisualizer = function (callback) {
 /** Alias for registerAudioVisualizer. */
 VulpOS.prototype.onAudioVisualizerData = VulpOS.prototype.registerAudioVisualizer;
 
+/**
+ * Forwarded DOM event subscription on the OS window.
+ * @param {string} type
+ * @param {EventListenerOrEventListenerObject} listener
+ * @param {boolean | AddEventListenerOptions} [options]
+ */
+VulpOS.prototype.addEventListener = function (type, listener, options) {
+	window.addEventListener(type, listener, options);
+};
+
+/**
+ * @param {string} type
+ * @param {EventListenerOrEventListenerObject} listener
+ * @param {boolean | EventListenerOptions} [options]
+ */
+VulpOS.prototype.removeEventListener = function (type, listener, options) {
+	window.removeEventListener(type, listener, options);
+};
+
+// Convenience namespace for wallpaper-related event subscriptions.
+VulpOS.prototype.wallpaper = {
+	addEventListener: function (type, listener, options) { window.addEventListener(type, listener, options); },
+	removeEventListener: function (type, listener, options) { window.removeEventListener(type, listener, options); }
+};
+
 VulpOS.prototype._notifyAudioVisualizerListeners = function (data) {
 	var listeners = this._audioVisualizerListeners.slice();
 	for (var i = 0; i < listeners.length; i++) {
