@@ -146,4 +146,5 @@ and also awwaa h apps should open on th currently open desktop not on the frst o
 make settings app preview awllpapers before applying I'll just want a preview window in the top to not lag too much right? and yeah I alsow ant a sreensaver thing so it must be a ui compiler thing library funciton that can be reused for the screensaver picker as well in tsettings
 
 
-music cake visiluazier seems to crfrees after like idk how long it just hanges idk why
+music cake visiluazier seems to crfrees after like idk how long it just hanges idk why\
+remove dock area i will jsut make a  it a taksbar and a moder modern mac os doc I can do reflections wih the new canvas html in canvas apis real reflections and remvoe the trickerly logoc remnants
