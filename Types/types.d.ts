@@ -83,12 +83,6 @@ type WindowCallback<T=WindowManager> = (this: T, dialog: Dialog, id: string) => 
 
 
 declare global {
-interface HTMLElementEventMap {
-	webkitTransitionEnd: TransitionEvent;
-	webkitAnimationEnd: AnimationEvent;
-	webkitAnimationIteration: AnimationEvent;
-	webkitAnimationStart: AnimationEvent;
-}
 
 interface GraphicsBase {
 	canvas: HTMLCanvasElement;
