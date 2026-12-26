@@ -10,14 +10,15 @@
 	},
 	"js/ts.implicitProjectConfig.strictNullChecks": true,
 	"cSpell.words": [
-		"LVOS",
-		"VulpOS",
-		"Lasse",
-		"Lauwerys",
 		"contenteditable",
 		"devel",
 		"endregion",
-		"lerp"
+		"Lasse",
+		"Lauwerys",
+		"lerp",
+		"LVOS",
+		"Vulp",
+		"VulpOS"
 	],
 	"workbench.colorCustomizations": {
 		"activityBar.activeBackground": "#ca5406",
