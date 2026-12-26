@@ -753,6 +753,7 @@ DesktopManager.emitWallpaperEvent = function (type, payload) {
 		if (wallpaper) frame = wallpaper.querySelector ? wallpaper.querySelector("iframe, #wallpaper-frame") : null;
 	}
 	if (frame && frame.contentWindow) {
+		console.log("Emitting")
 		try { frame.contentWindow.postMessage(JSON.stringify({ type: "wallpaper-event", data: { event: type, payload: payload } }), "*"); } catch (ex) { }
 	}
 };
