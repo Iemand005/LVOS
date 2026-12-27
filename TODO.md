@@ -148,3 +148,8 @@ make settings app preview awllpapers before applying I'll just want a preview wi
 
 music cake visiluazier seems to crfrees after like idk how long it just hanges idk why\
 remove dock area i will jsut make a  it a taksbar and a moder modern mac os doc I can do reflections wih the new canvas html in canvas apis real reflections and remvoe the trickerly logoc remnants
+
+find my other good ideas I forgto wehre I wrote themd ang it
+
+
+uhm unique wallpaper n each desktop yeah
