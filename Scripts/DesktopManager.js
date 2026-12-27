@@ -753,7 +753,7 @@ DesktopManager.syncWallpaperVisibility = function () {
 	if (!sections || !sections.length) {
 		var frame0 = DesktopManager.getWallpaperFrameIn(document.getElementById("window-section") || document);
 		if (frame0 && frame0.contentWindow) {
-			try { frame0.contentWindow.postMessage({ type: "os-event", name: "wallpaper-visibility", detail: { active: true, index: 0 } }, "*"); } catch (ex) { }
+			try { frame0.contentWindow.dispatchEvent(new CustomEvent("wallpaper-visibility", { detail: { active: true, index: 0 } })); } catch (ex) { }
 		}
 		return;
 	}
@@ -761,7 +761,7 @@ DesktopManager.syncWallpaperVisibility = function () {
 		var frame = DesktopManager.getWallpaperFrameIn(sections[i]);
 		if (frame && frame.contentWindow) {
 			try {
-				frame.contentWindow.postMessage({ type: "os-event", name: "wallpaper-visibility", detail: { active: i === activeIndex, index: i } }, "*");
+				frame.contentWindow.dispatchEvent(new CustomEvent("wallpaper-visibility", { detail: { active: i === activeIndex, index: i } }));
 			} catch (ex) { }
 		}
 	}
@@ -790,43 +790,6 @@ DesktopManager.prototype.installWallpaperVisibilitySync = function () {
 	}
 	setTimeout(sync, 0);
 };
-
-(function () {
-	if (typeof window === "undefined") return;
-
-	function activeWallpaperFrame() {
-		var dm = window.desktopManager;
-		if (dm && dm.scrollTabs && dm.desktops && dm.desktops.length) {
-			var active = dm.desktops[dm.desktopIndex];
-			if (active) return DesktopManager.getWallpaperFrameIn(active.target);
-		}
-		var wallpaper = DesktopManager.getWallpaper();
-		return wallpaper && wallpaper.querySelector ? wallpaper.querySelector("iframe, #wallpaper-frame") : null;
-	}
-
-	function forwardToWallpaper(type, e) {
-		var frame = activeWallpaperFrame();
-		if (!frame || !frame.contentWindow) return;
-		try {
-			frame.contentWindow.postMessage({
-				type: "os-event",
-				name: type,
-				detail: { clientX: e.clientX, clientY: e.clientY, x: e.clientX, y: e.clientY, buttons: e.buttons, button: e.button }
-			}, "*");
-		} catch (ex) { }
-	}
-
-	var downX = 0, downY = 0, moved = false;
-	window.addEventListener("mousedown", function (e) { downX = e.clientX; downY = e.clientY; moved = false; });
-	window.addEventListener("mousemove", function (e) {
-		if (Math.abs(e.clientX - downX) > 5 || Math.abs(e.clientY - downY) > 5) moved = true;
-		forwardToWallpaper("mousemove", e);
-	});
-	window.addEventListener("click", function (e) {
-		if (moved) return;
-		forwardToWallpaper("click", e);
-	});
-})();
 
 /**
  * @param {string} url
