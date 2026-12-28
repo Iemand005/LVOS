@@ -379,6 +379,12 @@ WindowManager.prototype.openApp = function (application) {
 	if (!dialog) return null;
 	if (!multiple && !existing) this.loadState(dialog);
 
+	if (existing && window.desktopManager) {
+		var current = window.desktopManager.currentDesktop;
+		if (current && current.target && dialog.target.parentNode !== current.target)
+			dialog.moveToDesktop(window.desktopManager.desktopIndex);
+	}
+
 	if (dialog.isOpen && dialog._stateOpen !== false) {
 		dialog.activate();
 		dialog.setZ();
@@ -2996,7 +3002,8 @@ Dialog.prototype.getElementById = function(id) {
 	return frame && frame.contentDocument && frame.contentDocument.getElementById(id);
 };
 Dialog.prototype.insertIntoDOM = function() {
-	var container = document.getElementById("window-section");
+	var desktop = window.desktopManager && window.desktopManager.currentDesktop;
+	var container = (desktop && desktop.target) || document.getElementById("window-section");
 	if (container) container.appendChild(this.target);
 	this.attachWindowTarget();
 };
