@@ -722,9 +722,11 @@ DesktopManager.prototype.removeDesktop = function(index) {
 			if (!windowManager.windows.hasOwnProperty(id)) continue;
 			var w = windowManager.windows[id];
 			if (w && w.desktopIndex === removeIndex) {
-				desktop.target.removeChild(w.target);
+				if (w.target && w.target.parentNode === desktop.target) desktop.target.removeChild(w.target);
 				main.target.appendChild(w.target);
 				w.desktopIndex = 0;
+			} else if (w && typeof w.desktopIndex === "number" && w.desktopIndex > removeIndex) {
+				w.desktopIndex--;
 			}
 		}
 		// Also move any remaining window DOM nodes that might not be in the registry.
