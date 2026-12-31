@@ -542,6 +542,19 @@ WindowManager.prototype.focusDialog = function(dialog) {
 		this.focusedDialog.target.removeAttribute("focus");
 	dialog.target.setAttribute("focus", String(true));
 	this.focusedDialog = dialog;
+	this.syncTaskbarState();
+};
+
+WindowManager.prototype.syncTaskbarState = function() {
+	var activeId = this.focusedDialog && this.focusedDialog.id;
+	for (var id in this._windows) {
+		if (!Object.prototype.hasOwnProperty.call(this._windows, id)) continue;
+		var dialog = this._windows[id];
+		if (!dialog || !dialog._taskbarButton) continue;
+		var isActive = dialog.isOpen && !dialog.minimized && dialog.id === activeId;
+		dialog._taskbarButton.classList.toggle("active", !!isActive);
+		dialog._taskbarButton.classList.toggle("minimized", !!dialog.minimized);
+	}
 };
 
 WindowManager.prototype.initializeDialogs = function() {

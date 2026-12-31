@@ -160,3 +160,5 @@ I can also do windows style like embedding of uh apps in a folder like IShellVie
 
 A taskmanager that can show what apps are open and stuff wsttas baout the website!/
 and a trash folder thing feat
+
+And of course a BIG feature is the QuickLook API
