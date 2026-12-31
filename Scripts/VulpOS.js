@@ -981,8 +981,10 @@ VulpOS.prototype._initFileSystem = function () {
 			}), function () {
 				fs.mkdirp("/home/Desktop", function () {
 					fs.bind("/apps", "/home/Desktop/Applications", function () {
-						if (typeof window !== "undefined" && window.desktopManager && typeof window.desktopManager.populateDesktopShortcuts === "function")
-							window.desktopManager.populateDesktopShortcuts();
+						fs.bind("/apps/settings.app", "/home/Desktop/settings.app", function () {
+							if (typeof window !== "undefined" && window.desktopManager && typeof window.desktopManager.populateDesktopShortcuts === "function")
+								window.desktopManager.populateDesktopShortcuts();
+						});
 					});
 				});
 			});
@@ -998,8 +1000,10 @@ VulpOS.prototype._initFileSystem = function () {
 			fs.mount("/home", driver, function () {
 				fs.mkdirp("/home/Desktop", function () {
 					fs.bind("/apps", "/home/Desktop/Applications", function () {
-						if (typeof window !== "undefined" && window.desktopManager && typeof window.desktopManager.populateDesktopShortcuts === "function")
-							window.desktopManager.populateDesktopShortcuts();
+						fs.bind("/apps/settings.app", "/home/Desktop/settings.app", function () {
+							if (typeof window !== "undefined" && window.desktopManager && typeof window.desktopManager.populateDesktopShortcuts === "function")
+								window.desktopManager.populateDesktopShortcuts();
+						});
 					});
 				});
 			});

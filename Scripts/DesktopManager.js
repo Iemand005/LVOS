@@ -726,6 +726,11 @@ DesktopManager.prototype.populateDesktopShortcuts = function () {
 				icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path fill='%23f4c542' d='M3 11h15l4 5h23v25H3z'/></svg>",
 				file: "/home/Desktop/Applications",
 				onFileDoubleClick: function () { os.openFile("/home/Desktop/Applications", null, function () {}); }
+			}, {
+				name: "Settings App",
+				icon: "Assets/icon-192.png",
+				file: "/apps/settings.app",
+				onFileDoubleClick: function () { os.openFile("/apps/settings.app", null, function () {}); }
 			}]);
 			return;
 		}

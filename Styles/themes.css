@@ -133,10 +133,15 @@ body {
 	background-color: transparent !important;
 }
 
+.windows #dockapplist,
+.windows-10 #launchpad {
+	background: rgba(13, 13, 13, 0.47);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+}
+
 .windows #dockapplist {
 	width: 100%;
-    background: rgba(13, 13, 13, 0.47);
-    backdrop-filter: blur(10px);
 
 	transform: none;
 	-webkit-transform: none;
@@ -440,9 +445,6 @@ button {
 	left: 0;
 	padding: 0;
 	margin: 0;
-	background: rgba(23, 23, 23, 0.92);
-	backdrop-filter: blur(30px) saturate(150%);
-	-webkit-backdrop-filter: blur(30px) saturate(150%);
 	border: 1px solid rgba(255, 255, 255, 0.08);
 	border-bottom: none;
 	border-left: none;
