@@ -1844,7 +1844,14 @@ Dialog.prototype.toggleOpen = function (forceOpen, kill) {
 		if (opened) {
 			self.reportState();
 			windowManager.notifyExtensions("onWindowOpen", self);
-		} else windowManager.notifyExtensions("onWindowClose", self);
+		} else {
+			if (windowManager && windowManager.focusedDialog === self) {
+				windowManager.focusedDialog = null;
+				if (self.target) self.target.removeAttribute("focus");
+			}
+			if (windowManager) windowManager.syncTaskbarState();
+			windowManager.notifyExtensions("onWindowClose", self);
+		}
 	}, function (opening) {
 		self._stateOpen = opening;
 		if (opening) self.activate();

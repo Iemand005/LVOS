@@ -90,15 +90,9 @@ I want an alt tab menu that lets me cycle betewen open tabs.
 
 Searhc feature for the start menu.
 
-can the start menu hve a power button that lets you reboot aka just refresh the page?
-
 clock app can be turned into an actual clock. Clicking the clock on taskbar can open the clock app.
 
-I want date view for the clock on the ttaskbar so it can also whos show the curreent date not just the time. 
-
-the currently focused tab i mean currently focused app should show in the taskbar with an underline or anything to indicate what app is focused on. 
-
-Minimize button should be added, currently the minimize button is the popout button, a new button must be added which as click action does the popup feature, the minimize button must actually minimize the app so it stays in the taskbar visible but hides on sfcreen.
+I want date view for the clock on the ttaskbar so it can also whos show the curreent date not just the time.
 
 I want a view transiton animation to happen when opening an image file, so that the image of the thumbnail (yes I want image files to have thumbail previews) the file manager app should have a preview handler API. Opening an image file with the images app shoudl trigger a fview transition so that the image thumbnail image enlargens into the photos app with a custom open ainimation.
 

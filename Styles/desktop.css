@@ -540,6 +540,26 @@ aside#charms.open {
 	-webkit-transform: translateX(-50%) translateY(-50%);
 }
 
+#dockapplist > button {
+	position: relative;
+}
+
+#dockapplist > button.active::after {
+	content: "";
+	position: absolute;
+	left: 20%;
+	right: 20%;
+	bottom: 2px;
+	height: 3px;
+	border-radius: 2px;
+	background: currentColor;
+	opacity: 0.9;
+}
+
+#dockapplist > button.minimized {
+	opacity: 0.6;
+}
+
 #clock {
 	position: absolute;
 	right: 10px;

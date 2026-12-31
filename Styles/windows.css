@@ -399,6 +399,13 @@ article, .article {
 	display: none !important;
 }
 
+.window.minimized {
+	opacity: 0;
+	pointer-events: none !important;
+	transform: scale(0.96) translateY(8px);
+	transition: opacity 160ms ease, transform 160ms ease;
+}
+
 .window:not(.open), .window:not(.open) > content, .window:not(.open) > div,
 .window:not(.open) > content > article, .window:not(.open) > content > article *,
 .window:not(.open), .window:not(.open) > .content, .window:not(.open) > div,
