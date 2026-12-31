@@ -117,6 +117,13 @@ type Flags = Record<string, any> & {
 
 type SnapZone = SnapType | "";
 
+/** @typedef {"input" | "return" | "log" | "warn" | "error"} ConsoleOutputType */
+/**
+ * @typedef ConsoleOutput
+ * @prop {ConsoleOutputType} type
+ * @prop {any[]} data
+ */
+
 type NoArgHook = (this: Extension) => void;
 type DialogHook = (this: Extension, dialog: Dialog) => void;
 type WindowDragStartHook = (this: Extension, dialog: Dialog, direction: number, isTouch: boolean) => void;
