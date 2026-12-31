@@ -107,6 +107,10 @@ LVMessenger.registerFileOpenHandler = function (callback) {
 	return LVMessenger.callParent("register-file-handler", { callback: callback }) === true;
 };
 
+LVMessenger.pushNotification = function (message) {
+	return LVMessenger.callParent("push-notification", message);
+};
+
 /**
  * @param {MessageType} type
  * @param {HTMLIFrameElement} iFrame
@@ -215,6 +219,18 @@ function messageReceived(type, data, source) {
 		dialog.resizeBody(data.width, data.height);
 
 	switch (type) {
+		case "push-notification":
+		case "notify":
+			if (window.os && typeof window.os.pushNotification === "function") {
+				var sourceApp = dialog && dialog.application;
+				if (!sourceApp && typeof window.mobileFrameManager !== "undefined" && window.mobileFrameManager && typeof window.mobileFrameManager.getActiveId === "function") {
+					var activeAppId = window.mobileFrameManager.getActiveId();
+					if (activeAppId && typeof appManager !== "undefined" && appManager && typeof appManager.getApp === "function")
+						sourceApp = appManager.getApp(activeAppId);
+				}
+				return window.os.pushNotification(data, sourceApp || null);
+			}
+			return false;
 		case "register-file-handler":
 			if (!dialog || !data || typeof data.callback !== "function") return false;
 			dialog.fileOpenHandler = data.callback;

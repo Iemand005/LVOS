@@ -1667,6 +1667,9 @@ VulpOS.prototype.pushNotification = function (notification, appHint) {
 		icon.style.imageRendering = "pixelated";
 	}
 	icon.alt = "";
+	icon.onerror = function () {
+		if (icon.src.indexOf("Assets/icon-192.png") === -1) icon.src = "Assets/icon-192.png";
+	};
 	icon.src = iconUrl;
 	toast.appendChild(icon);
 
