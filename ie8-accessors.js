@@ -109,7 +109,7 @@ function collectInfo(sourceFile) {
 		if (isObjectCall(node, "defineProperty")) {
 			const call = /** @type {ts.CallExpression} */ (node);
 			if (call.arguments.length >= 3 && descriptorHasAccessor(call.arguments[2])) {
-				const key = getPropertyName(/** @type {ts.PropertyName} */ (call.arguments[1]));
+				const key = getPropertyName(/** @type {ts.PropertyName} */(call.arguments[1]));
 				if (key !== null) accessorNames.add(key);
 			}
 		}

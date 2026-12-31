@@ -17,6 +17,7 @@ try {
 	hasLocalStorage = typeof localStorage !== "undefined";
 } catch (ex) {
 	hasLocalStorage = false;
+	console.log(ex);
 }
 
 if (!hasLocalStorage) canSave = false;
