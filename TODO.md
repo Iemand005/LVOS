@@ -153,3 +153,10 @@ find my other good ideas I forgto wehre I wrote themd ang it
 
 
 uhm unique wallpaper n each desktop yeah
+
+
+Workspacese - store the arrangements of everything to the VFS as a json file. allow switching between them. settings + windows are stored.
+
+In-OS App SDK with monaco and typescript language server!
+
+ooh shared desktops through LAN omg imagine having shared desktop and being able to see each other's mice over IP or LAN!yesss and the window moves and stuff can reuse the exteising broadcasting infrastructure! just broatcast mouse ptrs as well!
