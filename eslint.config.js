@@ -19,7 +19,6 @@ export default defineConfig(
 				Vector: "writable",
 				LVMessenger: "writable",
 				ClickOffset: "writable",
-				lerp: "writable",
 				windowManager: "readonly",
 				appManager: "readonly",
 				setTheme: "writable",
