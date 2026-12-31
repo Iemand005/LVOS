@@ -2,17 +2,21 @@
 var HOME_URL = "https://www.google.com/webhp?igu=1";
 
 var browserWindow = (window.windows && window.windows.browser) ? window.windows.browser : null;
-var browser = browserWindow ? browserWindow.target : document.body;
 var browserform = document.getElementById("browserform");
-var browserframe = document.getElementById("browserframe");
 var addressInput = document.getElementById("browseraddress");
-var tabTitle = document.getElementById("tabtitle");
+var tabsContainer = document.getElementById("browsertabs");
+var framesContainer = document.getElementById("browserframes");
 
 var backBtn = document.getElementById("btn-back");
 var forwardBtn = document.getElementById("btn-forward");
 var reloadBtn = document.getElementById("btn-reload");
 var homeBtn = document.getElementById("btn-home");
 var externalBtn = document.getElementById("btn-open-external");
+var newTabBtn = document.getElementById("btn-newtab");
+
+var tabs = [];
+var activeTabId = null;
+var tabCounter = 0;
 
 function isBrowserAppUrl(href) {
     return typeof href === "string" && href.indexOf("Applications/Browser/") !== -1;
@@ -30,9 +34,8 @@ function normalizeUrl(input) {
     var url = (input || "").trim();
     if (!url) return HOME_URL;
 
-    // If it looks like a search query (no dot and no scheme), send to Google.
     var hasScheme = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url);
-    var looksLikeHost = url.indexOf(".") !== -1 || url.indexOf("localhost") === 0 || url.indexOf(":/") !== -1;
+    var looksLikeHost = url.indexOf(".") !== -1 || url.indexOf("localhost") === 0 || url.indexOf(":/") !== -1 || url.indexOf(":") === 0;
     if (!hasScheme && !looksLikeHost) {
         return "https://www.google.com/search?igu=1&q=" + encodeURIComponent(url);
     }
@@ -47,38 +50,65 @@ function getDisplayTitle(urlString) {
     try {
         var u = new URL(urlString, window.location.href);
         if (isBrowserAppUrl(u.href)) return "New Tab";
+        if (u.hostname === "www.google.com" && (u.pathname === "/webhp" || u.pathname === "/search")) return "Google";
         return u.hostname || "New Tab";
     } catch (e) {
         return "New Tab";
     }
 }
 
-function setAddress(urlString) {
-    if (!addressInput) return;
+function getDisplayUrl(urlString) {
     try {
         var u = new URL(urlString, window.location.href);
-        if (isBrowserAppUrl(u.href)) {
-            addressInput.value = "";
-            return;
-        }
-        addressInput.value = u.href;
+        if (isBrowserAppUrl(u.href)) return "";
+        return u.href;
     } catch (e) {
-        addressInput.value = urlString || "";
+        return urlString || "";
     }
 }
 
-function updateTab(urlString) {
-    if (tabTitle) tabTitle.textContent = getDisplayTitle(urlString);
-    setAddress(urlString);
+function getActiveTab() {
+    for (var i = 0; i < tabs.length; i++) {
+        if (tabs[i].id === activeTabId) return tabs[i];
+    }
+    return null;
 }
 
-function navigate(input) {
+function updateAddressBar(tab) {
+    if (!addressInput) return;
+    addressInput.value = tab ? getDisplayUrl(tab.url) : "";
+}
+
+function updateTabElement(tab) {
+    if (!tab || !tab.tabEl) return;
+    var titleEl = tab.tabEl.querySelector(".browser-tab-title");
+    if (titleEl) titleEl.textContent = tab.title || "New Tab";
+    tab.tabEl.title = tab.title || "New Tab";
+}
+
+function setActiveTab(id) {
+    activeTabId = id;
+    for (var i = 0; i < tabs.length; i++) {
+        var tab = tabs[i];
+        var isActive = tab.id === id;
+        if (tab.tabEl) {
+            if (isActive) tab.tabEl.classList.add("active");
+            else tab.tabEl.classList.remove("active");
+        }
+        if (tab.iframeEl) {
+            tab.iframeEl.style.display = isActive ? "block" : "none";
+        }
+    }
+    updateAddressBar(getActiveTab());
+}
+
+function navigateTab(tab, input) {
+    if (!tab) return;
     var target = normalizeUrl(input);
     var url;
     try {
         url = new URL(target);
     } catch (e) {
-        // Fallback: treat as search
         url = new URL("https://www.google.com/search?igu=1&q=" + encodeURIComponent(String(input || "")));
     }
 
@@ -96,24 +126,141 @@ function navigate(input) {
         // ignore and continue with normal navigation
     }
 
-    browserframe.src = url.href;
-    updateTab(url.href);
+    tab.url = url.href;
+    tab.title = getDisplayTitle(url.href);
+    updateTabElement(tab);
+    if (tab.iframeEl) tab.iframeEl.src = url.href;
+    if (tab.id === activeTabId) updateAddressBar(tab);
+}
+
+function closeTab(id) {
+    var index = -1;
+    for (var i = 0; i < tabs.length; i++) {
+        if (tabs[i].id === id) { index = i; break; }
+    }
+    if (index === -1) return;
+
+    var tab = tabs[index];
+    var wasActive = tab.id === activeTabId;
+
+    if (tab.iframeEl && tab.iframeEl.parentNode) tab.iframeEl.parentNode.removeChild(tab.iframeEl);
+    if (tab.tabEl && tab.tabEl.parentNode) tab.tabEl.parentNode.removeChild(tab.tabEl);
+    tabs.splice(index, 1);
+
+    if (!tabs.length) {
+        createTab(HOME_URL, true);
+        return;
+    }
+
+    if (wasActive) {
+        var next = tabs[index] || tabs[index - 1] || tabs[0];
+        setActiveTab(next.id);
+    }
+}
+
+function createTab(url, makeActive) {
+    tabCounter += 1;
+    var id = "tab-" + tabCounter + "-" + Date.now();
+    var initialUrl = normalizeUrl(url || HOME_URL);
+
+    var tabEl = document.createElement("div");
+    tabEl.className = "browser-tab";
+    tabEl.setAttribute("role", "button");
+    tabEl.setAttribute("tabindex", "0");
+
+    var icon = document.createElement("span");
+    icon.className = "browser-tab-favicon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/><ellipse cx="8" cy="8" rx="2.8" ry="6.5" fill="none" stroke="currentColor" stroke-width="1"/><line x1="1.5" y1="8" x2="14.5" y2="8" stroke="currentColor" stroke-width="1"/></svg>';
+
+    var title = document.createElement("span");
+    title.className = "browser-tab-title";
+    title.textContent = "New Tab";
+
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "tab-close";
+    closeBtn.title = "Close tab";
+    closeBtn.setAttribute("aria-label", "Close tab");
+    closeBtn.innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 4l8 8M12 4 4 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+
+    tabEl.appendChild(icon);
+    tabEl.appendChild(title);
+    tabEl.appendChild(closeBtn);
+
+    var iframeEl = document.createElement("iframe");
+    iframeEl.className = "browser-frame";
+    iframeEl.setAttribute("title", "Browser content");
+    iframeEl.setAttribute("allow", "fullscreen; clipboard-read; clipboard-write");
+    iframeEl.src = initialUrl;
+
+    var tab = {
+        id: id,
+        url: initialUrl,
+        title: getDisplayTitle(initialUrl),
+        tabEl: tabEl,
+        iframeEl: iframeEl
+    };
+
+    tabEl.addEventListener("click", function (e) {
+        if (e.target && e.target.closest && e.target.closest(".tab-close")) return;
+        setActiveTab(tab.id);
+    });
+    tabEl.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setActiveTab(tab.id);
+        }
+    });
+    closeBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        closeTab(tab.id);
+    });
+
+    iframeEl.addEventListener("load", function () {
+        // Cross-origin pages can't be inspected; keep the last known navigated URL/title.
+        tab.title = getDisplayTitle(tab.url);
+        updateTabElement(tab);
+        if (tab.id === activeTabId) updateAddressBar(tab);
+    });
+
+    tabsContainer.appendChild(tabEl);
+    framesContainer.appendChild(iframeEl);
+    tabs.push(tab);
+    updateTabElement(tab);
+
+    if (makeActive || !activeTabId) {
+        setActiveTab(tab.id);
+    } else {
+        iframeEl.style.display = "none";
+    }
+
+    return tab;
+}
+
+function navigateActive(input) {
+    var tab = getActiveTab();
+    if (!tab) {
+        tab = createTab(HOME_URL, true);
+    }
+    navigateTab(tab, input);
 }
 
 if (browserform) {
     browserform.addEventListener("submit", function (event) {
         event.preventDefault();
         var value = addressInput ? addressInput.value : "";
-        navigate(value);
+        navigateActive(value);
     });
 }
 
 if (backBtn) {
     backBtn.addEventListener("click", function () {
+        var tab = getActiveTab();
+        if (!tab || !tab.iframeEl) return;
         try {
-            browserframe.contentWindow.history.back();
+            tab.iframeEl.contentWindow.history.back();
         } catch (e) {
-            // Cross-origin history access can fail in some contexts; ignore.
             console.warn("Back navigation unavailable:", e.message);
         }
     });
@@ -121,8 +268,10 @@ if (backBtn) {
 
 if (forwardBtn) {
     forwardBtn.addEventListener("click", function () {
+        var tab = getActiveTab();
+        if (!tab || !tab.iframeEl) return;
         try {
-            browserframe.contentWindow.history.forward();
+            tab.iframeEl.contentWindow.history.forward();
         } catch (e) {
             console.warn("Forward navigation unavailable:", e.message);
         }
@@ -131,49 +280,40 @@ if (forwardBtn) {
 
 if (reloadBtn) {
     reloadBtn.addEventListener("click", function () {
+        var tab = getActiveTab();
+        if (!tab || !tab.iframeEl) return;
         try {
-            browserframe.contentWindow.location.reload();
+            tab.iframeEl.contentWindow.location.reload();
         } catch (e) {
-            // Cross-origin reload fallback
-            if (browserframe.src) browserframe.src = browserframe.src;
+            if (tab.iframeEl.src) tab.iframeEl.src = tab.iframeEl.src;
         }
     });
 }
 
 if (homeBtn) {
     homeBtn.addEventListener("click", function () {
-        navigate(HOME_URL);
+        navigateActive(HOME_URL);
     });
 }
 
 if (externalBtn) {
     externalBtn.addEventListener("click", function () {
-        var current = (addressInput && addressInput.value) ? addressInput.value : HOME_URL;
-        var target = normalizeUrl(current);
-        window.open(target, "_blank");
+        var tab = getActiveTab();
+        var current = (tab && tab.url) ? tab.url : ((addressInput && addressInput.value) ? addressInput.value : HOME_URL);
+        window.open(normalizeUrl(current), "_blank");
     });
 }
 
-// When the iframe loads, update the tab/address to the known src (cross-origin prevents reading location).
-if (browserframe) {
-    browserframe.addEventListener("load", function () {
-        var current = browserframe.getAttribute("src") || HOME_URL;
-        // Don't show internal error page URL as a "normal" address unless that's what we navigated to.
-        updateTab(current);
-    });
-}
-
-// Initial navigation/state.
-(function initBrowser() {
-    var initial = HOME_URL;
-    if (browserframe) {
-        var existing = browserframe.getAttribute("src");
-        // If the HTML already points at home, keep it; otherwise force home.
-        if (!existing || isBrowserAppUrl(existing) || existing === "about:blank") {
-            browserframe.src = initial;
-        } else {
-            initial = existing;
+if (newTabBtn) {
+    newTabBtn.addEventListener("click", function () {
+        var tab = createTab(HOME_URL, true);
+        if (addressInput) {
+            addressInput.focus();
+            addressInput.select();
         }
-    }
-    updateTab(initial);
-})();
+        return tab;
+    });
+}
+
+// Initial tab.
+createTab(HOME_URL, true);
