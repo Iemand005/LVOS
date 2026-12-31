@@ -754,6 +754,32 @@ time {
 	overflow: hidden;
 }
 
+.desktop-controls {
+	display: flex;
+	gap: 6px;
+	flex: 0 0 auto;
+	margin-left: auto;
+	padding: 4px;
+	align-items: center;
+}
+
+.desktop-control-button {
+	width: 32px;
+	height: 32px;
+	min-width: 32px;
+	flex: 0 0 32px;
+	padding: 0;
+	line-height: 1;
+	font-size: 20px;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.desktop-control-button:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
 time span {
 	transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
 	will-change: transform;
