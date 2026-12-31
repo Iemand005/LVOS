@@ -4,7 +4,12 @@
 	"description": "Open VulpOS in the browser sidebar.",
 	"version": "1.0.0",
 	"action": {
-		"default_title": "Open VulpOS"
+		"default_icon": "icon.png",
+		"default_title": "VulpOS"
+	},
+	"icons": {
+		"48": "icon.png",
+		"128": "icon.png"
 	},
 	"background": {
 		"service_worker": "bg.js",
@@ -17,6 +22,7 @@
 	},
 	"sidebar_action": {
 		"default_panel": "panel.html",
+		"default_icon": "icon.png",
 		"default_title": "VulpOS",
 		"open_at_install": false
 	},
