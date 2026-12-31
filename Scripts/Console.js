@@ -1,12 +1,6 @@
 
 var bindConsole = false; // TODO: Before you turn back on console please look ingo requestAnimationFrame or requestIdleCallback because this causes intense slowdown of mouse event handles and everythng that logs is really really slow. put it in arrays and batch rpocess later async!!
 
-/** @typedef {"input" | "return" | "log" | "warn" | "error"} ConsoleOutputType */
-/**
- * @typedef ConsoleOutput
- * @prop {ConsoleOutputType} type
- * @prop {any[]} data
- */
 
 var ConsoleOutType = {
 	Input: -1,
