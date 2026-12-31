@@ -1,12 +1,3 @@
-/* AppRegistry - Lightweight app registry for VulpOS and VulpOS Mobile.
-   Provides app registration, iteration, and persistence
-   without the full WindowManager/Dialog desktop scaffolding.
-
-   Save and load are intentionally separate from adding:
-	 addApp(app)  - adds to registry only, no localStorage
-	 saveApp(app) - persists one app to localStorage only
-	 loadApps()   - loads from localStorage into registry only
-*/
 
 var canSave = true;
 var hasLocalStorage = false;
