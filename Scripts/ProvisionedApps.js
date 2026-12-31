@@ -135,7 +135,6 @@ var applications = [
 	provisionedApp("Conway", "conway", "./Games/Conway/index.html", { classes: ["rounded-corners"] }),
 	provisionedApp("Velocities", "velocities", "./Applications/Velocities/index.html", { moveEvents: true }),
 	provisionedApp("Minesweeper", "minesweeper", "./Games/Minesweeper/index.html", { resizable: false, scroll: false }),
-	provisionedApp("Chess", "chess", "./Games/Chess/index.html", { hidden: true }),
 	provisionedApp("Tetris", "tetris", "./Games/Tetris/tetris.html", { hidden: true }),
 	provisionedApp("Sudoku", "sudoku", "./Games/Sudoku/sudoku.html", { hidden: true }),
 	provisionedApp("Clicker", "clicker", "./Games/ChoccyClicker/clicker.html", { hidden: true }),
