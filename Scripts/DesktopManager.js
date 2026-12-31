@@ -646,6 +646,52 @@ DesktopManager.prototype.disableExposé = function() {
     DesktopManager.syncWallpaperVisibility();
 };
 
+DesktopManager.prototype.installDesktopControls = function() {
+	if (!this.scrollTabs || !this.scrollTabs.buttonHeader || this._desktopControls) return;
+	var self = this;
+	var controls = document.createElement("div");
+	controls.className = "desktop-controls";
+
+	var addBtn = document.createElement("button");
+	addBtn.type = "button";
+	addBtn.className = "desktop-control-button desktop-add";
+	addBtn.textContent = "+";
+	addBtn.title = "Add desktop";
+	addBtn.setAttribute("aria-label", "Add desktop");
+	addBtn.addEventListener("click", function(e) {
+		e.preventDefault();
+		e.stopPropagation();
+		self.addDesktop();
+		self.saveDesktopCount();
+		self.updateDesktopControls();
+		if (window.os && window.os._layoutReady) self.populateDesktopShortcuts();
+	}, false);
+
+	var removeBtn = document.createElement("button");
+	removeBtn.type = "button";
+	removeBtn.className = "desktop-control-button desktop-remove";
+	removeBtn.textContent = "−";
+	removeBtn.title = "Remove desktop";
+	removeBtn.setAttribute("aria-label", "Remove desktop");
+	removeBtn.addEventListener("click", function(e) {
+		e.preventDefault();
+		e.stopPropagation();
+		self.removeDesktop();
+	}, false);
+
+	controls.appendChild(addBtn);
+	controls.appendChild(removeBtn);
+	this.scrollTabs.buttonHeader.appendChild(controls);
+	this._desktopControls = controls;
+	this._addDesktopButton = addBtn;
+	this._removeDesktopButton = removeBtn;
+};
+
+DesktopManager.prototype.updateDesktopControls = function() {
+	var count = this.desktops ? this.desktops.length : 0;
+	if (this._removeDesktopButton) this._removeDesktopButton.disabled = count <= 1;
+};
+
 /**
  * @param {string} [name] @param {HTMLElement} [desktopElement]
  * @param desktopElement
@@ -653,10 +699,60 @@ DesktopManager.prototype.disableExposé = function() {
 DesktopManager.prototype.addDesktop = function(name, desktopElement) {
     if (!this.scrollTabs) return;
     var desktop = new Desktop(name || "Desktop " + (this.desktops.length + 1), desktopElement);
-    this.scrollTabs.addTab(desktop.target);
+    this.scrollTabs.addTab(desktop.target, desktop.name);
     this.desktops.push(desktop);
 
     this.addOrMoveDesktopGap();
+};
+
+/** Remove a desktop (defaults to the last one). The main desktop cannot be removed. */
+DesktopManager.prototype.removeDesktop = function(index) {
+	if (!this.scrollTabs || !this.desktops || this.desktops.length <= 1) return;
+	var removeIndex = typeof index === "number" ? index : this.desktops.length - 1;
+	if (removeIndex <= 0 || removeIndex >= this.desktops.length) removeIndex = this.desktops.length - 1;
+	if (removeIndex <= 0) return; // never remove main
+
+	var desktop = this.desktops[removeIndex];
+	if (!desktop) return;
+
+	// Move any windows on this desktop to the main desktop so they aren't lost.
+	var main = this.desktops[0];
+	if (main && main.target && desktop.target && typeof windowManager !== "undefined" && windowManager.windows) {
+		for (var id in windowManager.windows) {
+			if (!windowManager.windows.hasOwnProperty(id)) continue;
+			var w = windowManager.windows[id];
+			if (w && w.desktopIndex === removeIndex) {
+				desktop.target.removeChild(w.target);
+				main.target.appendChild(w.target);
+				w.desktopIndex = 0;
+			}
+		}
+		// Also move any remaining window DOM nodes that might not be in the registry.
+		var remaining = desktop.target.querySelectorAll ? desktop.target.querySelectorAll(".window") : [];
+		for (var r = 0; r < remaining.length; r++) {
+			if (remaining[r].parentNode === desktop.target) main.target.appendChild(remaining[r]);
+		}
+	}
+
+	// Remove tab/page and model.
+	if (this.scrollTabs && typeof this.scrollTabs.removeTab === "function") this.scrollTabs.removeTab(removeIndex);
+	this.desktops.splice(removeIndex, 1);
+
+	// Re-number default-named desktops to keep labels tidy.
+	for (var i = 1; i < this.desktops.length; i++) {
+		var d = this.desktops[i];
+		if (d && /^Desktop \d+$/.test(d.name)) {
+			d.name = "Desktop " + (i + 1);
+			if (this.scrollTabs && this.scrollTabs.tabs[i] && this.scrollTabs.tabs[i].button)
+				this.scrollTabs.tabs[i].button.innerText = d.name;
+		}
+	}
+
+	this.addOrMoveDesktopGap();
+	this.saveDesktopCount();
+	this.updateDesktopControls();
+	if (this.scrollTabs) this.scrollTabs.activateTab(Math.min(this.desktopIndex, this.desktops.length - 1), true, false);
+	DesktopManager.syncWallpaperVisibility();
 };
 
 DesktopManager.prototype.addOrMoveDesktopGap = function() {
