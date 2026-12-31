@@ -18,9 +18,9 @@
 			"type": "image/png"
 		}
 	],
-  "display_override": [
-    "window-controls-overlay",
-	"fullscreen",
-	"minimal-ui"
-  ]
+	"display_override": [
+		"window-controls-overlay",
+		"fullscreen",
+		"minimal-ui"
+	]
 }
