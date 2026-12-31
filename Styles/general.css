@@ -194,3 +194,64 @@ img.pixelated-icon,
 .pixelated img {
 	image-rendering: pixelated;
 }
+
+.notification-container {
+	position: fixed;
+	top: 16px;
+	right: 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	width: min(320px, calc(100vw - 32px));
+	z-index: 100000;
+	pointer-events: none;
+}
+
+.notification-toast {
+	pointer-events: auto;
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 12px 14px;
+	border-radius: 12px;
+	background: rgba(35, 35, 35, 0.92);
+	color: #fff;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	font: 13px/1.35 "Segoe UI", Tahoma, sans-serif;
+	cursor: pointer;
+}
+
+.notification-icon {
+	width: 28px;
+	height: 28px;
+	flex: 0 0 28px;
+	border-radius: 6px;
+	object-fit: contain;
+	margin-top: 1px;
+}
+
+.notification-body {
+	min-width: 0;
+	flex: 1;
+}
+
+.notification-title {
+	font-weight: 600;
+	font-size: 12px;
+	line-height: 1.2;
+	margin-bottom: 3px;
+	opacity: 0.95;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.notification-message {
+	font-size: 13px;
+	line-height: 1.35;
+	word-wrap: break-word;
+	overflow-wrap: break-word;
+	white-space: pre-wrap;
+}

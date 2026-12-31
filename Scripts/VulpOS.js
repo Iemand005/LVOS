@@ -1609,10 +1609,94 @@ VulpOS.deliverPendingFiles = function (dialog) {
 
 /** @typedef {{title: string, description: string}} Notification */
 
-/** @param {Notification} notification */
-VulpOS.prototype.pushNotification = function (notification) {
-	var bubble = this.newTag().addNotificationView(notification).container;
-	// TODO: make the bubble fly in and shit yeah!
+VulpOS.prototype._getNotificationContainer = function () {
+	var doc = document;
+	var el = doc.getElementById("notification-container");
+	if (el) return el;
+	el = doc.createElement("div");
+	el.id = "notification-container";
+	el.className = "notification-container";
+	el.setAttribute("aria-live", "polite");
+	el.setAttribute("aria-label", "Notifications");
+	var parent = doc.body || doc.documentElement;
+	if (parent) parent.appendChild(el);
+	return el;
+};
+
+VulpOS.prototype._resolveNotificationApp = function (appHint) {
+	if (appHint && typeof appHint === "object") {
+		if (appHint.title || appHint.iconUrl || appHint.id) return appHint;
+	}
+	if (typeof appHint === "string" && typeof appManager !== "undefined" && appManager && typeof appManager.getApp === "function") {
+		var byId = appManager.getApp(appHint);
+		if (byId) return byId;
+	}
+	var wm = this.wm || (typeof windowManager !== "undefined" ? windowManager : null);
+	var active = wm && wm.activeWindow;
+	if (active && active.application) return active.application;
+	return null;
+};
+
+VulpOS.prototype._resolveNotificationIcon = function (app) {
+	if (!app) return "Assets/icon-192.png";
+	if (app.iconUrl) return app.iconUrl;
+	var src = app.distSrc || app.src || "";
+	if (src && typeof Helpers !== "undefined" && Helpers.getDomain) {
+		var domain = Helpers.getDomain(src);
+		if (domain) return "https://" + domain + "/favicon.ico";
+	}
+	return "Assets/icon-192.png";
+};
+
+/** @param {Notification|string} notification */
+VulpOS.prototype.pushNotification = function (notification, appHint) {
+	var text = typeof notification === "string" ? notification : String((notification && (notification.description || notification.title)) || "");
+	var app = this._resolveNotificationApp(appHint);
+	var title = (app && (app.title || app.id)) || "VulpOS";
+	var iconUrl = this._resolveNotificationIcon(app);
+	var iconPixelated = !!(app && app.iconPixelated);
+
+	var container = this._getNotificationContainer();
+	var toast = document.createElement("div");
+	toast.className = "notification-toast";
+
+	var icon = document.createElement("img");
+	icon.className = "notification-icon";
+	if (iconPixelated) {
+		icon.className += " pixelated icon-pixelated pixelated-icon";
+		icon.style.imageRendering = "pixelated";
+	}
+	icon.alt = "";
+	icon.src = iconUrl;
+	toast.appendChild(icon);
+
+	var body = document.createElement("div");
+	body.className = "notification-body";
+
+	var titleEl = document.createElement("div");
+	titleEl.className = "notification-title";
+	titleEl.appendChild(document.createTextNode(title));
+	body.appendChild(titleEl);
+
+	var messageEl = document.createElement("div");
+	messageEl.className = "notification-message";
+	messageEl.appendChild(document.createTextNode(text));
+	body.appendChild(messageEl);
+
+	toast.appendChild(body);
+	container.appendChild(toast);
+
+	var closed = false;
+	function dismiss() {
+		if (closed) return;
+		closed = true;
+		if (toast.parentNode) toast.parentNode.removeChild(toast);
+	}
+
+	toast.addEventListener("click", dismiss, false);
+	setTimeout(dismiss, 4000);
+
+	return toast;
 };
 
 

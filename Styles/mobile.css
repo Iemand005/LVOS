@@ -155,3 +155,10 @@ footer svg {
 #launchpad ul button img.pixelated {
 	image-rendering: pixelated;
 }
+
+.mobile .notification-container {
+	top: max(12px, env(safe-area-inset-top));
+	right: 12px;
+	left: 12px;
+	width: auto;
+}
