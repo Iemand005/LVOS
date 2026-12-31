@@ -157,3 +157,6 @@ In-OS App SDK with monaco and typescript language server!
 ooh shared desktops through LAN omg imagine having shared desktop and being able to see each other's mice over IP or LAN!yesss and the window moves and stuff can reuse the exteising broadcasting infrastructure! just broatcast mouse ptrs as well!
 
 I can also do windows style like embedding of uh apps in a folder like IShellView I can have interface syste like that like COM
+
+A taskmanager that can show what apps are open and stuff wsttas baout the website!/
+and a trash folder thing feat
