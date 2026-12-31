@@ -7,24 +7,24 @@
   "use strict";
 
   var isChromeSidePanel = typeof globalThis.chrome !== "undefined" &&
-    !!globalThis.chrome.sidePanel;
+	!!globalThis.chrome.sidePanel;
 
   if (isChromeSidePanel) {
-    // Chrome: register the panel behavior during service worker startup so the
-    // toolbar button opens the side panel. openPanelOnActionClick must be set
-    // before relying on the action click to open the panel.
-    chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })
-      .catch(function (err) {
-        console.error("VulpOS sidebar: failed to set side panel behavior", err);
-      });
+	// Chrome: register the panel behavior during service worker startup so the
+	// toolbar button opens the side panel. openPanelOnActionClick must be set
+	// before relying on the action click to open the panel.
+	chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })
+	  .catch(function (err) {
+		console.error("VulpOS sidebar: failed to set side panel behavior", err);
+	  });
   } else {
-    // Firefox: toggle the sidebar directly inside the action click handler.
-    // No await/promise chaining before toggle() so the call stays within the
-    // user-input gesture context required by Firefox.
-    var browserApi = typeof browser !== "undefined" ? browser : globalThis.chrome;
+	// Firefox: toggle the sidebar directly inside the action click handler.
+	// No await/promise chaining before toggle() so the call stays within the
+	// user-input gesture context required by Firefox.
+	var browserApi = typeof browser !== "undefined" ? browser : globalThis.chrome;
 
-    browserApi.action.onClicked.addListener(function () {
-      browserApi.sidebarAction.toggle();
-    });
+	browserApi.action.onClicked.addListener(function () {
+	  browserApi.sidebarAction.toggle();
+	});
   }
 })();

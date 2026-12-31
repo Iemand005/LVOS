@@ -4,29 +4,29 @@
   "description": "Open VulpOS in the browser sidebar.",
   "version": "1.0.0",
   "action": {
-    "default_title": "Open VulpOS"
+	"default_title": "Open VulpOS"
   },
   "background": {
-    "service_worker": "bg.js",
-    "scripts": ["bg.js"]
+	"service_worker": "bg.js",
+	"scripts": ["bg.js"]
   },
   "side_panel": {
-    "default_path": "panel.html"
+	"default_path": "panel.html"
   },
   "sidebar_action": {
-    "default_panel": "panel.html",
-    "default_title": "VulpOS",
-    "open_at_install": false
+	"default_panel": "panel.html",
+	"default_title": "VulpOS",
+	"open_at_install": false
   },
   "permissions": [
-    "sidePanel"
+	"sidePanel"
   ],
   "browser_specific_settings": {
-    "gecko": {
-      "id": "sidecar@vulpos.pages.dev",
-      "data_collection_permissions": {
-        "required": ["none"]
-      }
-    }
+	"gecko": {
+	  "id": "sidecar@vulpos.pages.dev",
+	  "data_collection_permissions": {
+		"required": ["none"]
+	  }
+	}
   }
 }

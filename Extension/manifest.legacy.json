@@ -4,14 +4,14 @@
   "version": "1.0",
   "manifest_version": 2,
   "app": {
-    "urls": ["https://Iemand005.github.io/LVOS"],
-    "launch": {
-      "web_url": "https://Iemand005.github.io/LVOS"
-    }
+	"urls": ["https://Iemand005.github.io/LVOS"],
+	"launch": {
+	  "web_url": "https://Iemand005.github.io/LVOS"
+	}
   },
   "icons": {
-    "16": "icon-512.png",
-    "48": "icon-512.png",
-    "128": "icon-512.png"
+	"16": "icon-512.png",
+	"48": "icon-512.png",
+	"128": "icon-512.png"
   }
 }
