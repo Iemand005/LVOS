@@ -23,6 +23,21 @@
 	/* display: none; */
 }
 
+#launchpad .launchpad-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	padding: 10px 10px 0;
+}
+
+#launchpad .launchpad-actions button {
+	pointer-events: auto;
+}
+
+#launchpad .launchpad-reboot {
+	font-weight: 600;
+}
+
 #launchpad li {
 	display: block;
 

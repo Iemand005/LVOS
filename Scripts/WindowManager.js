@@ -385,6 +385,12 @@ WindowManager.prototype.openApp = function (application) {
 			dialog.moveToDesktop(window.desktopManager.desktopIndex);
 	}
 
+	if (dialog.minimized) {
+		dialog.restoreFromMinimize();
+		dialog.setZ();
+		return dialog;
+	}
+
 	if (dialog.isOpen && dialog._stateOpen !== false) {
 		dialog.activate();
 		dialog.setZ();
@@ -1534,6 +1540,7 @@ function Dialog(application) {
 
 	this.toggleButton(windowButtons.close, true);
 	this.toggleButton(windowButtons.full, true);
+	this.toggleButton(windowButtons.minimize, true);
 	if (this.verifyEjectCapability()) this.toggleButton(windowButtons.eject, true);
 
 	this.exchangeDialogMouseUpEvent = this.messageFrame.bind(this, "mouseUp", { difference: new Vector });
@@ -1583,6 +1590,8 @@ function Dialog(application) {
 	if (capabilities.supportsPointer) target.onpointerdown = this.activationHandler;
 	else target.onmousedown = this.activationHandler;
 
+	var minimizeButton = buttons[windowButtons.minimize];
+	if (minimizeButton) minimizeButton.onclick = function () { self.minimize(); };
 	var ejectButton = buttons[windowButtons.eject];
 	if (ejectButton) ejectButton.onclick = this.eject.bind(this);
 
@@ -1864,6 +1873,10 @@ Dialog.prototype.getOrCreateFrame = function(create) {
 Object.defineProperty(Dialog.prototype, "isOpen", {
 	get: function() { return Boolean(this.target.classList.contains("open")); },
 	set: function(open) { this.toggleOpen(open); }
+});
+Object.defineProperty(Dialog.prototype, "minimized", {
+	get: function() { return !!this._minimized; },
+	set: function(value) { this._minimized = !!value; }
 });
 Object.defineProperty(Dialog.prototype, "frame", {
 	get: function() { return this.target.getElementsByTagName("iframe")[0] || null; }
@@ -2274,6 +2287,20 @@ Dialog.prototype.createOpenButton = function () {
 
 	var self = this;
 	openButton.onclick = function () {
+		if (self.minimized) {
+			self.restoreFromMinimize();
+			self.setZ();
+			return;
+		}
+		if (self.isOpen && self._stateOpen !== false) {
+			if (windowManager.focusedDialog === self) {
+				self.minimize();
+				return;
+			}
+			self.activate();
+			self.setZ();
+			return;
+		}
 		windowManager.openApp(self.application);
 	};
 	return openButton;
@@ -2410,6 +2437,25 @@ Dialog.prototype.toggleMaximizeButton = function () {
 	if (this.snapped) windowManager.unsnapDialog(this);
 	if (this.heightSnapped) this.toggleHeightSnapped(false);
 	if (!snapped) this.toggleMaximized();
+};
+
+Dialog.prototype.minimize = function () { this.setMinimized(true); };
+Dialog.prototype.restoreFromMinimize = function () { this.setMinimized(false); };
+
+/** @param {boolean} [enable] */
+Dialog.prototype.setMinimized = function (enable) {
+	if (typeof enable !== "boolean") enable = !this.minimized;
+	if (this.minimized === enable) return;
+	this.minimized = !!enable;
+	this.target.classList.toggle("minimized", this.minimized);
+
+	if (this.minimized) {
+		if (windowManager.focusedDialog === this && this.target) this.target.removeAttribute("focus");
+		if (windowManager.focusedDialog === this) windowManager.focusedDialog = null;
+	} else {
+		this.activate();
+	}
+	if (windowManager) windowManager.syncTaskbarState();
 };
 
 /** @param {boolean} [restored] */

@@ -84,12 +84,22 @@ window.mobileFrameManager = mobileFrameManager;
 
 /** @param {HTMLElement} element */
 Launchpad.prototype.init = function(element) {
-	var closeButton = document.createElement("button");
 	var self = this;
+	var actions = document.createElement("div");
+	actions.className = "launchpad-actions";
+
+	var closeButton = document.createElement("button");
 	closeButton.onclick = function() { self.close(); };
 	closeButton.textContent = "Close";
-	element.appendChild(closeButton);
+	actions.appendChild(closeButton);
 
+	var rebootButton = document.createElement("button");
+	rebootButton.className = "launchpad-reboot";
+	rebootButton.textContent = "Reboot";
+	rebootButton.onclick = function() { location.reload(); };
+	actions.appendChild(rebootButton);
+
+	element.appendChild(actions);
 	element.appendChild(this.list);
 	this.element = element;
 	this.toggleButton = document.getElementById("start-button");
