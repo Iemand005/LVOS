@@ -1389,7 +1389,7 @@ function addLaunchButton(button) {
 	if (appList) appList.appendChild(button);
 }
 
-var windowButtons = { minimize: 0, full: 1, close: 2, eject: 3 };
+var windowButtons = { eject: 0, minimize: 1, full: 2, close: 3 };
 
 /** @returns {number} */
 function getTaskbarHeight() {
