@@ -611,7 +611,7 @@ DesktopManager.prototype.enableExposé = function() {
     document.body.classList.add("exposé");
 
 	var main = document.getElementById("desktop-area");
-    this.scrollTabs = main ? new TabScroller(main) : null;
+    this.scrollTabs = main ? new TabScroller(main, true) : null;
 	this.installDesktopControls();
 
 	var count = this.getStoredDesktopCount();
@@ -640,6 +640,9 @@ DesktopManager.prototype.disableExposé = function() {
     this.scrollTabs = null;
     this.desktops = [];
     this.gapDesktop = null;
+	this._desktopControls = null;
+	this._addDesktopButton = null;
+	this._removeDesktopButton = null;
     DesktopManager.syncWallpaperVisibility();
 };
 
