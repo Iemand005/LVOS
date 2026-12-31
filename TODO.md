@@ -156,5 +156,3 @@ A taskmanager that can show what apps are open and stuff wsttas baout the websit
 and a trash folder thing feat
 
 And of course a BIG feature is the QuickLook API
-
-meow :3
