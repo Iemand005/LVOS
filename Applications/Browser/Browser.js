@@ -24,10 +24,6 @@ if (browserWindow && typeof browserWindow.createOpenButton === "function" && typ
         dockapplist.appendChild(browserWindow.createOpenButton());
         browserWindow._dockButtonAdded = true;
     }
-    if (window.windows && window.windows.console && !window.windows.console._dockButtonAdded && typeof window.windows.console.createOpenButton === "function") {
-        dockapplist.appendChild(window.windows.console.createOpenButton());
-        window.windows.console._dockButtonAdded = true;
-    }
 }
 
 function normalizeUrl(input) {
