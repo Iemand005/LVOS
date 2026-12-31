@@ -576,6 +576,27 @@ DesktopManager.prototype.setExposéEnabled = function(enabled) {
     else this.disableExposé();
 };
 
+DesktopManager.prototype.getStoredDesktopCount = function() {
+	var count = 3;
+	try {
+		if (typeof settings !== "undefined" && settings && typeof settings.get === "function") {
+			var stored = settings.get("desktopCount");
+			if (typeof stored === "number" && isFinite(stored)) count = Math.floor(stored);
+		}
+	} catch (ex) {}
+	if (count < 1) count = 1;
+	if (count > 12) count = 12;
+	return count;
+};
+
+DesktopManager.prototype.saveDesktopCount = function() {
+	var count = this.desktops ? this.desktops.length : 0;
+	try {
+		if (typeof settings !== "undefined" && settings && typeof settings.set === "function")
+			settings.set("desktopCount", count);
+	} catch (ex) {}
+};
+
 DesktopManager.prototype.enableExposé = function() {
     if (this.scrollTabs || !this.isExposéSupported()) return;
 
@@ -591,9 +612,13 @@ DesktopManager.prototype.enableExposé = function() {
 
 	var main = document.getElementById("desktop-area");
     this.scrollTabs = main ? new TabScroller(main) : null;
+	this.installDesktopControls();
+
+	var count = this.getStoredDesktopCount();
     this.addDesktop("Main", windowSection);
-    this.addDesktop();
-    this.addDesktop();
+	for (var i = 1; i < count; i++) this.addDesktop();
+	this.updateDesktopControls();
+
 	this.installWallpaperVisibilitySync();
 	if (window.os && window.os._layoutReady) this.populateDesktopShortcuts();
 };
