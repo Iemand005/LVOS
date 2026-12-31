@@ -66,8 +66,6 @@ os functions that get the open apps for the taskbar should be reused to build an
 
 visual viewport api detecting to stop the pages like stop expose and spaces from activating whenzooming in
 
-snapping to the right the window flies to the left
-
 pwa integration enhancements, try loading manifest and parse it, and LVOS special integrations maybe, maybe see how to get custom titlebar working as well?
 
 page frefresh, the uh the uh file exploerer must saave it's state i want a mac os style state saving in json files in the filesystem so that on boot the OS can send to the apps restore session info and on  shutdown it cn collect and store this daata or apps can tell it to save the state whilw working in case crash or so
@@ -116,9 +114,6 @@ file copying and pasting
 
 i want a terminal app. but skip this for now till I have more ideas on this.
 
-dragging a indow out of snap zone whiel it's animation of entering snapzone was till playing makes it not follow the window anymore! it must apply the transform ffseanwaysy
-
-
 ES5 -> ES6 compilation into a folder to test if the ES6 compile works staticall. Then it can be compiled from ES6 to .br or .gz versions and hopefully that produces an even smaler output for modern brwozers!
 
 it would be nice if clicking on the taskbar would bring the clicked app window to the top of the window stackup
@@ -160,3 +155,5 @@ Workspacese - store the arrangements of everything to the VFS as a json file. al
 In-OS App SDK with monaco and typescript language server!
 
 ooh shared desktops through LAN omg imagine having shared desktop and being able to see each other's mice over IP or LAN!yesss and the window moves and stuff can reuse the exteising broadcasting infrastructure! just broatcast mouse ptrs as well!
+
+I can also do windows style like embedding of uh apps in a folder like IShellView I can have interface syste like that like COM
