@@ -98,11 +98,65 @@ var onLoad = function () {
 			appButtons.appendChild(clock);
 		}
 
+		var clockMenu = document.getElementById("clock-menu");
+		var clockMenuTime = document.getElementById("clock-menu-time");
+		var clockMenuDate = document.getElementById("clock-menu-date");
+		if (!clockMenu) {
+			clockMenu = document.createElement("div");
+			clockMenu.id = "clock-menu";
+			clockMenu.className = "clock-menu";
+			clockMenuTime = document.createElement("div");
+			clockMenuTime.id = "clock-menu-time";
+			clockMenuTime.className = "clock-menu-time";
+			clockMenuDate = document.createElement("div");
+			clockMenuDate.id = "clock-menu-date";
+			clockMenuDate.className = "clock-menu-date";
+			clockMenu.appendChild(clockMenuTime);
+			clockMenu.appendChild(clockMenuDate);
+			document.body.appendChild(clockMenu);
+		}
+
+		var updateClockMenu = function(date) {
+			if (!clockMenuTime || !clockMenuDate) return;
+			clockMenuTime.textContent = date.toLocaleTimeString();
+			clockMenuDate.textContent = date.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+		};
+
+		var closeClockMenu = function() {
+			if (!clockMenu) return;
+			clockMenu.classList.remove("open");
+			clockMenu.setAttribute("aria-hidden", "true");
+		};
+
+		var openClockMenu = function() {
+			if (!clockMenu) return;
+			updateClockMenu(new Date());
+			clockMenu.classList.add("open");
+			clockMenu.setAttribute("aria-hidden", "false");
+		};
+
+		clock.style.pointerEvents = "auto";
+		clock.style.cursor = "pointer";
+		clock.addEventListener("click", function(ev) {
+			ev.preventDefault();
+			ev.stopPropagation();
+			if (clockMenu && clockMenu.classList.contains("open")) closeClockMenu();
+			else openClockMenu();
+		}, false);
+
+		document.addEventListener("click", function(ev) {
+			if (!clockMenu || !clockMenu.classList.contains("open")) return;
+			var target = ev.target;
+			if (clockMenu.contains(target) || clock.contains(target)) return;
+			closeClockMenu();
+		}, false);
+
 		var updateClock = function() {
             var date = new Date();
             clock.dateTime = date.toISOString();
             if (!("tracks" in clock))
                 clock.innerHTML = date.toLocaleTimeString();
+			if (clockMenu && clockMenu.classList.contains("open")) updateClockMenu(date);
             setTimeout(updateClock, 1000 - (Date.now() % 1000));
 		};
 
