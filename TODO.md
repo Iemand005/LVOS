@@ -140,8 +140,8 @@ remove dock area i will jsut make a  it a taksbar and a moder modern mac os doc 
 
 find my other good ideas I forgto wehre I wrote themd ang it
 
-
 uhm unique wallpaper n each desktop yeah
+
 
 
 Workspacese - store the arrangements of everything to the VFS as a json file. allow switching between them. settings + windows are stored.
