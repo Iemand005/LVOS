@@ -1,10 +1,18 @@
-#browserform {
-  height: 23px;
-  display: flex;
+:root {
+  --chrome-bg: #dfe3e7;
+  --chrome-surface: #ffffff;
+  --chrome-surface-hover: #eef1f4;
+  --chrome-border: #c7ccd1;
+  --chrome-text: #202124;
+  --chrome-muted: #5f6368;
+  --chrome-accent: #1a73e8;
+  --chrome-tab: #f1f3f4;
+  --chrome-tab-active: #ffffff;
+  --radius: 18px;
 }
 
-#browserform > input {
-  width: 100%;
+* {
+  box-sizing: border-box;
 }
 
 html, body {
@@ -16,8 +24,214 @@ html, body {
 body {
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  background: var(--chrome-bg);
+  color: var(--chrome-text);
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 13px;
+}
+
+.browser-chrome {
+  flex: 0 0 auto;
+  background: var(--chrome-bg);
+  border-bottom: 1px solid #b9bec3;
+}
+
+/* Tab strip */
+.browser-tabstrip {
+  display: flex;
+  align-items: flex-end;
+  height: 36px;
+  padding: 6px 8px 0 8px;
+  gap: 2px;
+}
+
+.browser-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 120px;
+  max-width: 240px;
+  height: 30px;
+  padding: 0 12px;
+  background: var(--chrome-tab-active);
+  border-radius: 8px 8px 0 0;
+  color: var(--chrome-text);
+  font-size: 12px;
+  line-height: 30px;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.04);
+  user-select: none;
+}
+
+.browser-tab-favicon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  color: var(--chrome-muted);
+}
+
+.browser-tab-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.browser-tabstrip-fill {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+}
+
+/* Toolbar */
+.browser-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 8px;
+  background: var(--chrome-tab-active);
+}
+
+.browser-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.nav-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--chrome-muted);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.nav-btn:hover {
+  background: rgba(32, 33, 36, 0.08);
+  color: var(--chrome-text);
+}
+
+.nav-btn:active {
+  background: rgba(32, 33, 36, 0.14);
+}
+
+.nav-btn:focus-visible,
+#browseraddress:focus-visible {
+  outline: 2px solid rgba(26, 115, 232, 0.35);
+  outline-offset: 1px;
+}
+
+.nav-btn svg {
+  display: block;
+  pointer-events: none;
+}
+
+/* Address bar */
+.browser-address {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.address-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  background: var(--chrome-tab);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.address-wrap:hover {
+  background: #e9ebee;
+}
+
+.address-wrap:focus-within {
+  background: #ffffff;
+  border-color: rgba(26, 115, 232, 0.45);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+.address-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  color: var(--chrome-muted);
+}
+
+#browseraddress {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--chrome-text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+#browseraddress::placeholder {
+  color: #6f7479;
+}
+
+.browser-toolbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+/* Frame */
+.browser-frame-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  background: #ffffff;
+  position: relative;
 }
 
 iframe {
+  display: block;
+  width: 100%;
   height: 100%;
+  border: 0;
+  background: #ffffff;
+}
+
+@media (max-width: 520px) {
+  .browser-tab {
+    min-width: 72px;
+    max-width: 160px;
+  }
+  .browser-toolbar {
+    gap: 4px;
+    padding: 6px;
+  }
+  .browser-toolbar-actions {
+    display: none;
+  }
 }
