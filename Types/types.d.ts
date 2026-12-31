@@ -117,12 +117,11 @@ type Flags = Record<string, any> & {
 
 type SnapZone = SnapType | "";
 
-/** @typedef {"input" | "return" | "log" | "warn" | "error"} ConsoleOutputType */
-/**
- * @typedef ConsoleOutput
- * @prop {ConsoleOutputType} type
- * @prop {any[]} data
- */
+type ConsoleOutputType = "input" | "return" | "log" | "warn" | "error";
+interface ConsoleOutput {
+	type: ConsoleOutputType;
+	data: any[];
+}
 
 type NoArgHook = (this: Extension) => void;
 type DialogHook = (this: Extension, dialog: Dialog) => void;
