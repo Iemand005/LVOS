@@ -46,9 +46,9 @@ jobs:
         id: keys
         run: |
           SUB_HASH=$(git -C current ls-tree HEAD $SUBMODULES | sha256sum | cut -c1-16)
-          OLD_SHA=$(git ls-remote "https://github.com/${{ github.repository }}.git" refs/heads/old | cut -f1)
+          BRANCH_HASH=$(git -C current ls-remote origin refs/heads/old refs/heads/RTM | sha256sum | cut -c1-16)
           echo "subs=$SUB_HASH" >> "$GITHUB_OUTPUT"
-          echo "old=$OLD_SHA" >> "$GITHUB_OUTPUT"
+          echo "branches=$BRANCH_HASH" >> "$GITHUB_OUTPUT"
 
       - name: Cache submodule contents
         id: cache-subs
@@ -60,8 +60,9 @@ jobs:
             current/Scripts/WebAura
             current/Scripts/WebAudioVisualizer
             current/Scripts/WebMedia
+            current/Scripts/WebUI
+            current/Scripts/VulpAPI
             current/Applications/FrostedColours
-            current/ScrollTabs
           key: submodules-${{ steps.keys.outputs.subs }}
 
       - name: Initialize submodules (only on cache miss)
@@ -71,27 +72,30 @@ jobs:
           git submodule sync
           git submodule update --init --depth 1 --jobs 6 $SUBMODULES
 
-      - name: Cache old site
-        id: cache-old
+      # old and RTM rarely change: one shared cache, re-cloned only if a branch moves
+      - name: Cache static branches
+        id: cache-branches
         uses: actions/cache@v4
         with:
-          path: oldsite
-          key: oldsite-${{ steps.keys.outputs.old }}
+          path: branches
+          key: branches-${{ steps.keys.outputs.branches }}
 
-      - name: Checkout old site (only on cache miss)
-        if: steps.cache-old.outputs.cache-hit != 'true'
-        uses: actions/checkout@v4
-        with:
-          ref: old
-          path: oldsite
-          submodules: false
-          fetch-depth: 1
+      - name: Clone static branches (only on cache miss)
+        if: steps.cache-branches.outputs.cache-hit != 'true'
+        run: |
+          URL="https://github.com/${{ github.repository }}.git"
+          git clone --quiet --depth 1 -b old "$URL" branches/old & old=$!
+          git clone --quiet --depth 1 -b RTM "$URL" branches/RTM & rtm=$!
+          wait $old
+          wait $rtm
+          rm -rf branches/*/.git
 
       - name: Build Pages folder
         run: |
-          mkdir -p public/old
+          mkdir -p public
           rsync -a --exclude='.git' --exclude='.github' current/ public/
-          rsync -a --exclude='.git' oldsite/ public/old/
+          # hard links: near-instant, and the originals stay put for the cache
+          cp -al branches/old branches/RTM public/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
