@@ -111,7 +111,16 @@ Helpers.isElement = function(object) { return object && ("nodeType" in object) |
 Helpers.getWindowChromeHeight = function(window) {
 	return window.outerHeight - Helpers.getViewportHeight();
 };
+/**
+ * @param {HTMLElement} element
+ * @param {number} x
+ * @param {any} y) { Helpers.transformElement(element, { x: x, y: y }
+ */
 Helpers.translateElement = function(element, x, y) { Helpers.transformElement(element, { x: x, y: y }); };
+/**
+ * @param {HTMLElement} element
+ * @param {any} t
+ */
 Helpers.transformElement = function(element, t) {
 	var transform = "";
 	if (t.x && t.y) transform += "translate(" + Helpers.toPixels(t.x) + "," + Helpers.toPixels(t.y) + ")";
@@ -172,6 +181,7 @@ Helpers.getRect = function(element, index) {
 	return index && element.getClientRects()[index] || element.getBoundingClientRect();
 };
 
+/** @param {any} ) { return document.getElementById("overlay" */
 Helpers.getOverlay = function() { return document.getElementById("overlay"); };
 
 /** @param {WindowOpenProperties} properties */
@@ -470,6 +480,14 @@ Helpers.installFolderSelector = function (folder) {
 };
 
 
+/**
+ * @param {any} file
+ * @param {number} clientX
+ * @param {number} clientY
+ * @param {Function} onFileClick
+ * @param {Function} onFileDoubleClick
+ * @param {HTMLElement} folder
+ */
 Helpers.addDesktopFile = function (file, clientX, clientY, onFileClick, onFileDoubleClick, folder) {
 	folder = folder || document.getElementById("desktop-folder");
 	if (!folder || !file) return null;
@@ -486,10 +504,12 @@ Helpers.addDesktopFile = function (file, clientX, clientY, onFileClick, onFileDo
 	return element;
 };
 
+/** @param {HTMLElement} element */
 Helpers.getDesktopFile = function (element) {
 	return element ? element.lvFile : null;
 };
 
+/** @param {any} value */
 Helpers.getFileExtension = function (value) {
 	var name = "";
 
@@ -510,6 +530,7 @@ Helpers.getFileExtension = function (value) {
 	return name.substring(dot + 1).toLowerCase();
 };
 
+/** @param {any} value */
 Helpers.isImageUrl = function (value) {
 	if (typeof value !== "string") return false;
 	var trimmed = value.trim();
@@ -518,6 +539,7 @@ Helpers.isImageUrl = function (value) {
 	return ["jpg", "jpeg", "png", "webp", "gif"].indexOf(Helpers.getFileExtension(trimmed)) !== -1;
 };
 
+/** @param {Event} ev */
 Helpers.getImageUrlFromDrop = function (ev) {
 	var dt = ev && ev.dataTransfer;
 	if (!dt || isRealFileDrag(ev) || hasFilePayload(ev)) return null;
@@ -556,6 +578,7 @@ Helpers.getImageUrlFromDrop = function (ev) {
 	return Helpers.isImageUrl(source) ? source : null;
 };
 
+/** @param {Event} ev */
 function hasFilePayload(ev) {
 	var types = ev.dataTransfer && ev.dataTransfer.types;
 	if (!types) return false;
@@ -563,6 +586,7 @@ function hasFilePayload(ev) {
 	catch (ex) { return false; }
 }
 
+/** @param {Event} ev */
 function isRealFileDrag(ev) {
 	var types = ev.dataTransfer && ev.dataTransfer.types;
 	if (!types) return false;
@@ -574,6 +598,10 @@ function isRealFileDrag(ev) {
 Helpers.hasLvosFilePayload = hasFilePayload;
 Helpers.isRealFileDrag = isRealFileDrag;
 
+/**
+ * @param {Event} ev
+ * @param {string} label
+ */
 Helpers.logDroppedData = function (ev, label) {
 	try {
 		var dt = ev && ev.dataTransfer;
@@ -923,6 +951,7 @@ VulpOS.prototype.wallpaper = {
 	removeEventListener: function (type, listener, options) { window.removeEventListener(type, listener, options); }
 };
 
+/** @param {any} data */
 VulpOS.prototype._notifyAudioVisualizerListeners = function (data) {
 	var listeners = this._audioVisualizerListeners.slice();
 	for (var i = 0; i < listeners.length; i++) {
@@ -977,6 +1006,7 @@ VulpOS.prototype._initFileSystem = function () {
 	});
 };
 
+/** @param {Function} cb */
 VulpOS.prototype._whenLayoutReady = function (cb) {
 	if (this._layoutReady) return cb();
 	this._layoutQueue.push(cb);
@@ -989,16 +1019,19 @@ VulpOS.prototype._markLayoutReady = function () {
 	for (var i = 0; i < queue.length; i++) queue[i]();
 };
 
+/** @param {HTMLElement} folder */
 VulpOS.prototype._normalizeFolderPath = function (folder) {
 	var path = String(folder || "/");
 	if (this.fs && typeof this.fs.normalize === "function") path = this.fs.normalize(path);
 	return path || "/";
 };
 
+/** @param {HTMLElement} folder */
 VulpOS.prototype._layoutPath = function (folder) {
 	return "/config/layouts/" + encodeURIComponent(this._normalizeFolderPath(folder)) + ".json";
 };
 
+/** @param {any} value */
 VulpOS.prototype._normalizeIcons = function (value) {
 	var icons = {};
 	if (!value || typeof value !== "object") return icons;
@@ -1014,6 +1047,7 @@ VulpOS.prototype._normalizeIcons = function (value) {
 	return icons;
 };
 
+/** @param {any} data */
 VulpOS.prototype._parseLayoutData = function (data) {
 	var doc = data;
 	if (typeof doc === "string") {
@@ -1025,6 +1059,10 @@ VulpOS.prototype._parseLayoutData = function (data) {
 	return this._normalizeIcons(doc.icons);
 };
 
+/**
+ * @param {HTMLElement} folder
+ * @param {Function} cb
+ */
 VulpOS.prototype._readLayoutNow = function (folder, cb) {
 	var self = this;
 	if (!this.fs) return cb(null, {});
@@ -1034,6 +1072,11 @@ VulpOS.prototype._readLayoutNow = function (folder, cb) {
 	});
 };
 
+/**
+ * @param {HTMLElement} folder
+ * @param {any} icons
+ * @param {Function} cb
+ */
 VulpOS.prototype._writeLayoutNow = function (folder, icons, cb) {
 	var self = this;
 	var fs = this.fs;
@@ -1051,6 +1094,7 @@ VulpOS.prototype._writeLayoutNow = function (folder, icons, cb) {
 	});
 };
 
+/** @param {Function} cb */
 VulpOS.prototype._mountConfig = function (cb) {
 	var self = this;
 	var done = typeof cb === "function" ? cb : function () {};
@@ -1086,10 +1130,12 @@ VulpOS.prototype._mountConfig = function (cb) {
 	});
 };
 
+/** @param {Function} cb */
 VulpOS.prototype.mountConfig = function (cb) {
 	this._mountConfig(cb);
 };
 
+/** @param {Function} cb */
 VulpOS.prototype._migrateDesktopLayout = function (cb) {
 	var self = this;
 	var fs = this.fs;
@@ -1135,6 +1181,10 @@ VulpOS.prototype._migrateDesktopLayout = function (cb) {
 	});
 };
 
+/**
+ * @param {HTMLElement} folder
+ * @param {any} icons
+ */
 VulpOS.prototype._notifyLayout = function (folder, icons) {
 	var key = this._normalizeFolderPath(folder);
 	var list = this._layoutWatchers[key];
@@ -1145,6 +1195,10 @@ VulpOS.prototype._notifyLayout = function (folder, icons) {
 	}
 };
 
+/**
+ * @param {HTMLElement} folder
+ * @param {Function} fn
+ */
 VulpOS.prototype.watchLayout = function (folder, fn) {
 	var self = this;
 	var key = this._normalizeFolderPath(folder);
@@ -1161,6 +1215,10 @@ VulpOS.prototype.watchLayout = function (folder, fn) {
 	};
 };
 
+/**
+ * @param {HTMLElement} folder
+ * @param {Function} cb
+ */
 VulpOS.prototype.loadLayout = function (folder, cb) {
 	var self = this;
 	var callback = typeof cb === "function" ? cb : function () {};
@@ -1169,6 +1227,11 @@ VulpOS.prototype.loadLayout = function (folder, cb) {
 	});
 };
 
+/**
+ * @param {HTMLElement} folder
+ * @param {any} icons
+ * @param {Function} cb
+ */
 VulpOS.prototype.saveLayout = function (folder, icons, cb) {
 	var self = this;
 	var callback = typeof cb === "function" ? cb : function () {};
@@ -1177,30 +1240,39 @@ VulpOS.prototype.saveLayout = function (folder, icons, cb) {
 	});
 };
 
+/** @param {Function} cb */
 VulpOS.prototype.loadIconLayout = function (cb) {
 	this.loadLayout("/home/Desktop", cb);
 };
 
+/**
+ * @param {any} icons
+ * @param {Function} cb
+ */
 VulpOS.prototype.saveIconLayout = function (icons, cb) {
 	this.saveLayout("/home/Desktop", icons, cb);
 };
 
+/** @param {string} path */
 VulpOS.prototype._isConfigPath = function (path) {
 	var p = this.fs && typeof this.fs.normalize === "function" ? this.fs.normalize(path) : String(path || "/");
 	return p === "/config" || p.indexOf("/config/") === 0;
 };
 
+/** @param {string} path */
 VulpOS.prototype._layoutParent = function (path) {
 	var p = this._normalizeFolderPath(path);
 	if (p === "/") return "/";
 	return p.slice(0, p.lastIndexOf("/")) || "/";
 };
 
+/** @param {string} path */
 VulpOS.prototype._layoutBase = function (path) {
 	var p = this._normalizeFolderPath(path);
 	return p === "/" ? "" : p.slice(p.lastIndexOf("/") + 1);
 };
 
+/** @param {Function} cb */
 VulpOS.prototype._listLayoutFolders = function (cb) {
 	var self = this;
 	var fs = this.fs;
@@ -1220,6 +1292,11 @@ VulpOS.prototype._listLayoutFolders = function (cb) {
 	});
 };
 
+/**
+ * @param {string} oldPath
+ * @param {string} newPath
+ * @param {HTMLElement} folder
+ */
 VulpOS.prototype._mapLayoutFolder = function (oldPath, newPath, folder) {
 	var oldP = this._normalizeFolderPath(oldPath);
 	var newP = this._normalizeFolderPath(newPath);
@@ -1229,6 +1306,11 @@ VulpOS.prototype._mapLayoutFolder = function (oldPath, newPath, folder) {
 	return newP === "/" ? folder.slice(oldP.length) : newP + folder.slice(oldP.length);
 };
 
+/**
+ * @param {string} oldPath
+ * @param {string} newPath
+ * @param {Function} cb
+ */
 VulpOS.prototype._syncFolderLayoutMove = function (oldPath, newPath, cb) {
 	var self = this;
 	var fs = this.fs;
@@ -1264,6 +1346,11 @@ VulpOS.prototype._syncFolderLayoutMove = function (oldPath, newPath, cb) {
 	});
 };
 
+/**
+ * @param {string} srcPath
+ * @param {string} destPath
+ * @param {Function} cb
+ */
 VulpOS.prototype._syncFolderLayoutCopy = function (srcPath, destPath, cb) {
 	var self = this;
 	var fs = this.fs;
@@ -1292,6 +1379,10 @@ VulpOS.prototype._syncFolderLayoutCopy = function (srcPath, destPath, cb) {
 	});
 };
 
+/**
+ * @param {string} path
+ * @param {Function} cb
+ */
 VulpOS.prototype._syncFolderLayoutDelete = function (path, cb) {
 	var self = this;
 	var fs = this.fs;
@@ -1319,6 +1410,11 @@ VulpOS.prototype._syncFolderLayoutDelete = function (path, cb) {
 	});
 };
 
+/**
+ * @param {string} oldPath
+ * @param {string} newPath
+ * @param {Function} cb
+ */
 VulpOS.prototype._syncEntryRename = function (oldPath, newPath, cb) {
 	var self = this;
 	var fs = this.fs;
@@ -1593,6 +1689,7 @@ VulpOS.prototype._getNotificationContainer = function () {
 	return el;
 };
 
+/** @param {any} appHint */
 VulpOS.prototype._resolveNotificationApp = function (appHint) {
 	if (appHint && typeof appHint === "object") {
 		if (appHint.title || appHint.iconUrl || appHint.id) return appHint;
@@ -1607,6 +1704,7 @@ VulpOS.prototype._resolveNotificationApp = function (appHint) {
 	return null;
 };
 
+/** @param {Application} app */
 VulpOS.prototype._resolveNotificationIcon = function (app) {
 	if (!app) return "Assets/icon-192.png";
 	if (app.iconUrl) return app.iconUrl;
@@ -1674,6 +1772,7 @@ VulpOS.prototype.pushNotification = function (notification, appHint) {
 
 
 
+/** @param {HTMLElement} element */
 function dockFileElement(element) {
 	element.classList.remove("placed");
 	element.style.position = "";
@@ -1682,6 +1781,7 @@ function dockFileElement(element) {
 	element.style.margin = "";
 }
 
+/** @param {HTMLElement} source */
 function fileNameFromSource(source) {
 	var clean = String(source || "").split(/[?#]/, 1)[0];
 	var name = clean.substring(clean.lastIndexOf("/") + 1);
@@ -1689,10 +1789,16 @@ function fileNameFromSource(source) {
 	return name || "file";
 }
 
+/** @param {any} payload */
 function createFileElement(payload) {
 	return Helpers.createList([{ label: payload.name, icon: payload.icon, iconPixelated: !!(payload && (payload.iconPixelated || payload.pixelated || (payload.file && payload.file.iconPixelated) || (payload.meta && payload.meta.iconPixelated))) }]).firstChild;
 }
 
+/**
+ * @param {any} payload
+ * @param {Event} ev
+ * @param {HTMLElement} folder
+ */
 function findDropSource(payload, ev, folder) {
 	var doc = (folder && folder.ownerDocument) || (ev && ev.target && ev.target.ownerDocument) || document;
 	var source = payload.id && doc.getElementById(payload.id);
@@ -1700,6 +1806,12 @@ function findDropSource(payload, ev, folder) {
 	return source || createFileElement(payload);
 }
 
+/**
+ * @param {HTMLElement} element
+ * @param {HTMLElement} folder
+ * @param {number} clientX
+ * @param {number} clientY
+ */
 function placeFileElement(element, folder, clientX, clientY) {
 	var rect = folder.getBoundingClientRect();
 	dockFileElement(element);
@@ -1715,6 +1827,7 @@ function placeFileElement(element, folder, clientX, clientY) {
 	Helpers.selectFileItem(element);
 }
 
+/** @param {any} file */
 function defaultFileDoubleClick(file) {
 	console.log(file);
 	if (file && typeof file === "object" && typeof file.appId === "string" && typeof os !== "undefined" && os && typeof os.openAppById === "function") {
@@ -1735,10 +1848,20 @@ window.addEventListener("dragover", function (ev) {
 	if (ev.dataTransfer) ev.dataTransfer.dropEffect = "move";
 }, true);
 
+/**
+ * @param {HTMLElement} folder
+ * @param {string} name
+ */
 function joinVfsPath(folder, name) {
 	return (folder === "/" ? "" : folder) + "/" + name;
 }
 
+/**
+ * @param {any} fs
+ * @param {HTMLElement} folder
+ * @param {string} name
+ * @param {Function} cb
+ */
 function uniqueDropPath(fs, folder, name, cb) {
 	var dot = name.lastIndexOf(".");
 	var base = dot > 0 ? name.slice(0, dot) : name;
@@ -1758,6 +1881,13 @@ function uniqueDropPath(fs, folder, name, cb) {
 	next();
 }
 
+/**
+ * @param {HTMLElement} folder
+ * @param {string} destFolder
+ * @param {string} name
+ * @param {number} clientX
+ * @param {number} clientY
+ */
 function finishDroppedFile(folder, destFolder, name, clientX, clientY) {
 	var os = window.os;
 	if (!os) return;
@@ -1773,6 +1903,11 @@ function finishDroppedFile(folder, destFolder, name, clientX, clientY) {
 	});
 }
 
+/**
+ * @param {any} payload
+ * @param {HTMLElement} folder
+ * @param {Event} ev
+ */
 function persistDroppedFile(payload, folder, ev) {
 	var os = window.os;
 	var fs = os && os.fs;
@@ -1883,6 +2018,7 @@ window.addEventListener("drop", function (ev) {
 	}
 }, true);
 
+/** @param {HTMLElement} folder */
 Helpers.prepareFileDropTarget = function (folder) {
 	if (!folder || folder._fileDropTargetReady) return;
 	folder._fileDropTargetReady = true;
@@ -1942,6 +2078,7 @@ Helpers.prepareFileDropTarget = function (folder) {
 	}, false);
 };
 
+/** @param {any} icons */
 Helpers.normalizeLayoutIcons = function (icons) {
 	var out = {};
 	if (!icons || typeof icons !== "object") return out;
@@ -1956,6 +2093,7 @@ Helpers.normalizeLayoutIcons = function (icons) {
 	return out;
 };
 
+/** @param {HTMLElement} folder */
 Helpers.hasScrollableAncestor = function (folder) {
 	var node = folder ? folder.parentElement : null;
 	while (node && node !== document.body && node !== document.documentElement) {
@@ -1970,6 +2108,11 @@ Helpers.hasScrollableAncestor = function (folder) {
 	return false;
 };
 
+/**
+ * @param {HTMLElement} folder
+ * @param {number} x
+ * @param {number} y
+ */
 Helpers.clampIconPosition = function (folder, x, y) {
 	var itemW = 80, itemH = 88, pad = 8;
 	var width = folder.clientWidth || (folder.getBoundingClientRect ? folder.getBoundingClientRect().width : 0) || 1024;
@@ -1985,6 +2128,7 @@ Helpers.clampIconPosition = function (folder, x, y) {
 	return { x: Math.round(clampedX), y: Math.round(clampedY) };
 };
 
+/** @param {HTMLElement} folder */
 Helpers.clearFolderLayout = function (folder) {
 	if (!folder) return;
 	if (typeof folder._layoutUnwatch === "function") {
@@ -2005,6 +2149,11 @@ Helpers.clearFolderLayout = function (folder) {
 	if (folder.style) folder.style.minHeight = "";
 };
 
+/**
+ * @param {HTMLElement} folder
+ * @param {string} folderPath
+ * @param {any} icons
+ */
 Helpers.installFolderLayout = function (folder, folderPath, icons) {
 	if (!folder || !folderPath) return;
 	Helpers.clearFolderLayout(folder);
@@ -2029,6 +2178,7 @@ Helpers.installFolderLayout = function (folder, folderPath, icons) {
 	Helpers.repositionFolderIcons(folder);
 };
 
+/** @param {HTMLElement} folder */
 Helpers.repositionFolderIcons = function (folder) {
 	if (!folder || !folder._layoutFolder) return;
 	var nodes = folder.querySelectorAll(".file-item");
@@ -2104,6 +2254,12 @@ Helpers.repositionFolderIcons = function (folder) {
 	}
 };
 
+/**
+ * @param {HTMLElement} folder
+ * @param {HTMLElement} element
+ * @param {number} x
+ * @param {number} y
+ */
 Helpers.saveDroppedIconPosition = function (folder, element, x, y) {
 	if (!folder || !folder._layoutFolder || !element || !element._layoutName) return;
 	if (element._layoutFolder && element._layoutFolder !== folder._layoutFolder) return;
@@ -2119,6 +2275,10 @@ Helpers.saveDroppedIconPosition = function (folder, element, x, y) {
 	if (os && typeof os.saveLayout === "function") os.saveLayout(folder._layoutFolder, icons, function () {});
 };
 
+/**
+ * @param {HTMLElement} element
+ * @param {any} item
+ */
 Helpers.prepareFileItem = function(element, item) {
 	var downEvent = capabilities.supportsPointer ? "pointerdown" : "mousedown";
 	element.id = "lv-file-" + (++fileItemCounter);
