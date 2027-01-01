@@ -285,7 +285,7 @@ Helpers.animateElement = function(element, onToggled, onTransitionEnd, onEnd, th
 	/** @type {AnimationState | null} */
 	var state = null;
 
-	/** @param {boolean} cancelled */
+	/** @param {boolean} [cancelled] */
 	var callEnd = function(cancelled) {
 		if (!state || !state.active) return;
 		state.active = false;
