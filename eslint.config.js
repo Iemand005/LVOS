@@ -42,7 +42,8 @@ export default defineConfig(
 				Graphics2D: "readonly",
 				Graphics3D: "readonly",
 				CanvasMaker: "readonly",
-				ScreenShooter: "readonly"
+				ScreenShooter: "readonly",
+				VfsError: "readonly"
 			}
 		},
 
