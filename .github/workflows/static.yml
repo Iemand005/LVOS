@@ -16,6 +16,7 @@ concurrency:
 
 env:
   SUBMODULES: >-
+    Assets
     Scripts/WebGraphics
     Scripts/WebAura
     Scripts/WebAudioVisualizer
@@ -54,6 +55,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
+            current/Assets
             current/Scripts/WebGraphics
             current/Scripts/WebAura
             current/Scripts/WebAudioVisualizer
