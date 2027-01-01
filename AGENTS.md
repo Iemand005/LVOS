@@ -62,6 +62,20 @@ Guidance for agents working in this repository (LVOS / VulpOS).
   compiler API. Source files keep the individual calls; pass
   `--no-merge-props` to disable the rewrite.
 
+## JSDoc conventions
+
+- JSDoc comments contain types only: no prose descriptions and no `@returns`
+  tags. Keep type-only tags (`@class`, `@typedef`, `@template`, `@this`,
+  `@type`, `@satisfies`, `@const`) when needed; drop prose-only comments.
+- Strip any description text after the type or name (for example
+  `@param {number} x Pointer position.` becomes `@param {number} x`).
+- A single parameter (or a single type tag) goes on one line:
+  `/** @param {Type} name */`.
+- Multiple parameters go on separate lines in a multiline block, one `@param`
+  per line.
+- Every `@param` must include a type in braces. Remove bare `@param name`
+  entries or add a type.
+
 ## Notes
 
 - WebGraphics is built into deferred libraries: `Dist/Scripts/WebGraphics/graphics.dist.js` (`GraphicsBase`/`Graphics`, `Graphics2D`, `Graphics3D`), `html-in-canvas.dist.js` (`CanvasMaker`) and `screen-shooter.dist.js` (`ScreenShooter`). They publish their constructors on `os.graphics`; apps can wait with `os.graphics.whenReady(cb)` / `whenCanvasReady(cb)` / `whenScreenshotReady(cb)` or `os.requestGraphics(cb)`.

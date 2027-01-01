@@ -72,20 +72,12 @@ Helpers.getSiteName = function(url) {
 	return name ? name.charAt(0).toUpperCase() + name.slice(1) : null;
 };
 
-/**
- * Fetch a URL and return its HTML as a string.
- * @param {string} url
- * @returns {Promise<string>}
- */
+/** @param {string} url */
 Helpers.fetchHtmlString = function(url) {
 	return fetch(url).then(function(res) { return res.text(); });
 };
 
-/**
- * Download a URL and parse its raw HTML into an HTMLElement.
- * @param {string} url
- * @returns {Promise<HTMLElement>}
- */
+/** @param {string} url */
 Helpers.fetchAppHtml = function(url) {
 	return Helpers.fetchHtmlString(url).then(function(html) {
 		var parser = new DOMParser();
@@ -113,10 +105,7 @@ Helpers.fetchAppHtml = function(url) {
 		return container;
 	});
 };
-/**
- * @param {any} [object]
- * @returns {object is HTMLElement}
- */
+/** @param {any} [object] */
 Helpers.isElement = function(object) { return object && ("nodeType" in object) || false; };
 /** @param {Window} window */
 Helpers.getWindowChromeHeight = function(window) {
@@ -224,7 +213,7 @@ Helpers.fromPixels = function(text){
 
 /**
  * @param {HTMLElement} element
- * @param {(this: any) => void} [onToggled] Applies the change. Runs synchronously.
+ * @param {(this: any) => void} [onToggled]
  * @param {any} [thisArg]
  */
 Helpers.flipElement = function(element, onToggled, thisArg) {
@@ -257,10 +246,7 @@ Helpers.flipElement = function(element, onToggled, thisArg) {
 	});
 };
 
-/**
- * Undoes everything {@link flipElement} wrote, so the element is back to its own state.
- * @param {HTMLElement} element
- */
+/** @param {HTMLElement} element */
 Helpers.clearFlip = function(element) {
 	if (element._flipFrame) window.cancelAnimationFrame(element._flipFrame), element._flipFrame = 0;
 	element.style.translate = "";
@@ -277,7 +263,7 @@ Helpers.clearFlip = function(element) {
  * @param {(this: T) => void} [onEnd]
  * @param {T} [thisArg]
  * @param {number} [timeout]
- * @param {boolean} [flip] Play the toggled change as a FLIP (see {@link flipElement}).
+ * @param {boolean} [flip]
  */
 Helpers.animateElement = function(element, onToggled, onTransitionEnd, onEnd, thisArg, timeout, flip) {
 	var boundContext = /** @type {T} */(thisArg || element);
@@ -347,7 +333,7 @@ Helpers.animateElement = function(element, onToggled, onTransitionEnd, onEnd, th
  * @param {TransitionEndCallback} [onTransitionEnd]
  * @param {(this:Dialog,enabled:boolean)=>void} [onEnd]
  * @param {(this:Dialog,enabled:boolean)=>void} [onToggled]
- * @param {number} [timeout] Safety net: a property whose transition keeps being restarted never fires transitionend, so without this the animation can hang with `animating` still on the element.
+ * @param {number} [timeout]
  */
 Helpers.prototype.toggleClassAnimated = function (className, force, onTransitionEnd, onEnd, onToggled, timeout) {
 	var self = this;
@@ -358,10 +344,7 @@ Helpers.prototype.toggleClassAnimated = function (className, force, onTransition
 	}, onTransitionEnd, function() { if (onEnd) onEnd.call(self, enabled); }, timeout);
 };
 
-/**
- * @param {string} text
- * @returns {string}
- */
+/** @param {string} text */
 Helpers.formatCamelCase = function (text) {
     if (!text) return "";
     var result = text.replace(/([A-Z])/g, " $1");
@@ -371,10 +354,7 @@ Helpers.formatCamelCase = function (text) {
 
 Helpers.dragOrigin = "lvos-" + Date.now() + "-" + Math.floor(Math.random() * 1000000000);
 
-/**
- * @param {Node | null} element
- * @returns {HTMLElement | null}
- */
+/** @param {Node | null} element */
 Helpers.closestFolderContent = function(element) {
 	while (element && element.nodeType === 1) {
 		var html = /** @type {HTMLElement} */ (element);
@@ -415,11 +395,7 @@ Helpers.selectFileItemsInRect = function (rect, additive, scope) {
 	}
 };
 
-/**
- * Installs the rubber-band selector on a folder view. The listeners live on the
- * folder's own document so views hosted in frames work the same as the desktop.
- * @param {HTMLElement} folder
- */
+/** @param {HTMLElement} folder */
 Helpers.installFolderSelector = function (folder) {
 	if (!folder || folder.getAttribute("data-file-selector") === "installed") return;
 	folder.setAttribute("data-file-selector", "installed");
@@ -644,23 +620,23 @@ Transformable.prototype.applyTransform = function() {
 /** @param {boolean} [animate] */
 Transformable.prototype.update = function(animate) { if (animate) Helpers.animateElement(this.target, this.applyTransform, "transform", undefined, this, 1000); else this.applyTransform(); };
 /**
- * @param {number} x @param {number} y @param {boolean} [animate]
- * @param y
- * @param animate
+ * @param {number} x
+ * @param {number} y
+ * @param {boolean} [animate]
  */
 Transformable.prototype.move = function(x, y, animate) { this._transform.x = x; this._transform.y = y; this.update(animate); };
 /**
- * @param {number} [x] @param {number} [y] @param {boolean} [update] @param {boolean} [animate]
- * @param y
- * @param update
- * @param animate
+ * @param {number} [x]
+ * @param {number} [y]
+ * @param {boolean} [update]
+ * @param {boolean} [animate]
  */
 Transformable.prototype.scale = function(x, y, update, animate) { this._transform.scaleX = x || 1; this._transform.scaleY = y || 1; if (update) this.update(animate); };
 /**
- * @param {number} x @param {number} [y] @param {number} [z] @param {boolean} [animate]
- * @param y
- * @param z
- * @param animate
+ * @param {number} x
+ * @param {number} [y]
+ * @param {number} [z]
+ * @param {boolean} [animate]
  */
 Transformable.prototype.rotate = function(x, y, z, animate) {
 	if (y === undefined && z === undefined) this._transform.rotate = x;
@@ -710,11 +686,11 @@ UIBuilder.prototype.addNavList = function (items, container) {
 
 /**
  * @param {{ name: string, icon: string, appId?: string, onFileClick?: Function, onFileDoubleClick?: Function }[]} files
- * @param onFileClick
- * @param onFileDoubleClick
- * @param layout
+ * @param {Function} [onFileClick]
+ * @param {Function} [onFileDoubleClick]
+ * @param {any} [layout]
  */
-	UIBuilder.prototype.addFileView = function (files, onFileClick, onFileDoubleClick, layout) {
+UIBuilder.prototype.addFileView = function (files, onFileClick, onFileDoubleClick, layout) {
 	var builder = this.addList(files.map(function (file) {
 		return {
 			label: file.label || file.displayName || file.name,
@@ -749,12 +725,7 @@ UIBuilder.prototype.addNotificationView = function (n) {
 
 //#region VulpOS
 
-/**
- * Shared handle for the optional WebGraphics libraries. The libraries are
- * loaded deferred, after the OS object exists, and publish their constructors
- * here so apps can request them without depending on load order.
- * @class
- */
+/** @class */
 function GraphicsAPIBridge() {
 	/** @type {boolean} */
 	this.ready = false;
@@ -846,9 +817,9 @@ function VulpOS(flags) {
 	/** @class */
 	this.UIBuilder = UIBuilder;
 	this.ContextMenu = (typeof window !== "undefined" && window.ContextMenu) ? window.ContextMenu : null;
-	/** Shared UI components (TabScroller, Tab, ...) sourced from WebUI. */
+	
 	this.ui = /** @type {VulpOS["ui"]} */ ({});
-	/** Shared WebGraphics constructors, published by the deferred libraries. */
+	
 	this.graphics = new GraphicsAPIBridge;
 	this._audioVisualizerData = null;
 	this._audioVisualizerListeners = [];
@@ -872,12 +843,7 @@ function VulpOS(flags) {
 	this._initFileSystem();
 }
 
-/**
- * Convenience for apps: request the shared graphics API, optionally with a
- * callback that runs as soon as the deferred graphics bundle is ready.
- * @param {(api: GraphicsAPI)=>void} [cb]
- * @param doc
- */
+/** @param {Document} [doc] */
 VulpOS.prototype.createContextMenu = function (doc) {
 	doc = doc || document;
 	var el = null;
@@ -902,22 +868,19 @@ VulpOS.prototype.createContextMenu = function (doc) {
 	};
 };
 
+/** @param {(api: GraphicsAPI)=>void} [cb] */
 VulpOS.prototype.requestGraphics = function (cb) {
 	if (typeof cb === "function") this.graphics.whenReady(cb);
 	return this.graphics;
 };
 
-/**
- * Push a live audio visualizer data packet into the OS object. Music app calls
- * this every frame with its frequency bins; registered apps receive the packet.
- * @param {{frequencyBins?: Uint8Array, timeDomain?: Uint8Array, binCount?: number, timestamp?: number}} data
- */
+/** @param {{frequencyBins?: Uint8Array, timeDomain?: Uint8Array, binCount?: number, timestamp?: number}} data */
 VulpOS.prototype.pushAudioVisualizerData = function (data) {
 	this.audioVisualizerData = data;
 };
 
-/** Register a callback that receives audio visualizer data packets from the OS. */
-/** @param {(data: any) => void} callback @returns {() => void} */
+
+/** @param {(data: any) => void} callback */
 VulpOS.prototype.registerAudioVisualizer = function (callback) {
 	if (typeof callback !== "function") return function () {};
 	this._audioVisualizerListeners.push(callback);
@@ -933,11 +896,10 @@ VulpOS.prototype.unregisterAudioVisualizer = function (callback) {
 	this._audioVisualizerListeners = this._audioVisualizerListeners.filter(function (cb) { return cb !== callback; });
 };
 
-/** Alias for registerAudioVisualizer. */
+
 VulpOS.prototype.onAudioVisualizerData = VulpOS.prototype.registerAudioVisualizer;
 
 /**
- * Forwarded DOM event subscription on the OS window.
  * @param {string} type
  * @param {EventListenerOrEventListenerObject} listener
  * @param {boolean | AddEventListenerOptions} [options]
@@ -1533,9 +1495,9 @@ VulpOS.prototype.open = function (path) {
 };
 
 /**
- * @param {string} path @param {any} [args] @param {VfsCallback<any>} [cb]
- * @param args
- * @param cb
+ * @param {string} path
+ * @param {any} [args]
+ * @param {VfsCallback<any>} [cb]
  */
 VulpOS.prototype.openFile = function (path, args, cb) {
 	var self = this;
