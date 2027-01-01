@@ -315,5 +315,78 @@ if (newTabBtn) {
     });
 }
 
+function initParentWindowDrag() {
+    if (!window.parent || window.parent === window) return;
+    var wm = window.parent.windowManager;
+    if (!wm) return;
+
+    var tabstrip = document.querySelector('.browser-tabstrip');
+    if (!tabstrip) return;
+
+    function getDialog() {
+        if (!wm.windows) return null;
+        if (wm.getWindowById) return wm.getWindowById('browser') || wm.windows.browser || null;
+        return wm.windows.browser || null;
+    }
+
+    tabstrip.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0) return;
+        var target = e.target;
+        if (target && target.closest && target.closest('.browser-tab, .new-tab-btn, button, input, textarea, select, a')) return;
+
+        var dialog = getDialog();
+        if (!dialog || !dialog.frame) return;
+
+        var rect = dialog.frame.getBoundingClientRect();
+        var startClientX = e.clientX + rect.left;
+        var startClientY = e.clientY + rect.top;
+
+        wm.activeDialog = dialog;
+        wm.isTouchDrag = e.pointerType === 'touch';
+        if (wm.enableDialogDrag) wm.enableDialogDrag();
+        else if (wm.toggleDragging) wm.toggleDragging(true);
+        if (wm.dragAction && wm.dragAction.set) wm.dragAction.set(0);
+        if (dialog.setClickOffset) dialog.setClickOffset(startClientX, startClientY);
+        if (dialog.stopAnimating) dialog.stopAnimating();
+        if (dialog.activate) dialog.activate();
+        wm._snapZone = '';
+        wm._heightSnapReleased = false;
+
+        try { tabstrip.setPointerCapture(e.pointerId); } catch (err) {}
+
+        function toParentCoords(ev) {
+            var r = dialog.frame ? dialog.frame.getBoundingClientRect() : rect;
+            return { x: ev.clientX + r.left, y: ev.clientY + r.top };
+        }
+
+        function onMove(ev) {
+            if (!wm.isDragging) return;
+            var p = toParentCoords(ev);
+            if (wm.handleWindowDrag) wm.handleWindowDrag(p.x, p.y, ev.pointerType === 'touch');
+            ev.preventDefault();
+        }
+
+        function onUp(ev) {
+            tabstrip.removeEventListener('pointermove', onMove);
+            tabstrip.removeEventListener('pointerup', onUp);
+            tabstrip.removeEventListener('pointercancel', onUp);
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            if (wm.disableDialogDrag) wm.disableDialogDrag();
+            try { tabstrip.releasePointerCapture(ev.pointerId); } catch (err) {}
+        }
+
+        tabstrip.addEventListener('pointermove', onMove);
+        tabstrip.addEventListener('pointerup', onUp);
+        tabstrip.addEventListener('pointercancel', onUp);
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+
+        e.preventDefault();
+        e.stopPropagation();
+    });
+}
+
 // Initial tab.
 createTab(HOME_URL, true);
+initParentWindowDrag();
