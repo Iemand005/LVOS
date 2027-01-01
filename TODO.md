@@ -156,3 +156,5 @@ A taskmanager that can show what apps are open and stuff wsttas baout the websit
 and a trash folder thing feat
 
 And of course a BIG feature is the QuickLook API
+
+User accounts, if I add a backend part to let the OS connect to a serveer, like over LAN or remote desktop, like VSCode does. I could build a backend that gives real filesystem access and everything I could have a lock screen and a login to serveers and user accounts
