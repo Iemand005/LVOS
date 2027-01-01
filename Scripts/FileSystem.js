@@ -31,29 +31,35 @@ function FSDriver() {
 FSDriver.prototype.init = function (cb) { cb(null); };
 /**
  * @param {string} path
- * @param {VfsCallback<VfsFileInfo>} cb */
+ * @param {VfsCallback<VfsFileInfo>} cb
+ */
 FSDriver.prototype.stat = function (path, cb) { cb(new VfsError("ENOSYS", path)); };
 /**
  * @param {string} path
- * @param {VfsCallback<string[]>} cb */
+ * @param {VfsCallback<string[]>} cb
+ */
 FSDriver.prototype.readdir = function (path, cb) { cb(new VfsError("ENOSYS", path)); };
 /**
  * @param {string} path
- * @param {VfsCallback<any>} cb */
+ * @param {VfsCallback<any>} cb
+ */
 FSDriver.prototype.read = function (path, cb) { cb(new VfsError("ENOSYS", path)); };
 /**
  * @param {string} path
  * @param {any} data
  * @param {any} meta
- * @param {VfsCallback<void>} cb */
+ * @param {VfsCallback<void>} cb
+ */
 FSDriver.prototype.write = function (path, data, meta, cb) { cb(new VfsError(this.readOnly ? "EROFS" : "ENOSYS", path)); };
 /**
  * @param {string} path
- * @param {VfsCallback<void>} cb */
+ * @param {VfsCallback<void>} cb
+ */
 FSDriver.prototype.mkdir = function (path, cb) { cb(new VfsError(this.readOnly ? "EROFS" : "ENOSYS", path)); };
 /**
  * @param {string} path
- * @param {VfsCallback<void>} cb */
+ * @param {VfsCallback<void>} cb
+ */
 FSDriver.prototype.remove = function (path, cb) { cb(new VfsError(this.readOnly ? "EROFS" : "ENOSYS", path)); };
 FSDriver.prototype.rename = null;
 
