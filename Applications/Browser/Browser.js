@@ -18,6 +18,30 @@ var tabs = [];
 var activeTabId = null;
 var tabCounter = 0;
 
+function applyTitlebarColors() {
+    var root = getComputedStyle(document.documentElement);
+    var bg = (root.getPropertyValue("--chrome-bg") || "").trim() || "#dfe3e7";
+    var fg = (root.getPropertyValue("--chrome-text") || "").trim() || "#202124";
+    var colors = { background: bg, foreground: fg };
+
+    if (typeof LVMessenger !== "undefined" && LVMessenger && typeof LVMessenger.setTitlebarColors === "function") {
+        LVMessenger.setTitlebarColors(colors);
+        return;
+    }
+
+    try {
+        if (window.parent && window.parent !== window) {
+            if (typeof window.parent.__LVMessengerReceive === "function") {
+                window.parent.__LVMessengerReceive("set-titlebar-colors", colors, window);
+                return;
+            }
+            window.parent.postMessage(JSON.stringify({ type: "set-titlebar-colors", data: colors }), "*");
+        }
+    } catch (e) {
+        console.warn("Could not set titlebar colors:", e);
+    }
+}
+
 function isBrowserAppUrl(href) {
     return typeof href === "string" && href.indexOf("Applications/Browser/") !== -1;
 }
@@ -411,3 +435,4 @@ function initParentWindowDrag() {
 // Initial tab.
 createTab(HOME_URL, true);
 initParentWindowDrag();
+applyTitlebarColors();

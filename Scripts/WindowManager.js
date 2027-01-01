@@ -2288,6 +2288,22 @@ Dialog.prototype.close = function () { return this.toggleOpen(false); };
 Dialog.prototype.getRect = function (ofBody, index) { return Helpers.getRect(ofBody && this.body || this.target, index); };
 /** @param {number} index */
 Dialog.prototype.getButton = function (index) { return this.titleBar && this.titleBar.getElementsByTagName("button")[index]; };
+/**
+ * @param {{background?: string, foreground?: string, color?: string, bg?: string, fg?: string} | null} colors
+ */
+Dialog.prototype.setTitlebarColors = function (colors) {
+	var target = this.target;
+	if (!target || !target.style) return;
+	var bg = colors && (colors.background || colors.bg || colors.color) || "";
+	var fg = colors && (colors.foreground || colors.fg) || "";
+	if (bg) target.style.setProperty("--titlebar-button-bg", String(bg));
+	else target.style.removeProperty("--titlebar-button-bg");
+	if (fg) target.style.setProperty("--titlebar-button-fg", String(fg));
+	else target.style.removeProperty("--titlebar-button-fg");
+	if (bg || fg) target.classList.add("has-titlebar-colors");
+	else target.classList.remove("has-titlebar-colors");
+};
+
 Dialog.prototype.createOpenButton = function () {
 	var openButton = document.createElement("button");
 	this.buttons.unshift(openButton);

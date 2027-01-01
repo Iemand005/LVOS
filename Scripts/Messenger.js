@@ -111,6 +111,21 @@ LVMessenger.pushNotification = function (message) {
 	return LVMessenger.callParent("push-notification", message);
 };
 
+LVMessenger.setTitlebarColors = function (colors) {
+	var message = colors || {};
+	var target = getParentWindow();
+	try {
+		if (target && typeof target.__LVMessengerReceive === "function") {
+			target.__LVMessengerReceive("set-titlebar-colors", message, window);
+			return true;
+		}
+	} catch (ex) {
+		console.warn("Direct titlebar color bridge failed, falling back to postMessage.", ex);
+	}
+	if (target) LVMessenger.broadcast(target, "set-titlebar-colors", message);
+	return true;
+};
+
 /**
  * @param {MessageType} type
  * @param {HTMLIFrameElement} iFrame
@@ -305,6 +320,10 @@ function messageReceived(type, data, source) {
 			break;
 		case "visualizers":
 			if (dialog && wm) dialog.messageFrame("visualizers", wm.getVisualizerApps());
+			break;
+		case "set-titlebar-colors":
+		case "titlebar-colors":
+			if (dialog && typeof dialog.setTitlebarColors === "function") dialog.setTitlebarColors(data || {});
 			break;
 	}
 }
