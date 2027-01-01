@@ -41,6 +41,13 @@ function applyTitlebarColors() {
     }
 }
 
+function syncTitlebarColors() {
+    applyTitlebarColors();
+    // Retry once after layout/styles settle in case the parent wasn't ready yet.
+    setTimeout(applyTitlebarColors, 0);
+    setTimeout(applyTitlebarColors, 250);
+}
+
 function isBrowserAppUrl(href) {
     return typeof href === "string" && href.indexOf("Applications/Browser/") !== -1;
 }
@@ -434,4 +441,5 @@ function initParentWindowDrag() {
 // Initial tab.
 createTab(HOME_URL, true);
 initParentWindowDrag();
-applyTitlebarColors();
+syncTitlebarColors();
+window.addEventListener("load", applyTitlebarColors);
