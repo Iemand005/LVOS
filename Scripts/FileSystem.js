@@ -43,6 +43,7 @@ function vfsDefer(/** @type {VfsCallback<any>} */ cb) {
 
 function vfsNow() { return Date.now ? Date.now() : +new Date(); }
 
+/** @param {string} path */
 function vfsBasename(path) {
 	var p = String(path || "/");
 	if (p === "/") return "";
