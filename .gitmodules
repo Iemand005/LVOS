@@ -55,6 +55,6 @@
 [submodule "Applications/FluidJS"]
 	path = Applications/FluidJS
 	url = https://github.com/Iemand005/FluidJS
-[submodule "Scripts/VulpAPI'"]
-	path = Scripts/VulpAPI'
+[submodule "Scripts/VulpAPI"]
+	path = Scripts/VulpAPI
 	url = https://github.com/Iemand005/VulpAPI
