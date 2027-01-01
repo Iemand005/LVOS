@@ -5,7 +5,3 @@ Loader.onVulpOS(os => {
 		os.pushNotification("ihiyar", "nots")
 	}
 });
-
-function notify() {
-
-}
