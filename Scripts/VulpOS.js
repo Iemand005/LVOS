@@ -484,8 +484,8 @@ Helpers.installFolderSelector = function (folder) {
  * @param {any} file
  * @param {number} clientX
  * @param {number} clientY
- * @param {Function} onFileClick
- * @param {Function} onFileDoubleClick
+ * @param {FileActionCallback} onFileClick
+ * @param {FileActionCallback} onFileDoubleClick
  * @param {HTMLElement} folder
  */
 Helpers.addDesktopFile = function (file, clientX, clientY, onFileClick, onFileDoubleClick, folder) {
@@ -688,7 +688,7 @@ UIBuilder.prototype.addHeader = function (text) {
 	return this;
 };
 
-/** @typedef {{ icon: string }} LVUIFileItem */
+/** @typedef {{ icon: string, onFileClick?: FileActionCallback, onFileDoubleClick?: FileActionCallback }} LVUIFileItem */
 /** @typedef {{ value: string, label: string }} LVUISelectOption */
 /** @typedef {({ label: string} & ({state: boolean, onInput: (enabled: boolean) => void} | {onClick: () => void} | LVUIFileItem | {options: LVUISelectOption[], value: string, onInput: (value: string) => void} | {fileInput: true, accept?: string, onFiles: (files: FileList | null) => void} | {value: string, type?: string, onInput: (value: string | number) => void, live?: boolean, placeholder?: string})) | undefined} UIItem */
 /** @typedef {Array<UIItem>} IOItemList */
@@ -713,9 +713,9 @@ UIBuilder.prototype.addNavList = function (items, container) {
 
 
 /**
- * @param {{ name: string, icon: string, appId?: string, onFileClick?: Function, onFileDoubleClick?: Function }[]} files
- * @param {Function} [onFileClick]
- * @param {Function} [onFileDoubleClick]
+ * @param {{ name: string, icon: string, appId?: string, onFileClick?: FileActionCallback, onFileDoubleClick?: FileActionCallback }[]} files
+ * @param {FileActionCallback} [onFileClick]
+ * @param {FileActionCallback} [onFileDoubleClick]
  * @param {any} [layout]
  */
 UIBuilder.prototype.addFileView = function (files, onFileClick, onFileDoubleClick, layout) {
@@ -761,17 +761,17 @@ function GraphicsAPIBridge() {
 	this.canvasReady = false;
 	/** @type {boolean} */
 	this.screenshotReady = false;
-	/** @type {Function | null} */
+	/** @type {any | null} */
 	this.Graphics = null;
-	/** @type {Function | null} */
+	/** @type {any | null} */
 	this.GraphicsBase = null;
-	/** @type {Function | null} */
+	/** @type {any | null} */
 	this.Graphics2D = null;
-	/** @type {Function | null} */
+	/** @type {any | null} */
 	this.Graphics3D = null;
-	/** @type {Function | null} */
+	/** @type {any | null} */
 	this.CanvasMaker = null;
-	/** @type {Function | null} */
+	/** @type {any | null} */
 	this.ScreenShooter = null;
 	/** @type {((api: GraphicsAPI)=>void)[]} */
 	this._readyCallbacks = [];
@@ -1006,7 +1006,7 @@ VulpOS.prototype._initFileSystem = function () {
 	});
 };
 
-/** @param {Function} cb */
+/** @param {VoidCallback} cb */
 VulpOS.prototype._whenLayoutReady = function (cb) {
 	if (this._layoutReady) return cb();
 	this._layoutQueue.push(cb);
@@ -1061,7 +1061,7 @@ VulpOS.prototype._parseLayoutData = function (data) {
 
 /**
  * @param {HTMLElement} folder
- * @param {Function} cb
+ * @param {VfsCallback<any>} cb
  */
 VulpOS.prototype._readLayoutNow = function (folder, cb) {
 	var self = this;
@@ -1075,7 +1075,7 @@ VulpOS.prototype._readLayoutNow = function (folder, cb) {
 /**
  * @param {HTMLElement} folder
  * @param {any} icons
- * @param {Function} cb
+ * @param {VfsCallback<any>} cb
  */
 VulpOS.prototype._writeLayoutNow = function (folder, icons, cb) {
 	var self = this;
@@ -1094,7 +1094,7 @@ VulpOS.prototype._writeLayoutNow = function (folder, icons, cb) {
 	});
 };
 
-/** @param {Function} cb */
+/** @param {VfsCallback<void>} cb */
 VulpOS.prototype._mountConfig = function (cb) {
 	var self = this;
 	var done = typeof cb === "function" ? cb : function () {};
@@ -1130,12 +1130,12 @@ VulpOS.prototype._mountConfig = function (cb) {
 	});
 };
 
-/** @param {Function} cb */
+/** @param {VfsCallback<void>} cb */
 VulpOS.prototype.mountConfig = function (cb) {
 	this._mountConfig(cb);
 };
 
-/** @param {Function} cb */
+/** @param {VoidCallback} cb */
 VulpOS.prototype._migrateDesktopLayout = function (cb) {
 	var self = this;
 	var fs = this.fs;
@@ -1197,7 +1197,7 @@ VulpOS.prototype._notifyLayout = function (folder, icons) {
 
 /**
  * @param {HTMLElement} folder
- * @param {Function} fn
+ * @param {LayoutWatcher} fn
  */
 VulpOS.prototype.watchLayout = function (folder, fn) {
 	var self = this;
@@ -1217,7 +1217,7 @@ VulpOS.prototype.watchLayout = function (folder, fn) {
 
 /**
  * @param {HTMLElement} folder
- * @param {Function} cb
+ * @param {VfsCallback<any>} cb
  */
 VulpOS.prototype.loadLayout = function (folder, cb) {
 	var self = this;
@@ -1230,7 +1230,7 @@ VulpOS.prototype.loadLayout = function (folder, cb) {
 /**
  * @param {HTMLElement} folder
  * @param {any} icons
- * @param {Function} cb
+ * @param {VfsCallback<any>} cb
  */
 VulpOS.prototype.saveLayout = function (folder, icons, cb) {
 	var self = this;
@@ -1240,14 +1240,14 @@ VulpOS.prototype.saveLayout = function (folder, icons, cb) {
 	});
 };
 
-/** @param {Function} cb */
+/** @param {VfsCallback<any>} cb */
 VulpOS.prototype.loadIconLayout = function (cb) {
 	this.loadLayout("/home/Desktop", cb);
 };
 
 /**
  * @param {any} icons
- * @param {Function} cb
+ * @param {VfsCallback<any>} cb
  */
 VulpOS.prototype.saveIconLayout = function (icons, cb) {
 	this.saveLayout("/home/Desktop", icons, cb);
@@ -1272,7 +1272,7 @@ VulpOS.prototype._layoutBase = function (path) {
 	return p === "/" ? "" : p.slice(p.lastIndexOf("/") + 1);
 };
 
-/** @param {Function} cb */
+/** @param {LayoutFoldersCallback} cb */
 VulpOS.prototype._listLayoutFolders = function (cb) {
 	var self = this;
 	var fs = this.fs;
@@ -1309,7 +1309,7 @@ VulpOS.prototype._mapLayoutFolder = function (oldPath, newPath, folder) {
 /**
  * @param {string} oldPath
  * @param {string} newPath
- * @param {Function} cb
+ * @param {VfsCallback<any>} cb
  */
 VulpOS.prototype._syncFolderLayoutMove = function (oldPath, newPath, cb) {
 	var self = this;
@@ -1349,7 +1349,7 @@ VulpOS.prototype._syncFolderLayoutMove = function (oldPath, newPath, cb) {
 /**
  * @param {string} srcPath
  * @param {string} destPath
- * @param {Function} cb
+ * @param {VfsCallback<any>} cb
  */
 VulpOS.prototype._syncFolderLayoutCopy = function (srcPath, destPath, cb) {
 	var self = this;
@@ -1381,7 +1381,7 @@ VulpOS.prototype._syncFolderLayoutCopy = function (srcPath, destPath, cb) {
 
 /**
  * @param {string} path
- * @param {Function} cb
+ * @param {VfsCallback<any>} cb
  */
 VulpOS.prototype._syncFolderLayoutDelete = function (path, cb) {
 	var self = this;
@@ -1413,7 +1413,7 @@ VulpOS.prototype._syncFolderLayoutDelete = function (path, cb) {
 /**
  * @param {string} oldPath
  * @param {string} newPath
- * @param {Function} cb
+ * @param {VfsCallback<any>} cb
  */
 VulpOS.prototype._syncEntryRename = function (oldPath, newPath, cb) {
 	var self = this;
@@ -1860,7 +1860,7 @@ function joinVfsPath(folder, name) {
  * @param {any} fs
  * @param {HTMLElement} folder
  * @param {string} name
- * @param {Function} cb
+ * @param {VfsCallback<any>} cb
  */
 function uniqueDropPath(fs, folder, name, cb) {
 	var dot = name.lastIndexOf(".");

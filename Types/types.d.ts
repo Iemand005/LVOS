@@ -528,3 +528,9 @@ interface SettingsService {
 	installApp(url: string, useProxy?: boolean): void;
 }
 
+
+type VoidCallback = () => void;
+type FileActionCallback = (file: any, element: HTMLElement) => void;
+type LayoutWatcher = (icons: Record<string, { x: number; y: number }>) => void;
+type LayoutFoldersCallback = (folders: { name: string; folder: string }[]) => void;
+type UniqueDropPathCallback = (err: VfsError | null, name?: string, full?: string) => void;
