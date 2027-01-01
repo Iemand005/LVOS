@@ -29,7 +29,7 @@ LVMessenger.receive = function (callback, destroyWhenType) {
 			var data = typeof ev.data === "string" ? JSON.parse(ev.data) : ev.data;
 
 			if (data.type) switch (data.type) {
-				default: callback(data.type, data.data, data.id); break;
+				default: callback(data.type, data.data, data.id || (ev && ev.source) || undefined); break;
 				case "identify":
 					console.log("Reveived an identity request", ev);
 					/** @type {Identity} */

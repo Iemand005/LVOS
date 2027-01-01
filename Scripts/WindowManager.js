@@ -2289,6 +2289,44 @@ Dialog.prototype.getRect = function (ofBody, index) { return Helpers.getRect(ofB
 /** @param {number} index */
 Dialog.prototype.getButton = function (index) { return this.titleBar && this.titleBar.getElementsByTagName("button")[index]; };
 /**
+ * @param {string} color
+ * @returns {{r:number,g:number,b:number} | null}
+ */
+Dialog.parseColor = function (color) {
+	if (!color || typeof color !== "string") return null;
+	var c = color.trim().toLowerCase();
+	if (!c) return null;
+	var m;
+	if ((m = c.match(/^#([0-9a-f]{3,8})$/i))) {
+		var hex = m[1];
+		if (hex.length === 3 || hex.length === 4) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+		else if (hex.length === 8) hex = hex.slice(0, 6);
+		else if (hex.length !== 6) return null;
+		return { r: parseInt(hex.slice(0, 2), 16), g: parseInt(hex.slice(2, 4), 16), b: parseInt(hex.slice(4, 6), 16) };
+	}
+	if ((m = c.match(/^rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)/))) {
+		return { r: Math.max(0, Math.min(255, Number(m[1]))), g: Math.max(0, Math.min(255, Number(m[2]))), b: Math.max(0, Math.min(255, Number(m[3]))) };
+	}
+	return null;
+};
+
+/**
+ * @param {string} bg
+ * @returns {string}
+ */
+Dialog.contrastColor = function (bg) {
+	var rgb = Dialog.parseColor(bg);
+	if (!rgb) return "#000";
+	// Relative luminance (sRGB) to pick readable black/white foreground.
+	var srgb = [rgb.r, rgb.g, rgb.b].map(function (v) {
+		v /= 255;
+		return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+	});
+	var luminance = 0.2126 * srgb[0] + 0.7152 * srgb[1] + 0.0722 * srgb[2];
+	return luminance > 0.179 ? "#000000" : "#ffffff";
+};
+
+/**
  * @param {{background?: string, foreground?: string, color?: string, bg?: string, fg?: string} | null} colors
  */
 Dialog.prototype.setTitlebarColors = function (colors) {
@@ -2298,6 +2336,7 @@ Dialog.prototype.setTitlebarColors = function (colors) {
 	var fg = colors && (colors.foreground || colors.fg) || "";
 	if (bg) target.style.setProperty("--titlebar-button-bg", String(bg));
 	else target.style.removeProperty("--titlebar-button-bg");
+	if (bg && !fg) fg = Dialog.contrastColor(String(bg));
 	if (fg) target.style.setProperty("--titlebar-button-fg", String(fg));
 	else target.style.removeProperty("--titlebar-button-fg");
 	if (bg || fg) target.classList.add("has-titlebar-colors");
