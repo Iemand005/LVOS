@@ -16,6 +16,10 @@ var capabilities = {
 	capabilities.supportsTransform = ( "transform" in style || "webkitTransform" in style || "msTransform" in style || "mozTransform" in style || "OTransform" in style);
 })();
 
+/**
+ * @param {string} code
+ * @param {string} path
+ */
 function VfsError(code, path) {
 	this.code = code;
 	this.path = path;
