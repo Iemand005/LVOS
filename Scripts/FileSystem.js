@@ -22,12 +22,6 @@ function probeAllStorage() {
 	};
 }
 
-function VfsError(code, path) {
-	this.code = code;
-	this.path = path;
-	this.message = code + (path ? ": " + path : "");
-}
-
 /** @class */
 function FSDriver() {
 	this.readOnly = false;
