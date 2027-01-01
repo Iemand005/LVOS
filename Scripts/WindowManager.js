@@ -1524,6 +1524,7 @@ function Dialog(application) {
 
 	if (application.classes && typeof application.classes === "object")
 		application.classes.forEach(function (clazz) { target.classList.add(clazz); }, this); // `class` is a reserved keyword.
+	if (application.customTitleBar) target.classList.add("custom-title-bar");
 	if (application.title) this.setTitle(application.title);
 	this.fixed = application.fixed || false;
 	this.scroll = application.scroll || false;

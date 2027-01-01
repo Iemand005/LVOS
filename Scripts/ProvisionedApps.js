@@ -92,7 +92,7 @@ var applications = [
 	provisionedApp("Cube", "cube", "./Applications/Cube/cube.html", { hidden: true }),
 	provisionedApp("Geode", "geode", "https://geode.tepartive.net", { hidden: true }),
 	provisionedApp("Level", "level", "./Applications/Level/level.html", { hidden: true }),
-	provisionedApp("Browser", "browser", "./Applications/Browser/index.html"),
+	provisionedApp("Browser", "browser", "./Applications/Browser/index.html", { customTitleBar: true }),
 	provisionedApp("MPTool", "mptool", "./Applications/MPTool/index.html", { hidden: true, iconUrl: "Applications/MPTool/icon.png" }),
 	provisionedApp("Autostereograms", "stereograms", "./Applications/StereogramMaker/index.html", { hidden: true }),
 	provisionedApp("Metronome", "cyanide.metronome", "./Applications/Cyanide/metronome/index.html", { hidden: true }),

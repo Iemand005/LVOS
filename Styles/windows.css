@@ -94,6 +94,37 @@ body {
 	align-items: center;
 }
 
+.window.custom-title-bar > content > header,
+.window.custom-title-bar > .content > .header {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	z-index: 5;
+	background: transparent;
+}
+
+.window.custom-title-bar > content > article,
+.window.custom-title-bar > .content > .article {
+	top: 0;
+}
+
+.window.custom-title-bar header > h1,
+.window.custom-title-bar .header h1,
+.window.custom-title-bar header > img,
+.window.custom-title-bar .header > img {
+	display: none !important;
+}
+
+.window.custom-title-bar header button,
+.window.custom-title-bar .header button,
+.window.custom-title-bar .window-buttons,
+.window.custom-title-bar header section,
+.window.custom-title-bar header nav,
+.window.custom-title-bar .header .section {
+	pointer-events: auto;
+}
+
 .window header,
 .window header section,
 .window header nav {
