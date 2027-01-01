@@ -1,4 +1,3 @@
-/** @typedef {"WebKitFS"} StorageAPI */
 
 function probeAllStorage() {
 	return {
