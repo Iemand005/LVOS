@@ -325,7 +325,7 @@ Helpers.animateElement = function(element, onToggled, onTransitionEnd, onEnd, th
 			}
 
 			element.removeEventListener(transitionEndEvent, animationHandler, false);
-			clearTimeout(state.timer);
+			if (state) clearTimeout(state.timer);
 			callEnd();
 		};
 
@@ -335,7 +335,7 @@ Helpers.animateElement = function(element, onToggled, onTransitionEnd, onEnd, th
 
 	if (!flip || !capabilities.supportsTransitions) {
 		state.frame = window.requestAnimationFrame(function() {
-			state.frame = 0;
+			if (state) state.frame = 0;
 			if (onToggled) onToggled.call(boundContext);
 		});
 	}
