@@ -32,7 +32,7 @@ import { gzipSync, brotliCompressSync, constants as zlibConstants } from "zlib";
 import esbuild from "esbuild";
 import ts from "typescript";
 import { parse } from "acorn";
-import { transformAccessorsForIe8, transpileForIe8 } from "./ie8-accessors.js";
+import { transformAccessorsForIe8, transpileForIe8 } from "./tools/ie8-accessors.js";
 import { transformJs } from "./tools/es6-compile.js";
 import { createHash } from "crypto";
 
