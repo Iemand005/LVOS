@@ -26,16 +26,16 @@ function probeAllStorage() {
 function FSDriver() {
 	this.readOnly = false;
 }
-FSDriver.prototype.init = function (cb) { cb(null); };
-FSDriver.prototype.stat = function (path, cb) { cb(new VfsError("ENOSYS", path)); };
-FSDriver.prototype.readdir = function (path, cb) { cb(new VfsError("ENOSYS", path)); };
-FSDriver.prototype.read = function (path, cb) { cb(new VfsError("ENOSYS", path)); };
-FSDriver.prototype.write = function (path, data, meta, cb) { cb(new VfsError(this.readOnly ? "EROFS" : "ENOSYS", path)); };
-FSDriver.prototype.mkdir = function (path, cb) { cb(new VfsError(this.readOnly ? "EROFS" : "ENOSYS", path)); };
-FSDriver.prototype.remove = function (path, cb) { cb(new VfsError(this.readOnly ? "EROFS" : "ENOSYS", path)); };
+FSDriver.prototype.init = function (/** @type {VfsCallback<void>} */ cb) { cb(null); };
+FSDriver.prototype.stat = function (path, /** @type {VfsCallback<VfsFileInfo>} */ cb) { cb(new VfsError("ENOSYS", path)); };
+FSDriver.prototype.readdir = function (path, /** @type {VfsCallback<string[]>} */ cb) { cb(new VfsError("ENOSYS", path)); };
+FSDriver.prototype.read = function (path, /** @type {VfsCallback<any>} */ cb) { cb(new VfsError("ENOSYS", path)); };
+FSDriver.prototype.write = function (path, data, meta, /** @type {VfsCallback<void>} */ cb) { cb(new VfsError(this.readOnly ? "EROFS" : "ENOSYS", path)); };
+FSDriver.prototype.mkdir = function (path, /** @type {VfsCallback<void>} */ cb) { cb(new VfsError(this.readOnly ? "EROFS" : "ENOSYS", path)); };
+FSDriver.prototype.remove = function (path, /** @type {VfsCallback<void>} */ cb) { cb(new VfsError(this.readOnly ? "EROFS" : "ENOSYS", path)); };
 FSDriver.prototype.rename = null;
 
-function vfsDefer(cb) {
+function vfsDefer(/** @type {VfsCallback<any>} */ cb) {
 	return function (err, res) {
 		setTimeout(function () { cb(err, res); }, 0);
 	};
@@ -111,7 +111,7 @@ function vfsSize(data) {
 	return 0;
 }
 
-function vfsFail(code, path, cb) { cb(new VfsError(code, path)); }
+function vfsFail(code, path, /** @type {VfsCallback<any>} */ cb) { cb(new VfsError(code, path)); }
 
 function createMemoryDriver() {
 	var root = { type: "dir", created: vfsNow(), modified: vfsNow(), meta: {}, children: {} };
@@ -137,13 +137,13 @@ function createMemoryDriver() {
 
 	var driver = new FSDriver();
 	driver.readOnly = false;
-	driver.init = function (cb) { cb(null); };
-	driver.stat = function (path, cb) {
+	driver.init = function (/** @type {VfsCallback<any>} */ cb) { cb(null); };
+	driver.stat = function (path, /** @type {VfsCallback<any>} */ cb) {
 		var node = getNode(path);
 		if (!node) return vfsFail("ENOENT", path, cb);
 		cb(null, vfsFileInfo(node.type, node.kind, node.type === "dir" ? 0 : vfsSize(node.data), node.meta, node.created, node.modified));
 	};
-	driver.readdir = function (path, cb) {
+	driver.readdir = function (path, /** @type {VfsCallback<any>} */ cb) {
 		var node = getNode(path);
 		if (!node) return vfsFail("ENOENT", path, cb);
 		if (node.type !== "dir") return vfsFail("ENOTDIR", path, cb);
@@ -152,13 +152,13 @@ function createMemoryDriver() {
 		for (key in node.children) if (Object.prototype.hasOwnProperty.call(node.children, key)) names.push(key);
 		cb(null, names);
 	};
-	driver.read = function (path, cb) {
+	driver.read = function (path, /** @type {VfsCallback<any>} */ cb) {
 		var node = getNode(path);
 		if (!node) return vfsFail("ENOENT", path, cb);
 		if (node.type === "dir") return vfsFail("EISDIR", path, cb);
 		cb(null, vfsClone(node.data));
 	};
-	driver.write = function (path, data, meta, cb) {
+	driver.write = function (path, data, meta, /** @type {VfsCallback<any>} */ cb) {
 		var p = vfsNormalize(path);
 		var info = getParent(p);
 		if (!info.parent || info.parent.type !== "dir") return vfsFail("ENOENT", p, cb);
@@ -176,7 +176,7 @@ function createMemoryDriver() {
 		info.parent.modified = now;
 		cb(null);
 	};
-	driver.mkdir = function (path, cb) {
+	driver.mkdir = function (path, /** @type {VfsCallback<any>} */ cb) {
 		var p = vfsNormalize(path);
 		if (p === "/") return cb(null);
 		var info = getParent(p);
@@ -188,7 +188,7 @@ function createMemoryDriver() {
 		info.parent.modified = now;
 		cb(null);
 	};
-	driver.remove = function (path, cb) {
+	driver.remove = function (path, /** @type {VfsCallback<any>} */ cb) {
 		var p = vfsNormalize(path);
 		if (p === "/") return vfsFail("EPERM", p, cb);
 		var info = getParent(p);
@@ -203,7 +203,7 @@ function createMemoryDriver() {
 		info.parent.modified = vfsNow();
 		cb(null);
 	};
-	driver.rename = function (oldPath, newPath, cb) {
+	driver.rename = function (oldPath, newPath, /** @type {VfsCallback<any>} */ cb) {
 		var oldP = vfsNormalize(oldPath);
 		var newP = vfsNormalize(newPath);
 		var src = getParent(oldP);
@@ -238,19 +238,19 @@ function createAppFS(getApps) {
 		return null;
 	}
 
-	function readOnly(path, cb) { vfsFail("EROFS", path, cb); }
+	function readOnly(path, /** @type {VfsCallback<any>} */ cb) { vfsFail("EROFS", path, cb); }
 
 	var driver = new FSDriver();
 	driver.readOnly = true;
-	driver.init = function (cb) { cb(null); };
-	driver.stat = function (path, cb) {
+	driver.init = function (/** @type {VfsCallback<any>} */ cb) { cb(null); };
+	driver.stat = function (path, /** @type {VfsCallback<any>} */ cb) {
 		var p = vfsNormalize(path);
 		if (p === "/") return cb(null, vfsFileInfo("dir", "dir", 0, {}));
 		var app = find(p);
 		if (!app) return vfsFail("ENOENT", p, cb);
 		cb(null, vfsFileInfo("file", "app", vfsSize(app), { id: app.id, name: app.title || app.id, title: app.title || app.id, displayName: app.title || app.id, iconUrl: app.iconUrl || "", iconPixelated: !!app.iconPixelated }));
 	};
-	driver.readdir = function (path, cb) {
+	driver.readdir = function (path, /** @type {VfsCallback<any>} */ cb) {
 		var p = vfsNormalize(path);
 		if (p !== "/") return vfsFail(find(p) ? "ENOTDIR" : "ENOENT", p, cb);
 		var apps = typeof getApps === "function" ? getApps() : {};
@@ -263,15 +263,15 @@ function createAppFS(getApps) {
 		}
 		cb(null, names);
 	};
-	driver.read = function (path, cb) {
+	driver.read = function (path, /** @type {VfsCallback<any>} */ cb) {
 		var p = vfsNormalize(path);
 		var app = find(p);
 		if (!app) return vfsFail("ENOENT", p, cb);
 		cb(null, app);
 	};
-	driver.write = function (path, data, meta, cb) { readOnly(path, cb); };
-	driver.mkdir = function (path, cb) { readOnly(path, cb); };
-	driver.remove = function (path, cb) { readOnly(path, cb); };
+	driver.write = function (path, data, meta, /** @type {VfsCallback<any>} */ cb) { readOnly(path, cb); };
+	driver.mkdir = function (path, /** @type {VfsCallback<any>} */ cb) { readOnly(path, cb); };
+	driver.remove = function (path, /** @type {VfsCallback<any>} */ cb) { readOnly(path, cb); };
 	driver.rename = null;
 	return driver;
 }
@@ -289,14 +289,14 @@ function createLocalStorageDriver(prefix) {
 		if (raw === null || typeof raw === "undefined") return null;
 		try { return JSON.parse(raw); } catch (ex) { return null; }
 	}
-	function save(path, node, cb) {
+	function save(path, node, /** @type {VfsCallback<any>} */ cb) {
 		var store = storage();
 		if (!store) return vfsFail("ENOSPC", path, cb);
 		try { store.setItem(key(path), JSON.stringify(node)); }
 		catch (ex) { return vfsFail("ENOSPC", path, cb); }
 		cb(null);
 	}
-	function ensureRoot(cb) {
+	function ensureRoot(/** @type {VfsCallback<any>} */ cb) {
 		var root = load("/");
 		if (root && root.type === "dir") return cb(null);
 		save("/", { type: "dir", kind: "dir", meta: {}, created: vfsNow(), modified: vfsNow() }, cb);
@@ -322,28 +322,28 @@ function createLocalStorageDriver(prefix) {
 
 	var driver = new FSDriver();
 	driver.readOnly = false;
-	driver.init = function (cb) { ensureRoot(cb); };
-	driver.stat = function (path, cb) {
+	driver.init = function (/** @type {VfsCallback<any>} */ cb) { ensureRoot(cb); };
+	driver.stat = function (path, /** @type {VfsCallback<any>} */ cb) {
 		var p = vfsNormalize(path);
 		var node = load(p);
 		if (!node) return vfsFail("ENOENT", p, cb);
 		cb(null, vfsFileInfo(node.type, node.kind, node.type === "dir" ? 0 : vfsSize(node.data), node.meta, node.created, node.modified));
 	};
-	driver.readdir = function (path, cb) {
+	driver.readdir = function (path, /** @type {VfsCallback<any>} */ cb) {
 		var p = vfsNormalize(path);
 		var node = load(p);
 		if (!node) return vfsFail("ENOENT", p, cb);
 		if (node.type !== "dir") return vfsFail("ENOTDIR", p, cb);
 		cb(null, listChildren(p));
 	};
-	driver.read = function (path, cb) {
+	driver.read = function (path, /** @type {VfsCallback<any>} */ cb) {
 		var p = vfsNormalize(path);
 		var node = load(p);
 		if (!node) return vfsFail("ENOENT", p, cb);
 		if (node.type === "dir") return vfsFail("EISDIR", p, cb);
 		cb(null, vfsClone(node.data));
 	};
-	driver.write = function (path, data, meta, cb) {
+	driver.write = function (path, data, meta, /** @type {VfsCallback<any>} */ cb) {
 		var p = vfsNormalize(path);
 		var parent = load(vfsParent(p));
 		if (!parent || parent.type !== "dir") return vfsFail("ENOENT", p, cb);
@@ -352,7 +352,7 @@ function createLocalStorageDriver(prefix) {
 		var now = vfsNow();
 		save(p, { type: "file", kind: (meta && meta.kind) || (existing && existing.kind) || "file", data: vfsClone(data), meta: meta || (existing && existing.meta) || {}, created: existing && existing.created ? existing.created : now, modified: now }, cb);
 	};
-	driver.mkdir = function (path, cb) {
+	driver.mkdir = function (path, /** @type {VfsCallback<any>} */ cb) {
 		var p = vfsNormalize(path);
 		if (p === "/") return ensureRoot(cb);
 		var parent = load(vfsParent(p));
@@ -361,7 +361,7 @@ function createLocalStorageDriver(prefix) {
 		var now = vfsNow();
 		save(p, { type: "dir", kind: "dir", meta: {}, created: now, modified: now }, cb);
 	};
-	driver.remove = function (path, cb) {
+	driver.remove = function (path, /** @type {VfsCallback<any>} */ cb) {
 		var p = vfsNormalize(path);
 		if (p === "/") return vfsFail("EPERM", p, cb);
 		var node = load(p);
@@ -393,7 +393,7 @@ function createIndexedDBDriver(dbName, storeName, options) {
 		for (i = 0; i < callbacks.length; i++) callbacks[i](err || null, err ? undefined : db);
 	}
 
-	function openWith(factory, cb) {
+	function openWith(factory, /** @type {VfsCallback<any>} */ cb) {
 		var idb = factory || window.indexedDB || window.webkitIndexedDB || window.mozIndexedDB || window.msIndexedDB;
 		if (!idb) return cb(new VfsError("ENOSYS", "/"));
 		var req;
@@ -406,7 +406,7 @@ function createIndexedDBDriver(dbName, storeName, options) {
 		req.onerror = function () { cb(new VfsError("EIO", "/")); };
 	}
 
-	function openNormal(cb) {
+	function openNormal(/** @type {VfsCallback<any>} */ cb) {
 		if (typeof navigator !== "undefined" && navigator.storage && typeof navigator.storage.persist === "function") {
 			try {
 				var request = navigator.storage.persist();
@@ -416,7 +416,7 @@ function createIndexedDBDriver(dbName, storeName, options) {
 		openWith(window.indexedDB || window.webkitIndexedDB || window.mozIndexedDB || window.msIndexedDB, cb);
 	}
 
-	function openDb(cb) {
+	function openDb(/** @type {VfsCallback<any>} */ cb) {
 		if (db) return cb(null, db);
 		if (opening) { pending.push(cb); return; }
 		opening = true;
@@ -433,7 +433,7 @@ function createIndexedDBDriver(dbName, storeName, options) {
 		}
 		openNormal(finishOpen);
 	}
-	function withStore(mode, cb, fn) {
+	function withStore(mode, /** @type {VfsCallback<any>} */ cb, fn) {
 		openDb(function (err, database) {
 			if (err) return cb(err);
 			var tx, store;
@@ -451,22 +451,22 @@ function createIndexedDBDriver(dbName, storeName, options) {
 			fn(store, tx);
 		});
 	}
-	function get(store, path, cb) {
+	function get(store, path, /** @type {VfsCallback<any>} */ cb) {
 		var req = store.get(vfsNormalize(path));
 		req.onsuccess = function () { cb(null, req.result || null); };
 		req.onerror = function () { cb(new VfsError("EIO", path)); };
 	}
-	function put(store, path, value, cb) {
+	function put(store, path, value, /** @type {VfsCallback<any>} */ cb) {
 		var req = store.put(value, vfsNormalize(path));
 		req.onsuccess = function () { cb(null); };
 		req.onerror = function () { cb(new VfsError("EIO", path)); };
 	}
-	function del(store, path, cb) {
+	function del(store, path, /** @type {VfsCallback<any>} */ cb) {
 		var req = store["delete"](vfsNormalize(path));
 		req.onsuccess = function () { cb(null); };
 		req.onerror = function () { cb(new VfsError("EIO", path)); };
 	}
-	function allKeys(store, cb) {
+	function allKeys(store, /** @type {VfsCallback<any>} */ cb) {
 		var keys = [];
 		if (store.getAllKeys) {
 			var req = store.getAllKeys();
@@ -482,7 +482,7 @@ function createIndexedDBDriver(dbName, storeName, options) {
 		};
 		cursorReq.onerror = function () { cb(new VfsError("EIO", "/")); };
 	}
-	function ensureRoot(cb) {
+	function ensureRoot(/** @type {VfsCallback<any>} */ cb) {
 		withStore("readwrite", cb, function (store) {
 			get(store, "/", function (err, node) {
 				if (err) return cb(err);
@@ -491,7 +491,7 @@ function createIndexedDBDriver(dbName, storeName, options) {
 			});
 		});
 	}
-	function listChildren(path, cb) {
+	function listChildren(path, /** @type {VfsCallback<any>} */ cb) {
 		withStore("readonly", cb, function (store) {
 			allKeys(store, function (err, keys) {
 				if (err) return cb(err);
@@ -515,8 +515,8 @@ function createIndexedDBDriver(dbName, storeName, options) {
 
 	var driver = new FSDriver();
 	driver.readOnly = false;
-	driver.init = function (cb) { ensureRoot(cb); };
-	driver.stat = function (path, cb) {
+	driver.init = function (/** @type {VfsCallback<any>} */ cb) { ensureRoot(cb); };
+	driver.stat = function (path, /** @type {VfsCallback<any>} */ cb) {
 		var p = vfsNormalize(path);
 		withStore("readonly", cb, function (store) {
 			get(store, p, function (err, node) {
@@ -526,7 +526,7 @@ function createIndexedDBDriver(dbName, storeName, options) {
 			});
 		});
 	};
-	driver.readdir = function (path, cb) {
+	driver.readdir = function (path, /** @type {VfsCallback<any>} */ cb) {
 		var p = vfsNormalize(path);
 		withStore("readonly", cb, function (store) {
 			get(store, p, function (err, node) {
@@ -537,7 +537,7 @@ function createIndexedDBDriver(dbName, storeName, options) {
 			});
 		});
 	};
-	driver.read = function (path, cb) {
+	driver.read = function (path, /** @type {VfsCallback<any>} */ cb) {
 		var p = vfsNormalize(path);
 		withStore("readonly", cb, function (store) {
 			get(store, p, function (err, node) {
@@ -548,7 +548,7 @@ function createIndexedDBDriver(dbName, storeName, options) {
 			});
 		});
 	};
-	driver.write = function (path, data, meta, cb) {
+	driver.write = function (path, data, meta, /** @type {VfsCallback<any>} */ cb) {
 		var p = vfsNormalize(path);
 		withStore("readwrite", cb, function (store) {
 			get(store, vfsParent(p), function (err, parent) {
@@ -563,7 +563,7 @@ function createIndexedDBDriver(dbName, storeName, options) {
 			});
 		});
 	};
-	driver.mkdir = function (path, cb) {
+	driver.mkdir = function (path, /** @type {VfsCallback<any>} */ cb) {
 		var p = vfsNormalize(path);
 		if (p === "/") return ensureRoot(cb);
 		withStore("readwrite", cb, function (store) {
@@ -579,7 +579,7 @@ function createIndexedDBDriver(dbName, storeName, options) {
 			});
 		});
 	};
-	driver.remove = function (path, cb) {
+	driver.remove = function (path, /** @type {VfsCallback<any>} */ cb) {
 		var p = vfsNormalize(path);
 		if (p === "/") return vfsFail("EPERM", p, cb);
 		withStore("readwrite", cb, function (store) {
@@ -605,13 +605,13 @@ function createIndexedDBDriver(dbName, storeName, options) {
 }
 function createWebKitFSDriver(omni, name) {
 	var fileName = String(name || "vfs.json");
-	function readState(cb) {
+	function readState(/** @type {VfsCallback<any>} */ cb) {
 		if (!omni || !omni.webkitFs) return cb(new VfsError("ENOSYS", "/"));
 		omni.readFromChromeLegacyFS(fileName).then(function (result) {
 			try { cb(null, JSON.parse(String(result || ""))); } catch (ex) { cb(null, { "/": { type: "dir", kind: "dir", meta: {}, created: vfsNow(), modified: vfsNow() } }); }
 		}, function () { cb(null, { "/": { type: "dir", kind: "dir", meta: {}, created: vfsNow(), modified: vfsNow() } }); });
 	}
-	function writeState(state, cb) {
+	function writeState(state, /** @type {VfsCallback<any>} */ cb) {
 		if (!omni || !omni.webkitFs) return cb(new VfsError("ENOSYS", "/"));
 		omni.writeToChromeLegacyFS(fileName, JSON.stringify(state)).then(function () { cb(null); }, function () { cb(new VfsError("EIO", "/")); });
 	}
@@ -634,7 +634,7 @@ function createWebKitFSDriver(omni, name) {
 
 	var driver = new FSDriver();
 	driver.readOnly = false;
-	driver.init = function (cb) {
+	driver.init = function (/** @type {VfsCallback<any>} */ cb) {
 		if (!omni) return cb(new VfsError("ENOSYS", "/"));
 		omni.init("WebKitFS", function (err) {
 			if (err) return cb(err);
@@ -645,7 +645,7 @@ function createWebKitFSDriver(omni, name) {
 			});
 		});
 	};
-	driver.stat = function (path, cb) {
+	driver.stat = function (path, /** @type {VfsCallback<any>} */ cb) {
 		readState(function (err, state) {
 			var p = vfsNormalize(path);
 			var node = state[p];
@@ -654,7 +654,7 @@ function createWebKitFSDriver(omni, name) {
 			cb(null, vfsFileInfo(node.type, node.kind, node.type === "dir" ? 0 : vfsSize(node.data), node.meta, node.created, node.modified));
 		});
 	};
-	driver.readdir = function (path, cb) {
+	driver.readdir = function (path, /** @type {VfsCallback<any>} */ cb) {
 		readState(function (err, state) {
 			var p = vfsNormalize(path);
 			var node = state[p];
@@ -664,7 +664,7 @@ function createWebKitFSDriver(omni, name) {
 			cb(null, listChildren(state, p));
 		});
 	};
-	driver.read = function (path, cb) {
+	driver.read = function (path, /** @type {VfsCallback<any>} */ cb) {
 		readState(function (err, state) {
 			var p = vfsNormalize(path);
 			var node = state[p];
@@ -674,7 +674,7 @@ function createWebKitFSDriver(omni, name) {
 			cb(null, vfsClone(node.data));
 		});
 	};
-	driver.write = function (path, data, meta, cb) {
+	driver.write = function (path, data, meta, /** @type {VfsCallback<any>} */ cb) {
 		readState(function (err, state) {
 			var p = vfsNormalize(path);
 			if (err) return cb(err);
@@ -686,7 +686,7 @@ function createWebKitFSDriver(omni, name) {
 			writeState(state, cb);
 		});
 	};
-	driver.mkdir = function (path, cb) {
+	driver.mkdir = function (path, /** @type {VfsCallback<any>} */ cb) {
 		readState(function (err, state) {
 			var p = vfsNormalize(path);
 			if (err) return cb(err);
@@ -698,7 +698,7 @@ function createWebKitFSDriver(omni, name) {
 			writeState(state, cb);
 		});
 	};
-	driver.remove = function (path, cb) {
+	driver.remove = function (path, /** @type {VfsCallback<any>} */ cb) {
 		readState(function (err, state) {
 			var p = vfsNormalize(path);
 			if (err) return cb(err);
@@ -756,7 +756,7 @@ OmniFS.prototype.unwatch = function (path, fn) {
 	if (next.length) this.watchers[p] = next; else delete this.watchers[p];
 };
 
-OmniFS.prototype.init = function (api, cb) {
+OmniFS.prototype.init = function (api, /** @type {VfsCallback<void>} */ cb) {
 	var self = this;
 	var callback = typeof cb === "function" ? cb : function () {};
 	if (typeof api === "function") { callback = api; api = "WebKitFS"; }
@@ -867,7 +867,7 @@ OmniFS.prototype.resolve = function (path) {
 	return { err: new VfsError("ELOOP", path) };
 };
 
-OmniFS.prototype.mount = function (point, driver, cb) {
+OmniFS.prototype.mount = function (point, driver, /** @type {VfsCallback<any>} */ cb) {
 	var self = this;
 	var p = this.normalize(point);
 	var callback = typeof cb === "function" ? cb : function () {};
@@ -878,19 +878,19 @@ OmniFS.prototype.mount = function (point, driver, cb) {
 	}));
 };
 
-OmniFS.prototype.bind = function (source, target, cb) {
+OmniFS.prototype.bind = function (source, target, /** @type {VfsCallback<any>} */ cb) {
 	var callback = typeof cb === "function" ? cb : function () {};
 	this.mounts[this.normalize(target)] = { source: this.normalize(source) };
 	vfsDefer(callback)(null);
 };
 
-OmniFS.prototype._withResolved = function (path, cb, fn) {
+OmniFS.prototype._withResolved = function (path, /** @type {VfsCallback<any>} */ cb, fn) {
 	var resolved = this.resolve(path);
 	if (resolved.err) return vfsDefer(cb)(resolved.err);
 	fn(resolved);
 };
 
-OmniFS.prototype.stat = function (path, cb) {
+OmniFS.prototype.stat = function (path, /** @type {VfsCallback<any>} */ cb) {
 	var self = this;
 	var p = this.normalize(path);
 	this._withResolved(p, cb, function (resolved) {
@@ -922,7 +922,7 @@ OmniFS.prototype._hasMountedChild = function (path) {
 	return false;
 };
 
-OmniFS.prototype.readdir = function (path, cb) {
+OmniFS.prototype.readdir = function (path, /** @type {VfsCallback<any>} */ cb) {
 	var self = this;
 	var p = this.normalize(path);
 	var resolved = this.resolve(p);
@@ -944,13 +944,13 @@ OmniFS.prototype.readdir = function (path, cb) {
 	resolved.driver.readdir(resolved.path, vfsDefer(merge));
 };
 
-OmniFS.prototype.read = function (path, cb) {
+OmniFS.prototype.read = function (path, /** @type {VfsCallback<any>} */ cb) {
 	this._withResolved(path, cb, function (resolved) {
 		resolved.driver.read(resolved.path, vfsDefer(cb));
 	});
 };
 
-OmniFS.prototype.write = function (path, data, meta, cb) {
+OmniFS.prototype.write = function (path, data, meta, /** @type {VfsCallback<any>} */ cb) {
 	var self = this;
 	var p = this.normalize(path);
 	var callback = typeof cb === "function" ? cb : (typeof meta === "function" ? meta : function () {});
@@ -963,7 +963,7 @@ OmniFS.prototype.write = function (path, data, meta, cb) {
 	});
 };
 
-OmniFS.prototype.mkdir = function (path, cb) {
+OmniFS.prototype.mkdir = function (path, /** @type {VfsCallback<any>} */ cb) {
 	var self = this;
 	var p = this.normalize(path);
 	var callback = typeof cb === "function" ? cb : function () {};
@@ -975,7 +975,7 @@ OmniFS.prototype.mkdir = function (path, cb) {
 	});
 };
 
-OmniFS.prototype.remove = function (path, cb) {
+OmniFS.prototype.remove = function (path, /** @type {VfsCallback<any>} */ cb) {
 	var self = this;
 	var p = this.normalize(path);
 	var callback = typeof cb === "function" ? cb : function () {};
@@ -989,7 +989,7 @@ OmniFS.prototype.remove = function (path, cb) {
 	});
 };
 
-OmniFS.prototype.rename = function (oldPath, newPath, cb) {
+OmniFS.prototype.rename = function (oldPath, newPath, /** @type {VfsCallback<any>} */ cb) {
 	var self = this;
 	var src = this.normalize(oldPath);
 	var dest = this.normalize(newPath);
@@ -1015,7 +1015,7 @@ OmniFS.prototype.rename = function (oldPath, newPath, cb) {
 		});
 	});
 };
-OmniFS.prototype.exists = function (path, cb) {
+OmniFS.prototype.exists = function (path, /** @type {VfsCallback<boolean>} */ cb) {
 	var callback = typeof cb === "function" ? cb : function () {};
 	this.stat(path, function (err) {
 		if (!err) return callback(null, true);
@@ -1024,7 +1024,7 @@ OmniFS.prototype.exists = function (path, cb) {
 	});
 };
 
-OmniFS.prototype.mkdirp = function (path, cb) {
+OmniFS.prototype.mkdirp = function (path, /** @type {VfsCallback<any>} */ cb) {
 	var self = this;
 	var p = this.normalize(path);
 	var callback = typeof cb === "function" ? cb : function () {};
@@ -1042,7 +1042,7 @@ OmniFS.prototype.mkdirp = function (path, cb) {
 	});
 };
 
-OmniFS.prototype.copy = function (src, dest, cb) {
+OmniFS.prototype.copy = function (src, dest, /** @type {VfsCallback<any>} */ cb) {
 	var self = this;
 	var source = this.normalize(src);
 	var target = this.normalize(dest);
@@ -1076,11 +1076,11 @@ OmniFS.prototype.copy = function (src, dest, cb) {
 	});
 };
 
-OmniFS.prototype.move = function (src, dest, cb) {
+OmniFS.prototype.move = function (src, dest, /** @type {VfsCallback<any>} */ cb) {
 	this.rename(src, dest, cb);
 };
 
-OmniFS.prototype.rm = function (path, cb) {
+OmniFS.prototype.rm = function (path, /** @type {VfsCallback<any>} */ cb) {
 	var self = this;
 	var p = this.normalize(path);
 	var callback = typeof cb === "function" ? cb : function () {};
