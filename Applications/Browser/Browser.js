@@ -317,7 +317,8 @@ if (newTabBtn) {
 
 function initParentWindowDrag() {
     if (!window.parent || window.parent === window) return;
-    var wm = window.parent.windowManager;
+    var parentWindow = window.parent;
+    var wm = parentWindow.windowManager;
     if (!wm) return;
 
     var tabstrip = document.querySelector('.browser-tabstrip');
@@ -332,14 +333,15 @@ function initParentWindowDrag() {
     tabstrip.addEventListener('pointerdown', function (e) {
         if (e.button !== 0) return;
         var target = e.target;
-        if (target && target.closest && target.closest('.browser-tab, .new-tab-btn, button, input, textarea, select, a')) return;
+        // Keep tabs/buttons interactive; only empty tabstrip/background drags the OS window.
+        if (target && target.closest && target.closest('.browser-tab, .new-tab-btn, button, input, textarea, select, a, label')) return;
 
         var dialog = getDialog();
         if (!dialog || !dialog.frame) return;
 
-        var rect = dialog.frame.getBoundingClientRect();
-        var startClientX = e.clientX + rect.left;
-        var startClientY = e.clientY + rect.top;
+        var frameRect = dialog.frame.getBoundingClientRect();
+        var startClientX = e.clientX + frameRect.left;
+        var startClientY = e.clientY + frameRect.top;
 
         wm.activeDialog = dialog;
         wm.isTouchDrag = e.pointerType === 'touch';
@@ -352,36 +354,55 @@ function initParentWindowDrag() {
         wm._snapZone = '';
         wm._heightSnapReleased = false;
 
-        try { tabstrip.setPointerCapture(e.pointerId); } catch (err) {}
+        // Use an overlay in the parent document so drag keeps working when the pointer leaves the iframe.
+        var overlay = parentWindow.document.createElement('div');
+        overlay.style.position = 'fixed';
+        overlay.style.left = '0';
+        overlay.style.top = '0';
+        overlay.style.right = '0';
+        overlay.style.bottom = '0';
+        overlay.style.zIndex = '2147483647';
+        overlay.style.cursor = 'grabbing';
+        overlay.style.background = 'transparent';
+        parentWindow.document.body.appendChild(overlay);
 
         function toParentCoords(ev) {
-            var r = dialog.frame ? dialog.frame.getBoundingClientRect() : rect;
+            var r = dialog.frame ? dialog.frame.getBoundingClientRect() : frameRect;
             return { x: ev.clientX + r.left, y: ev.clientY + r.top };
         }
 
         function onMove(ev) {
             if (!wm.isDragging) return;
-            var p = toParentCoords(ev);
+            // Events come from either the iframe (pointer capture) or the parent overlay.
+            var p = (ev.view === window) ? toParentCoords(ev) : { x: ev.clientX, y: ev.clientY };
             if (wm.handleWindowDrag) wm.handleWindowDrag(p.x, p.y, ev.pointerType === 'touch');
             ev.preventDefault();
         }
 
-        function onUp(ev) {
+        function endDrag(ev) {
             tabstrip.removeEventListener('pointermove', onMove);
-            tabstrip.removeEventListener('pointerup', onUp);
-            tabstrip.removeEventListener('pointercancel', onUp);
-            window.removeEventListener('pointermove', onMove);
-            window.removeEventListener('pointerup', onUp);
+            tabstrip.removeEventListener('pointerup', endDrag);
+            tabstrip.removeEventListener('pointercancel', endDrag);
+            overlay.removeEventListener('pointermove', onMove);
+            overlay.removeEventListener('pointerup', endDrag);
+            overlay.removeEventListener('pointercancel', endDrag);
+            parentWindow.removeEventListener('pointermove', onMove);
+            parentWindow.removeEventListener('pointerup', endDrag);
+            if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
             if (wm.disableDialogDrag) wm.disableDialogDrag();
             try { tabstrip.releasePointerCapture(ev.pointerId); } catch (err) {}
         }
 
         tabstrip.addEventListener('pointermove', onMove);
-        tabstrip.addEventListener('pointerup', onUp);
-        tabstrip.addEventListener('pointercancel', onUp);
-        window.addEventListener('pointermove', onMove);
-        window.addEventListener('pointerup', onUp);
+        tabstrip.addEventListener('pointerup', endDrag);
+        tabstrip.addEventListener('pointercancel', endDrag);
+        overlay.addEventListener('pointermove', onMove);
+        overlay.addEventListener('pointerup', endDrag);
+        overlay.addEventListener('pointercancel', endDrag);
+        parentWindow.addEventListener('pointermove', onMove);
+        parentWindow.addEventListener('pointerup', endDrag);
 
+        try { tabstrip.setPointerCapture(e.pointerId); } catch (err) {}
         e.preventDefault();
         e.stopPropagation();
     });
