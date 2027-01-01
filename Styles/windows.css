@@ -101,7 +101,9 @@ body {
 	left: 0;
 	right: 0;
 	z-index: 5;
-	background: transparent;
+	background: transparent !important;
+	justify-content: flex-end;
+	padding: 0;
 }
 
 .window.custom-title-bar > content > article,
@@ -116,6 +118,10 @@ body {
 	display: none !important;
 }
 
+.window.custom-title-bar .window-buttons {
+	margin-left: auto;
+}
+
 .window.custom-title-bar header button,
 .window.custom-title-bar .header button,
 .window.custom-title-bar .window-buttons,
@@ -123,6 +129,13 @@ body {
 .window.custom-title-bar header nav,
 .window.custom-title-bar .header .section {
 	pointer-events: auto;
+}
+
+.window.custom-title-bar .window-buttons,
+.window.custom-title-bar header section,
+.window.custom-title-bar header nav,
+.window.custom-title-bar .header .section {
+	background-color: rgba(128, 128, 128, 0.28);
 }
 
 .window header,
