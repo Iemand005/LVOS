@@ -385,8 +385,8 @@ Helpers.closestFolderContent = function(element) {
 };
 
 /**
- * @param {Element | null} element @param {ParentNode} [scope]
- * @param scope
+ * @param {Element | null} element
+ * @param {ParentNode} [scope]
  */
 Helpers.selectFileItem = function (element, scope) {
 	var root = scope || Helpers.closestFolderContent(element) || document;
@@ -399,9 +399,9 @@ Helpers.selectFileItem = function (element, scope) {
 };
 
 /**
- * @param {DOMRect} rect @param {boolean} additive @param {ParentNode} [scope]
- * @param additive
- * @param scope
+ * @param {DOMRect} rect
+ * @param {boolean} additive
+ * @param {ParentNode} [scope]
  */
 Helpers.selectFileItemsInRect = function (rect, additive, scope) {
 	var items = (scope || document).querySelectorAll(".file-item");
