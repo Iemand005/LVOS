@@ -280,12 +280,12 @@ Helpers.clearFlip = function(element) {
  * @param {boolean} [flip] Play the toggled change as a FLIP (see {@link flipElement}).
  */
 Helpers.animateElement = function(element, onToggled, onTransitionEnd, onEnd, thisArg, timeout, flip) {
-	/** @type {T} */
-	var boundContext = thisArg || element;
+	var boundContext = /** @type {T} */(thisArg || element);
 
 	/** @type {AnimationState | null} */
 	var state = null;
 
+	/** @param {boolean} cancelled */
 	var callEnd = function(cancelled) {
 		if (!state || !state.active) return;
 		state.active = false;
