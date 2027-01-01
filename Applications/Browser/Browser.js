@@ -21,8 +21,7 @@ var tabCounter = 0;
 function applyTitlebarColors() {
     var root = getComputedStyle(document.documentElement);
     var bg = (root.getPropertyValue("--chrome-bg") || "").trim() || "#dfe3e7";
-    var fg = (root.getPropertyValue("--chrome-text") || "").trim() || "#202124";
-    var colors = { background: bg, foreground: fg };
+    var colors = { background: bg };
 
     if (typeof LVMessenger !== "undefined" && LVMessenger && typeof LVMessenger.setTitlebarColors === "function") {
         LVMessenger.setTitlebarColors(colors);

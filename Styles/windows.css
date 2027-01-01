@@ -138,13 +138,13 @@ body {
 	background-color: var(--titlebar-button-bg, rgba(128, 128, 128, 0.28));
 }
 
-.window.custom-title-bar.has-titlebar-colors header button,
-.window.custom-title-bar.has-titlebar-colors .header button {
-	color: var(--titlebar-button-fg, inherit);
+.window.custom-title-bar header button,
+.window.custom-title-bar .header button {
+	color: var(--titlebar-button-fg, #111);
 }
 
-.window.custom-title-bar.has-titlebar-colors header button svg,
-.window.custom-title-bar.has-titlebar-colors .header button svg {
+.window.custom-title-bar header button svg,
+.window.custom-title-bar .header button svg {
 	fill: currentColor;
 }
 

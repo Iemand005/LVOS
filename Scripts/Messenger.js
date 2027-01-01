@@ -229,6 +229,15 @@ function messageReceived(type, data, source) {
 
 	var dialog = getDialogForSource(source);
 	var frame = dialog ? dialog.frame : LVMessenger.getFrameForSource(typeof source === "string" ? source : undefined);
+	if (!dialog && source && typeof source === "object" && wm && wm.forEachWindow) {
+		wm.forEachWindow(function (candidate) {
+			if (dialog || !candidate || !candidate.frame) return;
+			try {
+				if (candidate.frame.contentWindow === source) dialog = candidate;
+			} catch (ex) {}
+		});
+		if (dialog) frame = dialog.frame;
+	}
 
 	if (dialog && type === "window-size" && data && typeof data === "object")
 		dialog.resizeBody(data.width, data.height);
