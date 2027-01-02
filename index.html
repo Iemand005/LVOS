@@ -64,9 +64,7 @@
 	<script src="Scripts/ElementPicker.js" defer></script>
 	<script src="Scripts/WebGraphics/Graphics.js" defer></script>
 	<script src="Scripts/WebGraphics/Graphics2D.js" defer></script>
-	<!--[if gt IE 10]><!-->
-	<script src="Scripts/WebGraphics/Graphics3D.js" defer></script>
-	<!--<![endif]-->
+	<script>if (window.WebGLRenderingContext) document.write('<script src="Scripts/WebGraphics/Graphics3D.js" defer><\/script>');</script>
 	<script src="Scripts/WebGraphics/OSGraphics.js" defer></script>
 	<script src="Scripts/WebGraphics/HTMLInCanvas.js" defer></script>
 	<script src="./Scripts/Extensions/ScreenShooter.js" defer></script>
