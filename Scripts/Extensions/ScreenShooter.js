@@ -5,9 +5,9 @@
 (function () {
 	"use strict";
 
-	// ScreenShooter depends on Graphics3D (via CanvasMaker), which is only
-	// loaded when WebGL is available. Skip registration otherwise.
-	if (!window.WebGLRenderingContext) return;
+	// ScreenShooter depends on HTMLInCanvas (CanvasMaker), which is only loaded
+	// when the html-in-canvas API is available. Skip registration otherwise.
+	if (typeof HTMLElement.prototype.moveBefore !== "function") return;
 
 	var os = window.os;
 	var wm = window.windowManager;
