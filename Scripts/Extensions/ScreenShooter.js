@@ -5,6 +5,10 @@
 (function () {
 	"use strict";
 
+	// ScreenShooter depends on Graphics3D (via CanvasMaker), which is only
+	// loaded when WebGL is available. Skip registration otherwise.
+	if (!window.WebGLRenderingContext) return;
+
 	var os = window.os;
 	var wm = window.windowManager;
 	if (!os || !wm || typeof os.graphics === "undefined") return;

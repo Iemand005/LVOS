@@ -430,8 +430,10 @@ export async function copyAssets(dist, minify = true, modern = false, warnings =
 function getExtensionScripts(src) {
 	/** @type {string[]} */
 	const scripts = [];
+	// Match extension srcs whether they are plain script tags or wrapped in an
+	// inline `document.write(...)` guard (e.g. the WebGL guard for ScreenShooter).
 	const pattern = new RegExp(
-		'<script\\b[^>]*\\bsrc="([^"]*' + EXTENSIONS_FOLDER + '/[^"]*)"[^>]*>',
+		'src="([^"]*' + EXTENSIONS_FOLDER + '/[^"]*)"',
 		"gi"
 	);
 	for (const match of src.matchAll(pattern)) scripts.push(match[1].replace(/^\.\//, ""));
