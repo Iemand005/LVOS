@@ -33,32 +33,31 @@
 	<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 	<meta name="apple-mobile-web-app-title" content="VulpOS" />
 
-	<script nomodule src="./Scripts/LegacyPolyfills.js"></script> <!-- No `defer`: IE11 runs deferred scripts *after* every blocking script below, so the polyfills have to execute first. -->
-	<script src="./Scripts/CustomPrototypes.js"></script>
-	<script src="./Scripts/GlassFilters.js"></script>
-	<script src="./Scripts/FileSystem.js"></script>
-	<script src="./Scripts/Launchpad.js"></script>
-	<script src="./Scripts/AppRegistry.js" async></script>
-	<script src="./Scripts/VulpOS.js"></script>
+	<script nomodule src="Scripts/LegacyPolyfills.js"></script> <!-- No `defer`: IE11 runs deferred scripts *after* every blocking script below, so the polyfills have to execute first. -->
+	<script src="Scripts/CustomPrototypes.js"></script>
+	<script src="Scripts/GlassFilters.js"></script>
+	<script src="Scripts/FileSystem.js"></script>
+	<script src="Scripts/Launchpad.js"></script>
+	<script src="Scripts/AppRegistry.js" async></script>
+	<script src="Scripts/VulpOS.js"></script>
 	<script src="Scripts/WindowManager.js"></script>
-	<script src="./VulpAPI/VulpAPI.js" defer></script>
-	<script src="./Scripts/DesktopManager.js"></script>
-	<script src="./Scripts/Settings.js" defer></script>
-	<script src="./Scripts/ProvisionedApps.js"></script> <!-- The script order is very important here! -->
-	<script src="./Scripts/Console.js" defer></script>
+	<script src="VulpAPI/VulpAPI.js" defer></script>
+	<script src="Scripts/DesktopManager.js"></script>
+	<script src="Scripts/Settings.js" defer></script>
+	<script src="Scripts/ProvisionedApps.js"></script> <!-- The script order is very important here! -->
+	<script src="Scripts/Console.js" defer></script>
 	<script src="Scripts/WebUI/UI.js"></script>
-	<script type="module" src="./Scripts/WebComponents.js"></script>	
-	<!-- <script src="./Scripts/index.js"></script> -->
+	<script type="module" src="Scripts/WebComponents.js"></script>	
 	
 	<!-- Extensions -->
 	<!-- The extensions of the window manager. Loaded after the window manager, which they register themselves with. -->
 	
-	<script src="./Scripts/Extensions/NewtonVirus.js" defer></script>
-	<script src="./Scripts/Extensions/Mica.js" defer></script>
-	<script src="./Scripts/Extensions/Jelly.js" defer></script>
-	<script src="./Scripts/Extensions/WindowReaper.js" defer></script>
-	<script src="./Scripts/Extensions/WindowTweaker.js" defer></script>
-	<script src="./Scripts/Extensions/WindowSnap.js" defer></script>
+	<script src="Scripts/Extensions/NewtonVirus.js" defer></script>
+	<script src="Scripts/Extensions/Mica.js" defer></script>
+	<script src="Scripts/Extensions/Jelly.js" defer></script>
+	<script src="Scripts/Extensions/WindowReaper.js" defer></script>
+	<script src="Scripts/Extensions/WindowTweaker.js" defer></script>
+	<script src="Scripts/Extensions/WindowSnap.js" defer></script>
 	<!-- For screenshotting: the graphics libraries are shared via `os.graphics`,
 	     and the screenshot tool itself is a deferred OS extension. -->
 	<script src="Scripts/ElementPicker.js" defer></script>
@@ -67,7 +66,7 @@
 	<script>if (window.WebGLRenderingContext) document.write('<script src="Scripts/WebGraphics/Graphics3D.js" defer><\/script>');</script>
 	<script src="Scripts/WebGraphics/OSGraphics.js" defer></script>
 	<script src="Scripts/WebGraphics/HTMLInCanvas.js" defer></script>
-	<script src="./Scripts/Extensions/ScreenShooter.js" defer></script>
+	<script src="Scripts/Extensions/ScreenShooter.js" defer></script>
 	<!--  -->
 
 	<!-- Open Graph / Social embed info (Discord, Facebook, WhatsApp...) -->
