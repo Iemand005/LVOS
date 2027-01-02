@@ -229,7 +229,7 @@ if (typeof HTMLElement != 'undefined' && !("classList" in document.documentEleme
 
 //Object.prototype.forEach = forEach; //Geeft problemen met normale lussen die geen hasOwnProperty bevatten.
 try {
-	Object.defineProperty(Object.prototype, 'forEach', { value: forEachIndexed }); // Not enumerable, so we don't mess up forin loops that don't check hasOwnProperty();
+	Object.defineProperty(Object.prototype, 'forEach', { value: forEachIndexed, writable: true, configurable: true }); // Not enumerable, so we don't mess up forin loops that don't check hasOwnProperty();
 } catch (ex) {
 	// IE9 refuses defineProperty on Object.prototype; fall back to a plain assignment.
 	Object.prototype.forEach = forEachIndexed;
