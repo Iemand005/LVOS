@@ -5,9 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RenderFox</title>
   <link rel="stylesheet" href="style.css">
-  <!--[if gt IE 9]><!-->
-  <script src="./WebGraphics/Graphics3D.js"></script>
-  <!--<![endif]-->
+  <script>if (window.WebGLRenderingContext) document.write('<script src="./WebGraphics/Graphics3D.js"><\/script>');</script>
   <script src="renderfox.js" defer></script>
 </head>
 <body>
