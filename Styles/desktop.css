@@ -31,7 +31,6 @@ body {
 	margin: 0;
 	touch-action: auto;
 	overscroll-behavior: none;
-	overscroll-behavior-y: none;
 
 	overflow: hidden;
 }
