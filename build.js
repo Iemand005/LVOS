@@ -166,6 +166,7 @@ const LIBRARIES = {
 	"Scripts/WebGraphics/graphics.dist.js": [
 		"WebGraphics/Graphics.js",     // GraphicsBase
 		"WebGraphics/Graphics2D.js",
+		"WebGraphics/Graphics3D.js",
 		"WebGraphics/OSGraphics.js"    // publish on os.graphics
 	],
 	"Scripts/WebGraphics/html-in-canvas.dist.js": [
